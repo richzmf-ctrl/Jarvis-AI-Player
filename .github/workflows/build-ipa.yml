@@ -49,10 +49,11 @@ jobs:
           [ -n "$SIM" ] || SIM=$(xcrun simctl list devices available | grep -E "iPhone" | head -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
           echo "Simulator: $SIM"
           mkdir -p ci-artifacts
+          export TEST_RUNNER_MC_HOST=127.0.0.1 TEST_RUNNER_MC_PORT=25565 TEST_RUNNER_JARVIS_ARTIFACT_DIR="$PWD/ci-artifacts"
+          export SIMCTL_CHILD_MC_HOST=127.0.0.1 SIMCTL_CHILD_MC_PORT=25565 SIMCTL_CHILD_JARVIS_ARTIFACT_DIR="$PWD/ci-artifacts"
           xcodebuild test -project JARVIS.xcodeproj -scheme JARVIS -destination "id=$SIM" \
             -derivedDataPath build/test CODE_SIGNING_ALLOWED=NO \
-            TEST_RUNNER_MC_HOST=127.0.0.1 TEST_RUNNER_MC_PORT=25565 \
-            TEST_RUNNER_JARVIS_ARTIFACT_DIR="$PWD/ci-artifacts" 2>&1 | tee test.log
+            2>&1 | tee test.log
 
       - name: Build device app (arm64, unsigned)
         id: build

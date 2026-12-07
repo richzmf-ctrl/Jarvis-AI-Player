@@ -9,6 +9,7 @@ curl -fsSL -o server.jar "$SERVER_URL"
 echo "eula=true" > eula.txt
 cat > server.properties <<'PROPS'
 online-mode=false
+pause-when-empty-seconds=-1
 enforce-secure-profile=false
 level-type=minecraft\:flat
 spawn-protection=0
