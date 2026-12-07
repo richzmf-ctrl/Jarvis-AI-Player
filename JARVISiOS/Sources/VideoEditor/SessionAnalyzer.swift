@@ -103,10 +103,9 @@ final class SourceSession {
         let size = Int(Double(n).squareRoot())
         guard size * size * 3 == rgb.count, size > 0 else { return nil }
         var rgba = [UInt8](repeating: 255, count: size * size * 4)
-        rgb.withUnsafeBytes { src in
-            for i in 0..<(size * size) {
-                rgba[i * 4] = src[i * 3]; rgba[i * 4 + 1] = src[i * 3 + 1]; rgba[i * 4 + 2] = src[i * 3 + 2]
-            }
+        let src = [UInt8](rgb)
+        for i in 0..<(size * size) {
+            rgba[i * 4] = src[i * 3]; rgba[i * 4 + 1] = src[i * 3 + 1]; rgba[i * 4 + 2] = src[i * 3 + 2]
         }
         guard let provider = CGDataProvider(data: Data(rgba) as CFData) else { return nil }
         return CGImage(width: size, height: size, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: size * 4,
