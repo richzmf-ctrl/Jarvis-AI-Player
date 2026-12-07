@@ -71,7 +71,8 @@ final class LiveServerIntegrationTests: XCTestCase {
         XCTAssertGreaterThan(moved, 3)
 
         // Stay connected a while longer to prove keep-alives and movement don't get us kicked.
-        wait(25, "stable session") { ended() != nil }
+        let hold = Date().addingTimeInterval(25)
+        while ended() == nil && Date() < hold { RunLoop.current.run(until: Date().addingTimeInterval(0.2)) }
         XCTAssertNil(ended(), "Kicked during session: \(ended() ?? "")")
         print("JARVIS-TEST log tail:\n" + (snap()?.log.suffix(15).joined(separator: "\n") ?? ""))
 
