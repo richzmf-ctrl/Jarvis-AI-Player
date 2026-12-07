@@ -1,0 +1,8 @@
+# Usernames of JARVIS AI players (must match the AI player usernames in the iPhone app).
+ai-players: []
+# Shown before AI player names in the tab list so everyone knows who is AI-controlled.
+tab-prefix: "[AI] "
+# Commands AI players may run. Everything else is blocked for AI accounts.
+allowed-commands: [msg, tell, me, w]
+# Append AI player events (join, quit, death, block break, advancement) to events.jsonl for replay sync.
+event-log: true

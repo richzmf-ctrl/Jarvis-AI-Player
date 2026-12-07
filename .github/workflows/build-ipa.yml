@@ -1,0 +1,156 @@
+name: Build JARVIS IPA
+
+on:
+  push:
+    branches: [ "claude/**", "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 16
+        run: |
+          XC=$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+
+      - name: Generate Xcode project (XcodeGen)
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Start Minecraft 1.21.4 test server
+        id: server
+        continue-on-error: true
+        run: scripts/ci-start-server.sh
+
+      - name: Unit + live-server tests (iOS Simulator)
+        id: tests
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          SIM=$(xcrun simctl list devices available | grep -E "iPhone 16 Pro \(" | head -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
+          [ -n "$SIM" ] || SIM=$(xcrun simctl list devices available | grep -E "iPhone" | head -1 | sed -E 's/.*\(([0-9A-F-]+)\).*/\1/')
+          echo "Simulator: $SIM"
+          mkdir -p ci-artifacts
+          xcodebuild test -project JARVIS.xcodeproj -scheme JARVIS -destination "id=$SIM" \
+            -derivedDataPath build/test CODE_SIGNING_ALLOWED=NO \
+            TEST_RUNNER_MC_HOST=127.0.0.1 TEST_RUNNER_MC_PORT=25565 \
+            TEST_RUNNER_JARVIS_ARTIFACT_DIR="$PWD/ci-artifacts" 2>&1 | tee test.log
+
+      - name: Build device app (arm64, unsigned)
+        id: build
+        run: |
+          set -o pipefail
+          xcodebuild build -project JARVIS.xcodeproj -scheme JARVIS -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build/device \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" 2>&1 | tee build.log
+
+      - name: Package IPA
+        run: scripts/package-ipa.sh
+
+      - name: Annotate compile errors
+        if: always()
+        run: |
+          for f in build.log test.log; do
+            [ -f "$f" ] || continue
+            grep -E "^/.*: error: " "$f" | sort -u | head -10 | while IFS= read -r line; do
+              file=$(echo "$line" | cut -d: -f1 | sed "s#$PWD/##"); ln=$(echo "$line" | cut -d: -f2)
+              msg=$(echo "$line" | cut -d: -f4- | sed 's/^ error: //')
+              echo "::error file=$file,line=$ln::$msg"
+            done
+          done
+
+      - name: Annotate test results
+        if: always()
+        run: |
+          [ -f test.log ] || exit 0
+          grep -E "Executed [0-9]+ tests|TEST (SUCCEEDED|FAILED)|\*\* TEST" test.log | tail -3 | while IFS= read -r l; do echo "::notice::$l"; done
+          grep -E "error: -\[|XCTAssert|failed \(" test.log | sort -u | head -9 | while IFS= read -r l; do echo "::warning::$l"; done
+          grep -E "JARVIS-TEST" test.log | head -9 | while IFS= read -r l; do echo "::notice::$l"; done
+          if [ -f ci-server/server.out ]; then grep -E "JarvisTest|JARVIS integration" ci-server/server.out | head -8 | while IFS= read -r l; do echo "::notice::server: $l"; done; fi
+
+      - name: Collect deliverables
+        if: always()
+        run: |
+          mkdir -p dist
+          cp test.log dist/test-log.txt 2>/dev/null || true
+          cp ci-server/server.out dist/minecraft-server-log.txt 2>/dev/null || true
+          cp ci-artifacts/* dist/ 2>/dev/null || true
+          {
+            echo "# JARVIS V0.1.0 CI results"
+            echo "Commit: $GITHUB_SHA"
+            echo "Test server start: ${{ steps.server.outcome }}"
+            echo "Tests: ${{ steps.tests.outcome }}"
+            echo "Device build: ${{ steps.build.outcome }}"
+            echo
+            grep -E "Test Case .* (passed|failed|skipped)" test.log 2>/dev/null || true
+            echo
+            grep -E "JARVIS-TEST" test.log 2>/dev/null || true
+          } > dist/TEST-RESULTS.md
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: JARVIS-V0.1.0
+          path: dist/
+
+
+  bridge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+      - name: Build JARVIS AI Player Bridge (Paper plugin)
+        working-directory: bridge/JARVISAIPlayerBridge
+        run: gradle build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JARVIS-AI-Player-Bridge
+          path: bridge/JARVISAIPlayerBridge/build/libs/*.jar
+
+  release:
+    needs: [ios, bridge]
+    if: always() && needs.ios.result == 'success' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Publish pre-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p out
+          cp artifacts/JARVIS-V0.1.0/* out/
+          cp artifacts/JARVIS-AI-Player-Bridge/*.jar out/ 2>/dev/null || echo "Bridge plugin did not build" >> out/TEST-RESULTS.md
+          cp Branding/JARVIS-AppIcon-1024.png out/
+          ls -la out
+          gh release delete v0.1.0 --yes --cleanup-tag 2>/dev/null || true
+          gh release create v0.1.0 out/* --target "$GITHUB_SHA" --prerelease \
+            --title "J.A.R.V.I.S. AI Minecraft SMP Studio V0.1.0 – The AI Player Origins Update" \
+            --notes-file docs/RELEASE_NOTES.md

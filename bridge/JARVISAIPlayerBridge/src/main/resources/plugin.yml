@@ -1,0 +1,14 @@
+name: JARVISAIPlayerBridge
+version: ${version}
+main: com.jarvis.bridge.JarvisBridgePlugin
+api-version: '1.21'
+description: Server companion for J.A.R.V.I.S. AI players – registration, AI disclosure, permissions, admin controls and recording event sync.
+author: JARVIS
+commands:
+  jarvis:
+    description: Manage JARVIS AI players
+    usage: /jarvis <list|freeze|unfreeze|kickall|reload>
+    permission: jarvis.admin
+permissions:
+  jarvis.admin:
+    default: op

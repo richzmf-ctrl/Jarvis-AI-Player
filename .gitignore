@@ -1,0 +1,11 @@
+*.xcodeproj/
+build/
+DerivedData/
+Payload/
+dist/
+ci-server/
+ci-artifacts/
+*.log
+.gradle/
+bridge/**/build/
+.DS_Store
