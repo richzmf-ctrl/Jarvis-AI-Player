@@ -97,7 +97,7 @@ test('RPC surface: harvest, earth, wardrobe, ages, economy, farms, POV profiles'
   const tile = rpc['earth.planTile']({ id: 'paris_ile_de_la_cite', tx: 0, tz: 0 })
   assert.ok(tile.blocks >= 256 && Object.keys(tile.shortages).length > 0)
   assert.equal(rpc['earth.milestones']().filter(m => m.reached).length, 0)
-  assert.equal(rpc['wardrobe.catalog']().garmentDefinitions, 338)
+  assert.equal(rpc['wardrobe.catalog']().garmentDefinitions, 356)
   assert.ok(rpc['wardrobe.tailorOptions']().length > 0)
   const ages = rpc['ages.timeline']()
   assert.equal(ages.ages.length, 50)

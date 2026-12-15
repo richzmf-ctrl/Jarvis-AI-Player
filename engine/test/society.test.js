@@ -123,7 +123,7 @@ test('Wardrobe: outfit choice from owned garments; tailoring needs unlocked eras
   assert.ok(opts.length && opts.every(o => !o.id.startsWith('regency')))
   assert.ok(opts.some(o => o.craftable))
   const s = catalogSummary()
-  assert.equal(s.garmentDefinitions, 338)
+  assert.equal(s.garmentDefinitions, 356) // 338 historical + 18 future (space suits, future civilian)
   assert.ok(s.garmentDefinitions < s.target)
 })
 
