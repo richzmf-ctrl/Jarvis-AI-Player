@@ -79,8 +79,13 @@ export function addVariantsFor (registry, itemType, have) {
 }
 
 // Wraps bot.recipesFor so that a missing variant is added from the player's inventory and retried.
+// mineflayer injects recipesFor() after createBot() returns, so installing early waits for login.
 export function installRecipeVariants (bot) {
-  if (bot._zmfRecipeVariants || typeof bot.recipesFor !== 'function') return
+  if (bot._zmfRecipeVariants) return
+  if (typeof bot.recipesFor !== 'function') {
+    if (!bot._zmfRecipeVariantsPending && typeof bot.once === 'function') { bot._zmfRecipeVariantsPending = true; bot.once('login', () => installRecipeVariants(bot)) }
+    return
+  }
   bot._zmfRecipeVariants = true
   const original = bot.recipesFor.bind(bot)
   bot.recipesFor = function (itemType, metadata, minResultCount, craftingTable) {

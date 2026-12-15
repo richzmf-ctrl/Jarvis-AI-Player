@@ -226,7 +226,10 @@ test('historical progression: the age advances from real crafting stats and gate
   assert.equal(await age(), 0, 'advanced before the campfire existed')
   await craftVanilla(bot, 'campfire', table)
   // The datapack checks milestones every 100 ticks (5 s).
-  await until(async () => (await age()) === 1, 15000, 'Mesolithic age')
+  await until(async () => (await age()) === 1, 15000, 'Mesolithic age').catch(async e => {
+    const q = async (who, obj) => (await server.query(`scoreboard players get ${who} ${obj}`, /has (\d+)|Can't get value|Unknown/))[0]
+    throw new Error(`${e.message}; Asher m0_1_0: ${await q('Asher', 'zmf.m0_1_0')}; Jasper m0_1_1: ${await q('Jasper', 'zmf.m0_1_1')}`)
+  })
   const stage = await server.query('data get storage zmf:state age.name', /"([^"]+)"/)
   assert.equal(stage[1], 'Mesolithic Age')
   // Recipes now: a Mesolithic garment is craftable, a Regency one is not.

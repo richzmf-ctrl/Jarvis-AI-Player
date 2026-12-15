@@ -330,13 +330,14 @@ tracks.forEach((t, ti) => {
       `data modify storage zmf:state age set value ${JSON.stringify({ track: t.id, id: ageId, name: a.name, index: ai })}`,
       'scoreboard players operation @a zmf.ageSeen = #ageStamp zmf.state'
     ])
-    // Milestones to leave this age (main path only): summed over every tracked player.
+    // An age's own milestones are what players achieve in it to move on to the next age (the
+    // Paleolithic's first tool and campfire lead to the Mesolithic). Summed over every player.
     if (ai < t.ages.length - 1) {
       const next = ages.get(t.ages[ai + 1])
-      const ms = next.milestones || []
-      const lines = [`# Milestones for ${next.name}`, 'scoreboard players set #ok zmf.tmp 1']
+      const ms = a.milestones || []
+      const lines = [`# Milestones of ${a.name}, leading to ${next.name}`, 'scoreboard players set #ok zmf.tmp 1']
       ms.forEach((m, mi) => {
-        const obj = `zmf.m${ti}_${ai + 1}_${mi}`
+        const obj = `zmf.m${ti}_${ai}_${mi}`
         lines.push(`scoreboard players set #sum zmf.tmp 0`)
         lines.push(`execute as @a run scoreboard players operation #sum zmf.tmp += @s ${obj}`)
         lines.push(`execute unless score #sum zmf.tmp matches ${m.min}.. run scoreboard players set #ok zmf.tmp 0`)

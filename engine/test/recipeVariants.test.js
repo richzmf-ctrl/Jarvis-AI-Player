@@ -23,3 +23,17 @@ test('campfire from oak logs and charcoal becomes craftable; invalid substitutio
   installRecipeVariants(bot)
   assert.ok(bot.recipesFor(id('campfire')).length >= 1)
 })
+
+test('installing before mineflayer injects recipesFor waits for login', async () => {
+  const { EventEmitter } = await import('node:events')
+  const bot = new EventEmitter()
+  installRecipeVariants(bot)
+  let calls = 0
+  bot.recipesFor = () => { calls++; return [] }
+  bot.inventory = { items: () => [] }
+  bot.registry = require('prismarine-registry')('26.4')
+  bot.emit('login')
+  assert.equal(bot._zmfRecipeVariants, true)
+  bot.recipesFor(bot.registry.itemsByName.campfire.id)
+  assert.equal(calls, 1)
+})
