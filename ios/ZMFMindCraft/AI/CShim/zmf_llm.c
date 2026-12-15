@@ -6,7 +6,11 @@
 // agent decisions, which keeps memory use flat with five agents.
 
 #include "zmf_llm.h"
-#include "llama.h"
+#if __has_include(<llama/llama.h>)
+#include <llama/llama.h>   // llama.xcframework (iOS app)
+#else
+#include "llama.h"         // plain include path (host tests)
+#endif
 
 #include <stdatomic.h>
 #include <stdio.h>

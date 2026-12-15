@@ -1,0 +1,159 @@
+name: Build iOS (ZMF MindCraft V0.1.0)
+
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IPA_NAME: ZMFMindCraft-V0.1.0.ipa
+
+jobs:
+  engine:
+    name: Engine tests & 26.4 protocol evidence (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["18.20.4", "22"]
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Cache vendored 26.4 packages
+        uses: actions/cache@v4
+        with:
+          path: engine/vendor
+          key: vendor-${{ hashFiles('engine/compat/pins.json', 'engine/scripts/vendor-compat.sh') }}
+      - name: Vendor pinned 26.4 forks
+        run: bash scripts/vendor-compat.sh
+      - name: Install
+        run: mkdir -p ../reports && npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+      - name: Engine test suite (includes 26.4 loopback multiplayer integration test)
+        run: npm test
+      - name: Engine test suite under --jitless (as on iOS)
+        if: startsWith(matrix.node, '18')
+        run: npm run test:jitless
+      - name: Upstream 26.4 protocol & gameplay suites (jitless)
+        if: startsWith(matrix.node, '18')
+        env:
+          NODE_OPTIONS: --jitless
+        run: bash scripts/upstream-264-tests.sh "$GITHUB_WORKSPACE/reports/upstream-264-report.json"
+      - name: On-device inference shim (host build of pinned llama.cpp)
+        if: startsWith(matrix.node, '18')
+        working-directory: .
+        run: |
+          python3 -m pip install --quiet numpy
+          git init -q /tmp/llama && cd /tmp/llama
+          git remote add origin https://github.com/ggml-org/llama.cpp.git
+          git fetch -q --depth 1 origin 9fcef8970319ed7464845275e9766191075c1154 && git checkout -q FETCH_HEAD
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TOOLS=OFF -DLLAMA_BUILD_SERVER=OFF -DLLAMA_CURL=OFF > /dev/null
+          cmake --build build -j 4 --target llama > /dev/null
+          cd "$GITHUB_WORKSPACE" && bash ios/NativeTests/llm/run.sh /tmp/llama /tmp/llama/build | tee reports/llm-shim.txt
+      - uses: actions/upload-artifact@v4
+        if: always() && startsWith(matrix.node, '18')
+        with:
+          name: engine-reports
+          path: reports/
+          if-no-files-found: ignore
+
+  ios:
+    name: iOS app, simulator tests, arm64 IPA
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Cache vendored 26.4 packages
+        uses: actions/cache@v4
+        with:
+          path: engine/vendor
+          key: vendor-${{ hashFiles('engine/compat/pins.json', 'engine/scripts/vendor-compat.sh') }}
+      - name: Engine dependencies
+        working-directory: engine
+        run: |
+          mkdir -p ../reports ../dist
+          bash scripts/vendor-compat.sh
+          npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+      - name: Cache llama.cpp xcframework
+        uses: actions/cache@v4
+        with:
+          path: ios/build/llama.xcframework
+          key: llama-xcframework-9fcef897-${{ hashFiles('ios/scripts/prepare-deps.sh') }}-xcode16
+      - name: Native dependencies (nodejs-mobile, llama.cpp) and engine bundle
+        run: bash ios/scripts/prepare-deps.sh node llama engine
+      - name: Generate Xcode project
+        run: |
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          cd ios && xcodegen generate
+      - name: Simulator tests
+        run: |
+          cd ios
+          SIM=$(xcrun simctl list devices available -j | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{const all=Object.entries(JSON.parse(d).devices).filter(([k])=>k.includes('iOS')).flatMap(([,v])=>v);const p=all.find(x=>x.name==='iPhone 16 Pro')||all.find(x=>/iPhone/.test(x.name));console.log(p.udid)})")
+          echo "Simulator: $SIM"
+          set +e
+          xcodebuild test -project ZMFMindCraft.xcodeproj -scheme ZMFMindCraft \
+            -destination "id=$SIM" -derivedDataPath build/dd-sim -resultBundlePath "$GITHUB_WORKSPACE/reports/ios-tests.xcresult" \
+            CODE_SIGN_IDENTITY=- > "$GITHUB_WORKSPACE/reports/ios-tests.log" 2>&1
+          code=$?
+          grep -E "Test Case|error:|\*\* " "$GITHUB_WORKSPACE/reports/ios-tests.log" | tail -n 200
+          exit $code
+      - name: Build arm64 device app (unsigned)
+        run: |
+          cd ios
+          set +e
+          xcodebuild build -project ZMFMindCraft.xcodeproj -scheme ZMFMindCraft -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/dd-device ARCHS=arm64 \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" > "$GITHUB_WORKSPACE/reports/ios-device-build.log" 2>&1
+          code=$?
+          grep -E "error:|\*\* " "$GITHUB_WORKSPACE/reports/ios-device-build.log" | tail -n 100
+          exit $code
+      - name: Package unsigned IPA
+        run: bash ios/scripts/package-ipa.sh ios/build/dd-device/Build/Products/Release-iphoneos/ZMFMindCraft.app "dist/$IPA_NAME"
+      - name: Optional signing (only when signing secrets are configured)
+        env:
+          IOS_CERTIFICATE_P12_BASE64: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+        run: |
+          if [ -n "$IOS_CERTIFICATE_P12_BASE64" ] && [ -n "$IOS_PROVISIONING_PROFILE_BASE64" ]; then
+            bash ios/scripts/sign-ipa.sh ios/build/dd-device/Build/Products/Release-iphoneos/ZMFMindCraft.app "dist/signed/$IPA_NAME"
+            echo "SIGNED=yes (signed copy in dist/signed)" >> "$GITHUB_ENV"
+          else
+            echo "No signing secrets configured: shipping the unsigned IPA."
+          fi
+      - name: Build & compatibility report
+        if: always()
+        env:
+          IPA: dist/${{ env.IPA_NAME }}
+          XCRESULT: reports/ios-tests.xcresult
+        run: bash ios/scripts/build-report.sh reports/BUILD_REPORT.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ZMFMindCraft-V0.1.0-ipa
+          path: |
+            dist/
+            reports/BUILD_REPORT.md
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-test-results
+          path: reports/
+          if-no-files-found: ignore

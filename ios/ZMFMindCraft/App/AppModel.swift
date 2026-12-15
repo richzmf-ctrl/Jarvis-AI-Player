@@ -42,6 +42,7 @@ final class AppModel: ObservableObject {
     lazy var models = ModelManager(llama: llama)
     let map = MapStore()
     let recorder = RecordingStudio()
+    let pov = POVRenderer()
 
     @Published var engineState: EngineState = .starting
     @Published var engineInfo: JSONValue = .null
@@ -62,8 +63,13 @@ final class AppModel: ObservableObject {
     @Published var thermal: ProcessInfo.ThermalState = ProcessInfo.processInfo.thermalState
     @Published var emergencyStopped = false
     @Published var capabilities: JSONValue = .null
-    @AppStorage("zmf.backgroundPolicy") var backgroundPolicy: BackgroundPolicy = .disconnect
-    @AppStorage("zmf.autoReconnectOnResume") var autoReconnectOnResume = true
+    @Published var backgroundPolicy: BackgroundPolicy =
+        BackgroundPolicy(rawValue: UserDefaults.standard.string(forKey: "zmf.backgroundPolicy") ?? "") ?? .disconnect {
+        didSet { UserDefaults.standard.set(backgroundPolicy.rawValue, forKey: "zmf.backgroundPolicy") }
+    }
+    @Published var autoReconnectOnResume: Bool = UserDefaults.standard.object(forKey: "zmf.autoReconnectOnResume") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(autoReconnectOnResume, forKey: "zmf.autoReconnectOnResume") }
+    }
 
     /// Live POV listeners (the renderer); kept out of @Published to avoid re-rendering SwiftUI at 10 Hz.
     var povFrameHandler: ((JSONValue) -> Void)?
@@ -76,8 +82,12 @@ final class AppModel: ObservableObject {
 
     // MARK: Startup
 
+    static var runningUnitTests: Bool { ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil }
+
     func start() async {
         guard engineState == .starting, NodeRuntime.shared.started == false else { return }
+        // Under XCTest the integration tests own the single node_start() call allowed per process.
+        if AppModel.runningUnitTests { engineState = .stopped("unit tests own the engine"); return }
         installHostHandlers()
         bridge.onEvent = { [weak self] name, data in self?.handleEvent(name, data) }
         bridge.onConnectionChange = { [weak self] connected in
