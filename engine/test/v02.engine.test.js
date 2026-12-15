@@ -100,7 +100,7 @@ test('RPC surface: harvest, earth, wardrobe, ages, economy, farms, POV profiles'
   assert.equal(rpc['wardrobe.catalog']().garmentDefinitions, 356)
   assert.ok(rpc['wardrobe.tailorOptions']().length > 0)
   const ages = rpc['ages.timeline']()
-  assert.equal(ages.ages.length, 50)
+  assert.equal(ages.ages.length, 60) // 50 historical + 10 fictional future ages
   assert.equal(rpc['economy.view']().currencies.length, 18)
   assert.equal(rpc['farms.designs']().farms.filter(f => f.status === 'verified-26.4').length, 3)
   const plan = rpc['farms.plan']({ design: 'cobblestone_generator', x: 3, y: 101, z: 0 })
