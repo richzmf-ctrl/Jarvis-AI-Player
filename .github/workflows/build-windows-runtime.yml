@@ -1,0 +1,130 @@
+name: Build Windows runtime (ZMF Civilization Runtime)
+
+# Builds ZMF-CivilizationRuntime.exe: a Node.js single-executable application that runs the ZMF
+# engine headless on a Windows PC (Mode B) and is controlled from the iPhone app over the encrypted
+# SecureLink. The engine files ship next to the executable in app/engine (the exe loads them from
+# disk), so the exe is distributed inside ZMF-CivilizationRuntime-Windows.zip.
+# Inference runs in llama.cpp's llama-server on the same PC; the official llama.cpp Windows CPU
+# build is added when its release asset is found. No model weights are included.
+# The executable is not code-signed (Windows SmartScreen will warn).
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["engine/**", "content/**", ".github/workflows/build-windows-runtime.yml"]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  LLAMA_TAG: b13306
+
+jobs:
+  bundle:
+    name: Engine bundle (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Cache vendored 26.4 packages
+        uses: actions/cache@v4
+        with:
+          path: engine/vendor
+          key: vendor-${{ hashFiles('engine/compat/pins.json', 'engine/scripts/vendor-compat.sh') }}
+      - name: Engine dependencies
+        working-directory: engine
+        run: |
+          bash scripts/vendor-compat.sh
+          npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+      - name: Engine tests
+        working-directory: engine
+        run: npm test
+      - name: Bundle app/engine (pure JavaScript, no native modules)
+        run: |
+          bash engine/scripts/bundle-runtime.sh "$RUNNER_TEMP/app/engine"
+          test -z "$(find "$RUNNER_TEMP/app/engine/node_modules" -name '*.node' | head -1)" || { echo "::error::native module found"; exit 1; }
+          tar -C "$RUNNER_TEMP" -czf runtime-app.tgz app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runtime-app
+          path: runtime-app.tgz
+          if-no-files-found: error
+
+  exe:
+    name: Single executable + selftest (Windows)
+    needs: bundle
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          name: runtime-app
+      - name: Assemble ZMF-CivilizationRuntime folder
+        shell: bash
+        run: |
+          mkdir -p dist/ZMF-CivilizationRuntime
+          tar -C dist/ZMF-CivilizationRuntime -xzf runtime-app.tgz
+          node -e "if (process.versions.node.split('.').map(Number)[1] < 12) throw new Error('Node 22.12+ needed for require(esm)')"
+      - name: Copy node.exe and remove its signature (required before injection)
+        shell: pwsh
+        run: |
+          Copy-Item (Get-Command node).Source dist/ZMF-CivilizationRuntime/ZMF-CivilizationRuntime.exe
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" -ErrorAction SilentlyContinue | Select-Object -Last 1
+          if ($signtool) { & $signtool.FullName remove /s dist/ZMF-CivilizationRuntime/ZMF-CivilizationRuntime.exe } else { Write-Host "signtool not found; injecting into the signed binary" }
+      - name: Build the single executable (Node SEA)
+        shell: bash
+        working-directory: engine
+        run: |
+          mkdir -p dist
+          node --experimental-sea-config sea/sea-config.json
+          npx --yes postject@1.0.0-alpha.6 ../dist/ZMF-CivilizationRuntime/ZMF-CivilizationRuntime.exe NODE_SEA_BLOB dist/sea-prep.blob --sentinel-fuse NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2
+      - name: Selftest the executable (engine start, encrypted link, wrong-key refusal)
+        shell: bash
+        run: |
+          mkdir -p reports
+          ./dist/ZMF-CivilizationRuntime/ZMF-CivilizationRuntime.exe --selftest | tee reports/windows-runtime-selftest.json
+          node -e "const r=JSON.parse(require('fs').readFileSync('reports/windows-runtime-selftest.json','utf8')); if(!r.ok) process.exit(1)"
+      - name: Add llama.cpp (official Windows CPU build) if the release asset exists
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          asset=$(gh release view "$LLAMA_TAG" -R ggml-org/llama.cpp --json assets --jq '.assets[].name' | grep -E 'bin-win-cpu-x64\.zip$' | head -1 || true)
+          if [ -n "$asset" ]; then
+            gh release download "$LLAMA_TAG" -R ggml-org/llama.cpp -p "$asset" -D "$RUNNER_TEMP"
+            mkdir -p dist/ZMF-CivilizationRuntime/llama && unzip -q "$RUNNER_TEMP/$asset" -d dist/ZMF-CivilizationRuntime/llama
+            echo "{\"llama\":\"$LLAMA_TAG\",\"asset\":\"$asset\",\"bundled\":true}" > reports/windows-runtime-llama.json
+          else
+            echo "{\"llama\":\"$LLAMA_TAG\",\"bundled\":false,\"reason\":\"no win-cpu-x64 asset found\"}" > reports/windows-runtime-llama.json
+            echo "::warning::llama.cpp Windows build not bundled; README explains where to get llama-server."
+          fi
+          cp engine/sea/RUNTIME_README.txt dist/ZMF-CivilizationRuntime/README.txt
+      - name: Zip
+        shell: pwsh
+        run: |
+          Compress-Archive -Path dist/ZMF-CivilizationRuntime -DestinationPath dist/ZMF-CivilizationRuntime-Windows.zip
+          Copy-Item dist/ZMF-CivilizationRuntime/ZMF-CivilizationRuntime.exe dist/ZMF-CivilizationRuntime.exe
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ZMF-CivilizationRuntime-windows
+          path: |
+            dist/ZMF-CivilizationRuntime.exe
+            dist/ZMF-CivilizationRuntime-Windows.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-runtime-reports
+          path: reports/
+          if-no-files-found: warn

@@ -82,11 +82,21 @@ jobs:
           ZMF_ACCEPT_MINECRAFT_EULA: "1"
           ZMF_REPORT: ${{ github.workspace }}/reports/real-server-tests.json
         run: node --test --test-concurrency=1 server/test/oneblock.real.test.mjs
+      - name: V0.3.0 real-server tests (wardrobe, universe, speed controller, citizens)
+        if: always()
+        env:
+          ZMF_MC_SERVER_JAR: ${{ github.workspace }}/server/test/.cache/server-26.4.jar
+          ZMF_ACCEPT_MINECRAFT_EULA: "1"
+          ZMF_REPORT_WARDROBE: ${{ github.workspace }}/reports/real-server-wardrobe.json
+          ZMF_REPORT_UNIVERSE: ${{ github.workspace }}/reports/real-server-universe.json
+          ZMF_REPORT_SPEED: ${{ github.workspace }}/reports/real-server-speed.json
+          ZMF_REPORT_CITIZENS: ${{ github.workspace }}/reports/real-server-citizens.json
+        run: node --test --test-concurrency=1 server/test/wardrobe.real.test.mjs server/test/universe.real.test.mjs server/test/speed.real.test.mjs server/test/citizens.real.test.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: real-server-test-report
-          path: reports/real-server-tests.json
+          path: reports/real-server-*.json
           if-no-files-found: warn
 
   installer:

@@ -1,4 +1,4 @@
-name: Build server pack (ZMF One Block Earth 26.4)
+name: Build universe server (ZMF One Block Universe + One Block Earth, 26.4)
 
 # Builds the One Block Earth datapack and the server-side release zips from the official 26.4
 # server's data generator output. The Minecraft server jar is downloaded from Mojang (SHA-1
@@ -8,7 +8,7 @@ name: Build server pack (ZMF One Block Earth 26.4)
 on:
   push:
     branches: [main, "claude/**"]
-    paths: ["server/**", "content/**", "engine/src/content/**", "engine/src/oneblock/**", "engine/scripts/build-harvest-data.mjs", "engine/scripts/audit-264-data.mjs", ".github/workflows/build-server-modpack.yml"]
+    paths: ["server/**", "content/**", "engine/src/content/**", "engine/src/oneblock/**", "engine/scripts/build-harvest-data.mjs", "engine/scripts/audit-264-data.mjs", ".github/workflows/build-universe-server.yml", "docs/**"]
   pull_request:
   workflow_dispatch:
   workflow_call:
@@ -69,6 +69,11 @@ jobs:
             server/dist/release/ZMF-OneBlockEarth-Linux-Installer.zip
             server/dist/release/ZMF-OneBlockEarth-Blueprints.zip
             server/dist/release/ZMF-OneBlockEarth-HistoricalCatalog.zip
+            server/dist/release/ZMF-OneBlockUniverse-26.4-Server.zip
+            server/dist/release/ZMF-OneBlockUniverse-MegaMod.jar
+            server/dist/release/ZMF-EarthGeo-StarterData.zip
+            server/dist/release/ZMF-Cosmos-StarterCatalog.zip
+            server/dist/release/ZMF-Universe-Documentation.zip
             server/dist/release/artifacts.json
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
@@ -79,3 +84,41 @@ jobs:
             reports/
             server/dist/datapack-manifest.json
           if-no-files-found: ignore
+
+  fabric-megamod:
+    name: MegaMod on a real Fabric 26.4 server
+    needs: server-pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: actions/download-artifact@v4
+        with:
+          name: ZMF-OneBlockEarth-server-artifacts
+          path: artifacts
+      - name: Gate on the Minecraft EULA decision
+        id: eula
+        run: |
+          if [ "${{ vars.ZMF_ACCEPT_MINECRAFT_EULA }}" = "1" ]; then echo "accepted=1" >> "$GITHUB_OUTPUT"; else
+            echo "accepted=0" >> "$GITHUB_OUTPUT"; mkdir -p reports
+            echo '{"status":"untested","reason":"Minecraft EULA not accepted for CI (repository variable ZMF_ACCEPT_MINECRAFT_EULA)"}' > reports/fabric-megamod.json
+            echo "::notice::MegaMod Fabric boot test UNTESTED: EULA not accepted for CI."; fi
+      - name: Boot Fabric 26.4 + Fabric API + MegaMod and check the mod's data
+        if: steps.eula.outputs.accepted == '1'
+        env:
+          ZMF_MEGAMOD: artifacts/ZMF-OneBlockUniverse-MegaMod.jar
+          ZMF_ACCEPT_MINECRAFT_EULA: "1"
+        run: node server/test/fabric-megamod.smoke.mjs reports/fabric-megamod.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fabric-megamod-report
+          path: reports/fabric-megamod.json
+          if-no-files-found: warn

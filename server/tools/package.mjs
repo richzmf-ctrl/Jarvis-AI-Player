@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Packages the V0.2.0 server-side release artifacts into server/dist/release/.
+// Packages the server-side release artifacts (V0.2.0 One Block Earth names and V0.3.0 Universe names) into server/dist/release/.
 // Each zip is produced only if the step that builds its contents succeeded; any failure stops
 // the script with a non-zero exit code so CI does not upload partial artifacts.
 import fs from 'node:fs'
@@ -89,6 +89,42 @@ md += '\n## Currencies (fictional game systems)\n\n'
 for (const cc of cur.currencies) md += `- **${cc.name}** — smallest unit: ${cc.minor}. ${cc.historical || cc.note || ''}\n${cc.units.map(u => `  - ${u.name}: ${u.value} ${cc.minor}${u.coin ? ` (minted from ${u.nuggets} × ${u.backing ? 'paper + gold nugget' : u.item.replace('minecraft:', '')})` : ' (weight/unit of account)'}`).join('\n')}\n`
 write(path.join(h, 'CATALOG.md'), md)
 zipDir(h, 'ZMF-OneBlockEarth-HistoricalCatalog.zip')
+
+// ---------------- V0.3.0: One Block Universe ----------------
+const us = path.join(stage, 'universe-server')
+copy(s, us)
+write(path.join(us, 'README.md'), readme('UNIVERSE_SERVER.md'))
+write(path.join(us, 'README-ONE-BLOCK-EARTH.md'), readme('SERVER.md'))
+zipDir(us, 'ZMF-OneBlockUniverse-26.4-Server.zip')
+
+const uc = path.join(stage, 'universe-client')
+fs.mkdirSync(uc, { recursive: true }); fs.copyFileSync(rpZip, path.join(uc, 'ZMF-UniverseResourcePack.zip'))
+write(path.join(uc, 'README.md'), readme('CLIENT.md'))
+zipDir(uc, 'ZMF-OneBlockUniverse-26.4-Client.zip')
+fs.copyFileSync(rpZip, path.join(rel, 'ZMF-UniverseResourcePack.zip'))
+
+node('build-megamod.mjs', [path.join(rel, 'ZMF-OneBlockUniverse-MegaMod.jar')])
+
+const geo = path.join(stage, 'earth-geo')
+copy(path.join(root, 'content/geo'), path.join(geo, 'geo'))
+write(path.join(geo, 'README.md'), `# ZMF Earth geographic starter data ${VERSION}\n\nRegional blueprints (heights, surface and water per block column) for the Earth construction projects, and their milestones. These are build instructions, not pre-built terrain: every block is placed by a player from inventory. Attribution for each source is inside each blueprint file. Only the listed regions exist; the rest of the Earth is not generated.\n`)
+zipDir(geo, 'ZMF-EarthGeo-StarterData.zip')
+
+const cos = path.join(stage, 'cosmos')
+copy(path.join(root, 'content/cosmos'), path.join(cos, 'cosmos'))
+const atlas = JSON.parse(fs.readFileSync(path.join(root, 'content/cosmos/solar-system.json'), 'utf8'))
+let cm = `# ZMF Cosmos starter catalog ${VERSION}\n\n${atlas.note}\n\n## Accuracy classes\n\n${Object.entries(atlas.classes).map(([k, v]) => `- **${k}**: ${v}`).join('\n')}\n\n## Bodies\n\n| Body | Type | Radius (km) | Gravity (m/s²) | Status | Class | Source |\n|---|---|---|---|---|---|---|\n`
+for (const b of atlas.bodies) cm += `| ${b.name} | ${b.type} | ${b.radiusKm} | ${b.gravityMs2 ?? '—'} | ${b.status} | ${b.class} | ${atlas.sources[b.source]} |\n`
+cm += `\n## Travel modes\n\n${atlas.travelModes.map(t => `- **${t.name}** (class ${t.class}, ${t.available ? 'available' : 'not available in this version'}): ${t.note}`).join('\n')}\n`
+write(path.join(cos, 'CATALOG.md'), cm)
+zipDir(cos, 'ZMF-Cosmos-StarterCatalog.zip')
+
+const docsDir = path.join(stage, 'docs')
+fs.mkdirSync(docsDir, { recursive: true })
+for (const f of fs.readdirSync(path.join(root, 'docs')).filter(f => f.endsWith('.md'))) fs.copyFileSync(path.join(root, 'docs', f), path.join(docsDir, f))
+for (const f of fs.readdirSync(path.join(root, 'server/docs')).filter(f => f.endsWith('.md'))) write(path.join(docsDir, 'server', f), readme(f))
+if (fs.existsSync(path.join(root, 'docs/evidence'))) copy(path.join(root, 'docs/evidence'), path.join(docsDir, 'evidence'))
+zipDir(docsDir, 'ZMF-Universe-Documentation.zip')
 
 const out = fs.readdirSync(rel).map(f => ({ file: f, bytes: fs.statSync(path.join(rel, f)).size }))
 fs.writeFileSync(path.join(rel, 'artifacts.json'), JSON.stringify({ version: VERSION, minecraft: '26.4', phases: loadPhases().phases.length, artifacts: out }, null, 2))

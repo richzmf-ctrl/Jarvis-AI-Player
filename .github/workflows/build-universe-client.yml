@@ -1,4 +1,4 @@
-name: Build client pack (ZMF One Block Earth 26.4)
+name: Build universe client (ZMF One Block Universe + One Block Earth, 26.4)
 
 # The client side needs only the vanilla Minecraft Java 26.4 client. This builds the optional
 # resource pack (original coin and banknote art, resource format 104) and the client zip.
@@ -7,7 +7,7 @@ name: Build client pack (ZMF One Block Earth 26.4)
 on:
   push:
     branches: [main, "claude/**"]
-    paths: ["server/tools/build-resourcepack.mjs", "server/tools/png.mjs", "server/docs/CLIENT.md", "content/economy/**", ".github/workflows/build-client-pack.yml"]
+    paths: ["server/tools/build-resourcepack.mjs", "server/tools/png.mjs", "server/docs/CLIENT.md", "content/economy/**", ".github/workflows/build-universe-client.yml"]
   pull_request:
   workflow_dispatch:
   workflow_call:
@@ -48,6 +48,11 @@ jobs:
           cp server/dist/release/ZMF-OneBlockEarth-ResourcePack.zip server/dist/stage/client/
           sed "s/{{VERSION}}/$(node -p "require('./engine/package.json').version")/g" server/docs/CLIENT.md > server/dist/stage/client/README.md
           (cd server/dist/stage/client && zip -qr -X ../../release/ZMF-OneBlockEarth-26.4-Client.zip .)
+          cp server/dist/release/ZMF-OneBlockEarth-ResourcePack.zip server/dist/release/ZMF-UniverseResourcePack.zip
+          mkdir -p server/dist/stage/universe-client
+          cp server/dist/release/ZMF-UniverseResourcePack.zip server/dist/stage/universe-client/
+          cp server/dist/stage/client/README.md server/dist/stage/universe-client/README.md
+          (cd server/dist/stage/universe-client && zip -qr -X ../../release/ZMF-OneBlockUniverse-26.4-Client.zip .)
           unzip -l server/dist/release/ZMF-OneBlockEarth-ResourcePack.zip | grep -q "pack.mcmeta"
       - uses: actions/upload-artifact@v4
         if: success()
@@ -56,4 +61,6 @@ jobs:
           path: |
             server/dist/release/ZMF-OneBlockEarth-26.4-Client.zip
             server/dist/release/ZMF-OneBlockEarth-ResourcePack.zip
+            server/dist/release/ZMF-OneBlockUniverse-26.4-Client.zip
+            server/dist/release/ZMF-UniverseResourcePack.zip
           if-no-files-found: error
