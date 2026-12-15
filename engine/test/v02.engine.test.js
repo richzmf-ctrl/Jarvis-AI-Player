@@ -111,3 +111,17 @@ test('RPC surface: harvest, earth, wardrobe, ages, economy, farms, POV profiles'
   assert.equal(rpc['resources.resolve']({ item: 'cobblestone', count: 8, requester: 'Theo' }).steps[0].found, 0)
   assert.equal(rpc['engine.migration']().to, 2)
 })
+
+test('POV profile sets the POV rate; Earth placement is locked once blocks are placed', () => {
+  const e = new Engine({ dataDir: tmpDir('zmf-pov-') })
+  const rpc = e.rpc()
+  rpc['settings.set']({ povProfile: 'ECO' })
+  assert.equal(e.settings.povHz, 4)
+  rpc['settings.set']({ povProfile: 'QUALITY', povHz: 6 })
+  assert.equal(e.settings.povHz, 6, 'an explicit rate wins')
+  assert.throws(() => rpc['settings.set']({ povProfile: 'ULTRA' }), /unknown POV profile/)
+  rpc['settings.set']({ earthPlacement: 'true' })
+  assert.equal(e.settings.earthPlacement, 'true')
+  e.buildLedger.recordResults('nyc_lower_manhattan', [{ kind: 'place', result: 'ok', x: 1, y: 64, z: 1, block: 'minecraft:dirt' }], 'Asher')
+  assert.throws(() => rpc['settings.set']({ earthPlacement: 'atlas' }), /cannot change/)
+})

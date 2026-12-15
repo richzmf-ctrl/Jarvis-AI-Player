@@ -164,6 +164,21 @@ export class Engine {
   isOneBlock () { return this.season()?.preset === ONEBLOCK_PRESET }
 
   // Server broadcasts reach every connected client; each is handled once.
+  // POV frames at settings.povHz; restarted when the rate or the POV profile changes.
+  _startPovTimer () {
+    if (this._povTimer) { clearInterval(this._povTimer); this.timers = this.timers.filter(t => t !== this._povTimer) }
+    const hz = Math.max(1, Math.min(20, Number(this.settings.povHz) || 8))
+    this._povTimer = setInterval(() => {
+      if (!this.povSelected) return
+      const bot = this.clients.get(this.povSelected)?.bot
+      if (!bot?.entity) return
+      const frame = { playerId: this.povSelected, camera: this.pov.camera(bot), entities: this.pov.entities(bot) }
+      this.emit('pov.frame', frame)
+      if (this.recording?.playerId === this.povSelected) this._recordReplay({ k: 'frame', ...frame })
+    }, 1000 / hz)
+    this.timers.push(this._povTimer)
+  }
+
   _onServerText (text) {
     const now = Date.now()
     for (const [k, t] of this._seenServerMsgs) if (now - t > 3000) this._seenServerMsgs.delete(k)
@@ -579,14 +594,7 @@ export class Engine {
       if (tiles.length) this.emit('map.tiles', tiles)
       this.emit('map.positions', [...this.map.positions.values()])
     }, 1000 / this.settings.snapshotHz))
-    this.timers.push(setInterval(() => {
-      if (!this.povSelected) return
-      const bot = this.clients.get(this.povSelected)?.bot
-      if (!bot?.entity) return
-      const frame = { playerId: this.povSelected, camera: this.pov.camera(bot), entities: this.pov.entities(bot) }
-      this.emit('pov.frame', frame)
-      if (this.recording?.playerId === this.povSelected) this._recordReplay({ k: 'frame', ...frame })
-    }, 1000 / this.settings.povHz))
+    this._startPovTimer()
     this.timers.push(setInterval(() => this.chronosTick().catch(() => {}), 30000))
     this.timers.push(setInterval(() => { try { this._observeInventories() } catch {} }, 5000))
     this.timers.push(setInterval(() => {
@@ -605,7 +613,7 @@ export class Engine {
     this.timers.push(setInterval(() => { for (const m of this.memories.values()) m.compress() }, 120000))
   }
 
-  stopFeeds () { for (const t of this.timers) clearInterval(t); this.timers = [] }
+  stopFeeds () { for (const t of this.timers) clearInterval(t); this.timers = []; this._povTimer = null }
 
   _recordReplay (rec) {
     try { fs.appendFileSync(this.recording.file, JSON.stringify({ t: Date.now(), ...rec }) + '\n') } catch {}
@@ -648,7 +656,13 @@ export class Engine {
       'settings.get': () => e.settings,
       'settings.set': (patch) => {
         const allowed = Object.keys(DEFAULT_SETTINGS)
+        if ('povProfile' in patch && !POV_PROFILES[patch.povProfile]) throw new Error(`unknown POV profile ${patch.povProfile}`)
+        if ('earthPlacement' in patch && !['atlas', 'true'].includes(patch.earthPlacement)) throw new Error('earthPlacement must be atlas or true')
+        if ('earthPlacement' in patch && patch.earthPlacement !== e.settings.earthPlacement && e.buildLedger.placed.size) throw new Error('Earth placement cannot change after blocks have been placed: the placed blocks would no longer match their regions.')
+        const before = e.settings.povHz
         for (const k of Object.keys(patch)) if (allowed.includes(k)) e.settings[k] = patch[k]
+        if ('povProfile' in patch && !('povHz' in patch)) e.settings.povHz = POV_PROFILES[patch.povProfile].povHz
+        if (e.settings.povHz !== before && e._povTimer) e._startPovTimer()
         e.clients.maxClients = e.settings.maxClients; e.clients.loginSpacingMs = e.settings.loginSpacingMs
         e.saveSettings(); return e.settings
       },

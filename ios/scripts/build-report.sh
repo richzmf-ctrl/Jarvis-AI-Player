@@ -5,7 +5,7 @@ set -uo pipefail
 OUT=${1:?out}
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 {
-  echo "# ZMF MindCraft V0.1.0 — build & compatibility report"
+  echo "# ZMF MindCraft V0.2.0 — build & compatibility report"
   echo
   echo "- Commit: \`${GITHUB_SHA:-$(git -C "$ROOT" rev-parse HEAD)}\`"
   echo "- Run: ${GITHUB_SERVER_URL:-}/${GITHUB_REPOSITORY:-}/actions/runs/${GITHUB_RUN_ID:-local}"

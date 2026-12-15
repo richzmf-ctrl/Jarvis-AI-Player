@@ -33,7 +33,7 @@ final class EngineIntegrationTests: XCTestCase {
         try await startEngineOnce()
         let ping = try await Self.bridge.call("engine.ping")
         XCTAssertEqual(ping["ok"].bool, true)
-        XCTAssertEqual(ping["version"].string, "0.1.0")
+        XCTAssertEqual(ping["version"].string, "0.2.0")
         XCTAssertTrue(ping["node"].string?.hasPrefix("v18") ?? false, "unexpected node \(ping["node"].text)")
         XCTAssertEqual(ping["jitless"].bool, true)
     }

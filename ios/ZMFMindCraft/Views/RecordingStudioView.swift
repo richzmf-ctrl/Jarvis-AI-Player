@@ -30,7 +30,7 @@ struct RecordingStudioView: View {
                 if let p = recorder.exportProgress { HStack { ProgressView(); Text(p) } }
                 if let e = recorder.lastError { Text(e).font(.caption).foregroundStyle(.red) }
             } footer: {
-                Text("Highlights come only from server-confirmed journal events (kills, heart changes, eliminations, revivals). Microphone/commentary capture: not available in V0.1.0.")
+                Text("Highlights come only from server-confirmed journal events (kills, heart changes, eliminations, revivals). Microphone/commentary capture: not available in V0.2.0.")
             }
             Section("Season recap video") {
                 AsyncButton(action: {

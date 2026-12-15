@@ -37,7 +37,7 @@ struct StatusDot: View {
 
 /// Marks a feature that is not functional in this build, so no control pretends to work.
 struct UnavailableBadge: View {
-    var text = "Not available in V0.1.0"
+    var text = "Not available in V0.2.0"
     var body: some View {
         Text(text).font(.caption2.bold()).padding(.horizontal, 6).padding(.vertical, 3)
             .background(Color.orange.opacity(0.2), in: Capsule()).foregroundStyle(.orange)

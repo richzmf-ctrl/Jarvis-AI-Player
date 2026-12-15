@@ -4,6 +4,7 @@ struct SettingsView: View {
     @EnvironmentObject var model: AppModel
     @State private var clientId = ""
     @State private var humans = ""
+    @State private var povProfiles: JSONValue = .null
 
     var s: JSONValue { model.settings }
 
@@ -30,8 +31,26 @@ struct SettingsView: View {
                 TextField("Human players (comma separated)", text: $humans)
                     .onSubmit { Task { await patch(["humans": JSONValue(strings: humans.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty })]) } }
             }
-            Section("Live feeds") {
+            Section {
+                Picker("POV profile", selection: Binding(get: { s["povProfile"].string ?? "BALANCED" }, set: { v in Task { await patch(["povProfile": .string(v)]) } })) {
+                    ForEach(["ECO", "BALANCED", "QUALITY", "CINEMATIC"], id: \.self) { k in Text(povProfiles["profiles"][k]["name"].string ?? k.capitalized).tag(k) }
+                }
+                let prof = povProfiles["profiles"][s["povProfile"].string ?? "BALANCED"]
+                if !prof.isNull {
+                    Text("Mesh radius \(prof["meshRadius"].text) blocks · \(prof["povHz"].text) updates/s · target \(prof["targetFps"].text) fps · recording \(prof["recording"]["width"].text)×\(prof["recording"]["height"].text) at \(prof["recording"]["fps"].text) fps").font(.caption)
+                    Text(prof["note"].text).font(.caption).foregroundStyle(.secondary)
+                }
                 Stepper("POV updates: \(s["povHz"].int ?? 8) per second", value: intBinding("povHz", 8), in: 2...20)
+            } header: { Text("Live feeds") } footer: {
+                Text("Frame rates are targets, not guarantees: turn on the frame counter in Live POV to see the measured rate on this device.")
+            }
+            Section {
+                Picker("Earth placement", selection: Binding(get: { s["earthPlacement"].string ?? "atlas" }, set: { v in Task { await patch(["earthPlacement": .string(v)]) } })) {
+                    Text("Atlas near spawn").tag("atlas")
+                    Text("True positions").tag("true")
+                }
+            } header: { Text("One Block Earth") } footer: {
+                Text("Atlas puts each region on a grid near spawn so players can reach it. True positions use 1 block = 1 m from 0° latitude, 0° longitude, which puts most regions millions of blocks away (beyond the world border for many). Cannot change after blocks have been placed.")
             }
             Section {
                 Picker("When the app leaves the screen", selection: $model.backgroundPolicy) {
@@ -43,7 +62,7 @@ struct SettingsView: View {
                 Text("iOS does not allow apps to run indefinitely in the background. ZMF MindCraft does not use audio, location or other permissions to stay awake.")
             }
             Section("About") {
-                KeyValueRow(key: "App", value: "ZMF MindCraft V\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.1.0") “The Lifesteal Era”")
+                KeyValueRow(key: "App", value: "ZMF MindCraft V\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0.2.0") “One Block Earth”")
                 KeyValueRow(key: "Developer", value: "ZMF Technologies")
                 KeyValueRow(key: "Engine", value: model.engineInfo["version"].text)
                 Text("Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Built on MindCraft (MIT) and PrismarineJS (MIT). Third-party notices are bundled with the engine.")
@@ -51,6 +70,7 @@ struct SettingsView: View {
             }
         }
         .navigationTitle("Settings")
+        .task { povProfiles = await model.call("pov.profiles") ?? .null }
         .onAppear {
             clientId = s["auth"]["azureClientId"].string ?? ""
             humans = s["humans"].array.map(\.text).joined(separator: ", ")

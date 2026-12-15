@@ -12,7 +12,7 @@ struct SeasonsView: View {
                             StatusDot(state: s["status"].string ?? "")
                             VStack(alignment: .leading) {
                                 Text(s["name"].text).bold()
-                                Text("\(s["roster"].array.count) AI players · \(s["status"].text)").font(.caption).foregroundStyle(.secondary)
+                                Text("\(s["preset"].string == "oneblock-earth-s1" ? "One Block Earth" : "Lifesteal") · \(s["roster"].array.count) AI players · \(s["status"].text)").font(.caption).foregroundStyle(.secondary)
                             }
                         }
                     }
@@ -25,6 +25,14 @@ struct SeasonsView: View {
                 }) { Label("Create LIFESTEAL SMP — SEASON 1", systemImage: "heart.circle") }
             } footer: {
                 Text("Creates the founding roster (Asher, Kai, Rowan, Theo, Jasper) and the season journal. Hearts are tracked from the server; the Lifesteal plugin or datapack must be installed on the server.")
+            }
+            Section {
+                AsyncButton(action: {
+                    await model.call("season.createOneBlockEarthS1", ["serverId": model.settings["activeServerId"]])
+                    await model.refreshAll()
+                }) { Label("Create ONE BLOCK EARTH — SEASON 1", systemImage: "cube") }
+            } footer: {
+                Text("Cooperative survival from one regenerating block in a void world. The server must run the ZMF One Block Earth datapack (in the server package); the app reads phase and age from the server and never edits the world itself. Existing player profiles are kept; roles are architect, inventor, farmer, miner and economist, with you as an optional human citizen.")
             }
         }
         .navigationTitle("SMP Seasons")
@@ -50,7 +58,7 @@ struct SeasonDetailView: View {
                 KeyValueRow(key: "Status", value: season["status"].text)
                 KeyValueRow(key: "Server", value: model.servers.first { $0["id"] == season["serverId"] }?["name"].text ?? "none")
                 KeyValueRow(key: "Humans", value: season["humans"].array.map(\.text).joined(separator: ", "))
-                Text(season["rules"]["lifesteal"]["note"].text).font(.caption).foregroundStyle(.secondary)
+                Text(season["rules"]["lifesteal"]["note"].string ?? season["rules"]["note"].string ?? "").font(.caption).foregroundStyle(.secondary)
             }
             Section("Roster") {
                 ForEach(season["roster"].array, id: \.self) { id in
@@ -58,6 +66,7 @@ struct SeasonDetailView: View {
                     HStack {
                         StatusDot(state: model.clientStates[id.string ?? ""]?["state"].string ?? "offline")
                         Text(p["characterName"].text).bold()
+                        if let job = season["roles"][p["characterName"].string ?? ""]["profession"].string { Text(job).font(.caption).foregroundStyle(.secondary) }
                         Spacer()
                         Text(p["accountId"].isNull ? "no account" : "account ✓").font(.caption).foregroundStyle(p["accountId"].isNull ? .orange : .secondary)
                     }

@@ -11,8 +11,8 @@ struct RootView: View {
                 .tabItem { Label("Live POV", systemImage: "eye") }
             NavigationStack { PlayersView() }
                 .tabItem { Label("AI Players", systemImage: "person.3") }
-            NavigationStack { SeasonsView() }
-                .tabItem { Label("Seasons", systemImage: "flag.checkered") }
+            NavigationStack { EarthControlCenterView() }
+                .tabItem { Label("Earth", systemImage: "globe.americas") }
             NavigationStack { MoreView() }
                 .tabItem { Label("More", systemImage: "ellipsis.circle") }
         }
@@ -35,6 +35,9 @@ struct RootView: View {
 struct MoreView: View {
     var body: some View {
         List {
+            Section("Play") {
+                NavigationLink { SeasonsView() } label: { Label("Seasons", systemImage: "flag.checkered") }
+            }
             Section("Setup") {
                 NavigationLink { ServersView() } label: { Label("Servers", systemImage: "server.rack") }
                 NavigationLink { AccountsView() } label: { Label("Microsoft Accounts", systemImage: "person.badge.key") }

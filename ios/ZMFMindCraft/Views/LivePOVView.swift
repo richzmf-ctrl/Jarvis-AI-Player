@@ -3,18 +3,23 @@ import SceneKit
 
 struct SceneKitView: UIViewRepresentable {
     let renderer: POVRenderer
+    var fps = 30
+    var showStats = false
     func makeUIView(context: Context) -> SCNView {
         let v = SCNView()
         v.scene = renderer.scene
         v.pointOfView = renderer.cameraNode
         v.antialiasingMode = .multisampling2X
-        v.preferredFramesPerSecond = 30
+        v.preferredFramesPerSecond = fps
+        v.showsStatistics = showStats
         v.rendersContinuously = true
         v.backgroundColor = .black
         return v
     }
     func updateUIView(_ v: SCNView, context: Context) {
         if v.pointOfView !== renderer.cameraNode { v.pointOfView = renderer.cameraNode }
+        if v.preferredFramesPerSecond != fps { v.preferredFramesPerSecond = fps }
+        if v.showsStatistics != showStats { v.showsStatistics = showStats }
     }
 }
 
@@ -27,6 +32,8 @@ struct LivePOVView: View {
     @State private var dirty = true
     @State private var lastMeshAt = Date.distantPast
     @State private var meshError: String?
+    @State private var profile: JSONValue = .null
+    @State private var showStats = false
 
     var online: [JSONValue] {
         model.players.filter { ["spawned"].contains(model.clientStates[$0["id"].string ?? ""]?["state"].string ?? "") }
@@ -41,7 +48,7 @@ struct LivePOVView: View {
                 }
             }.pickerStyle(.menu).padding(.horizontal)
             ZStack(alignment: .topLeading) {
-                SceneKitView(renderer: pov).ignoresSafeArea(edges: .horizontal)
+                SceneKitView(renderer: pov, fps: profile["targetFps"].int ?? 30, showStats: showStats).ignoresSafeArea(edges: .horizontal)
                 hud
                 if selected == nil || pov.meshOrigin == nil {
                     VStack(spacing: 8) {
@@ -68,6 +75,15 @@ struct LivePOVView: View {
             Task { await model.call("pov.select", ["playerId": JSONValue(id)]) }
         }
         .task(id: selected) { await meshLoop() }
+        .task(id: model.settings["povProfile"]) { await loadProfile() }
+    }
+
+    /// Applies the selected POV profile (Settings): view distance and target frame rate.
+    private func loadProfile() async {
+        guard let r = await model.call("pov.profiles") else { return }
+        let p = r["profiles"][r["selected"].string ?? "BALANCED"]
+        profile = p
+        if let m = p["meshRadius"].double { radius = m; dirty = true }
     }
 
     private var hud: some View {
@@ -106,6 +122,7 @@ struct LivePOVView: View {
             HStack {
                 Text("\(pov.blockCount) blocks · \(pov.faceCount) faces · \(pov.entityCount) entities").font(.caption2).foregroundStyle(.secondary)
                 Spacer()
+                Toggle("FPS", isOn: $showStats).toggleStyle(.button).font(.caption2)
                 if let at = pov.lastFrameAt { Text("frame \(at.formatted(date: .omitted, time: .standard))").font(.caption2).foregroundStyle(.secondary) }
             }
             HStack {
@@ -119,7 +136,7 @@ struct LivePOVView: View {
                         .buttonStyle(.bordered).disabled(selected == nil || pov.meshOrigin == nil)
                 }
             }
-            Text("Blocks use ZMF's flat colour palette; Mojang textures are not included. Resource-pack textures: not available in V0.1.0.")
+            Text("\(profile["name"].string ?? "Balanced") profile, target \(profile["targetFps"].text) fps (a target, not a guarantee; FPS shows the measured rate). Blocks use ZMF's flat colour palette; Mojang textures are not included. In-app resource-pack textures: not available in V0.2.0.")
                 .font(.caption2).foregroundStyle(.secondary)
         }.padding()
     }

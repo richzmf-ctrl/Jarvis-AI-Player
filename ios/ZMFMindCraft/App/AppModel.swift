@@ -63,6 +63,9 @@ final class AppModel: ObservableObject {
     @Published var thermal: ProcessInfo.ThermalState = ProcessInfo.processInfo.thermalState
     @Published var emergencyStopped = false
     @Published var capabilities: JSONValue = .null
+    /// One Block Earth: phase/age as last reported by the server's datapack.
+    @Published var oneBlockState: JSONValue = .null
+    @Published var economyAnomalies: [JSONValue] = []
     @Published var backgroundPolicy: BackgroundPolicy =
         BackgroundPolicy(rawValue: UserDefaults.standard.string(forKey: "zmf.backgroundPolicy") ?? "") ?? .disconnect {
         didSet { UserDefaults.standard.set(backgroundPolicy.rawValue, forKey: "zmf.backgroundPolicy") }
@@ -186,6 +189,10 @@ final class AppModel: ObservableObject {
         case "client.kicked":
             appendLog(level: "warn", "\(playerName(data["playerId"].string)) was disconnected: \(data["reason"].text) [\(data["kind"].text)]")
         case "clients.emergencyStop": emergencyStopped = true
+        case "oneblock.state": oneBlockState = data
+        case "economy.anomaly":
+            economyAnomalies.append(contentsOf: data.array)
+            if economyAnomalies.count > 100 { economyAnomalies.removeFirst(economyAnomalies.count - 100) }
         case "account.deviceCode": deviceCode = data
         case "account.signInStarted": break
         case "journal.event":

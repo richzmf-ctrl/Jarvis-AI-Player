@@ -10,6 +10,9 @@ OUT="${1:?output dir}"
 KEEP_VERSIONS="${ZMF_KEEP_VERSIONS:-26.4 26.1 1.21.11}"
 rm -rf "$OUT"; mkdir -p "$OUT"
 cp -R main.js package.json package-lock.json src mindcraft compat "$OUT/"
+# One Block Earth content (ages, wardrobe, currencies, phases, farms, harvest facts, Earth blueprints):
+# the engine finds it at <nodejs-project>/content.
+cp -R ../content "$OUT/content"
 cp -R node_modules "$OUT/node_modules"
 ( cd "$OUT" && npm prune --omit=dev --no-audit --no-fund --ignore-scripts >/dev/null 2>&1 || true )
 NM="$OUT/node_modules"
