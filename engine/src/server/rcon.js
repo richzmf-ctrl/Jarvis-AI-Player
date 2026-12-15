@@ -21,7 +21,7 @@ function packet (id, type, body) {
 
 // Allowed command prefixes. RCON is a full console; the app exposes a fixed set of commands
 // instead of a free-form prompt for anything the engine sends on its own.
-export const ENGINE_COMMANDS = [/^tick (rate \d+(\.\d+)?|query|freeze|unfreeze)$/, /^list$/, /^time query (daytime|gametime|day)$/, /^gamerule (random_tick_speed|randomTickSpeed)( \d+)?$/, /^function zmf:[a-z0-9_/]+$/, /^save-all( flush)?$/, /^datapack list( enabled)?$/, /^scoreboard players get #[a-z]+ zmf\.state$/, /^forceload query$/]
+export const ENGINE_COMMANDS = [/^tick (rate \d+(\.\d+)?|query|freeze|unfreeze)$/, /^list$/, /^time query (daytime|gametime|day)$/, /^gamerule (random_tick_speed|randomTickSpeed)( \d+)?$/, /^function zmf:[a-z0-9_/]+$/, /^save-all( flush)?$/, /^datapack list( enabled)?$/, /^scoreboard players get #[a-z]+ zmf\.state$/, /^scoreboard players get [A-Za-z0-9_]{1,16} zmf\.landings$/, /^forceload query$/]
 export const engineCommandAllowed = cmd => ENGINE_COMMANDS.some(re => re.test(cmd))
 
 export class Rcon {

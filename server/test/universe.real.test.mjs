@@ -24,6 +24,7 @@ import { makePlan } from '../../engine/src/build/planner.js'
 import { PlanExecutor } from '../../engine/src/build/executor.js'
 import { nearTable } from '../../engine/src/wardrobe/skills.js'
 import { moonBlockFor } from '../tools/universe.mjs'
+import { Colonies, verifyHabitat } from '../../engine/src/cosmos/colonies.js'
 
 const require = createRequire(path.join(ROOT, 'engine/package.json'))
 const mineflayer = require('mineflayer')
@@ -189,6 +190,22 @@ test('a habitat built from the AI\'s own materials refills oxygen; the AI return
   const a = await o2(); await sleep(3200); const b = await o2()
   assert.ok(b > a || b === moon.gameplay.oxygen.max, `habitat refills: ${a} → ${b}`)
   record('16.habitat', 'passed', `Asher built a habitat (${r.stats.placed} blocks from inventory: copper-grate vent, stone-brick floor, glass pillars and roof; server-confirmed); standing on the vent without a helmet, oxygen rose ${a} → ${b}.`)
+
+  // Colony stages from server evidence only: the landing score, then the habitat as Asher sees it.
+  const colonies = new Colonies()
+  const col = colonies.found({ body: 'moon', name: 'Tranquility Base', site: origin, by: 'Zachary' })
+  assert.equal(col.stage, 'planned')
+  assert.throws(() => colonies.recordLanding(col.id, { player: 'Kai', score: 0 }), /no landing recorded/)
+  const score = await num('scoreboard players get Asher zmf.landings', /has (-?\d+)/)
+  assert.equal(colonies.recordLanding(col.id, { player: 'Asher', score, source: 'server scoreboard zmf.landings' }).to, 'landed')
+  const open = verifyHabitat(bot, { ...origin, y: origin.y + 5 })
+  assert.equal(open.ok, false)
+  const hab = verifyHabitat(bot, origin)
+  assert.equal(hab.ok, true, JSON.stringify(hab))
+  const adv = colonies.recordHabitat(col.id, hab)
+  assert.equal(adv.to, 'habitat')
+  assert.equal(adv.next.id, 'settlement', 'a settlement needs three landed founders: one is not enough')
+  record('colony.stages', 'passed', `Tranquility Base: planned → landed (server score zmf.landings = ${score}) → habitat (vent ${hab.vent}, roof ${hab.roofCells}/9, ${hab.supports} supports, seen by ${hab.checkedBy} in ${hab.dimension}); settlement withheld (1 of 3 founders landed).`)
 
   // Return: a second pad on the Moon, carried propellant (4), suit back on.
   await give('minecraft:iron_block', 8); await give('minecraft:lodestone', 1)

@@ -41,6 +41,8 @@ import { POV_PROFILES } from './render/povProfiles.js'
 import { Rcon, engineCommandAllowed } from './server/rcon.js'
 import { ChronosSpeed, buildPauseMs, PACE_MS } from './server/speed.js'
 import { LifeDNA, MANNEQUIN_COMMAND } from './society/lifedna.js'
+import { WorkMode, WORK_GOALS } from './workmode/workmode.js'
+import { Colonies, COLONY_STAGES, atlas as cosmosAtlas, verifyHabitat } from './cosmos/colonies.js'
 
 export const ENGINE_VERSION = '0.2.0'
 const log = logger('engine')
@@ -125,6 +127,14 @@ export class Engine {
     this.chronicles = new Map()
     this._seenServerMsgs = new Map()
     this.life = new LifeDNA(); this.life.load(this.store.read('lifedna', null))
+    this.colonies = new Colonies(); this.colonies.load(this.store.read('colonies', null))
+    this.work = new WorkMode({
+      snapshot: () => ({ resources: this.resources.totals(), blocksPlaced: this.buildLedger.placed.size, census: this.census() }),
+      entries: (t0, t1) => (this.chronicle()?.list({ since: t0, limit: 5000 }) || []).filter(x => x.t <= t1),
+      jobsDone: (t0, t1) => this.jobs.list('done').filter(j => j.doneAt >= t0 && j.doneAt <= t1).map(j => ({ ...j, completedBy: j.claimedBy, evidence: j.history?.findLast?.(h => h.event === 'verified')?.evidence || null })),
+      postJob: j => this.jobs.post(j)
+    })
+    this.work.load(this.store.read('workmode', null))
     this._day = this.store.read('gameday', 0) || 0
     // Saves from before V0.3.0: register the founders and humans of existing One Block seasons.
     for (const se of this.seasons.filter(x => isOneBlockPreset(x.preset))) {
@@ -226,6 +236,8 @@ export class Engine {
     this.store.write('farms', this.farms)
     this.store.write('wardrobe', this.wardrobe.toJSON())
     this.store.write('lifedna', this.life.toJSON())
+    this.store.write('colonies', this.colonies.toJSON())
+    this.store.write('workmode', this.work.toJSON())
     this.store.write('speed', this.speed.toJSON())
     this.store.write('gameday', this._day)
     for (const m of this.memories.values()) m.flush()
@@ -699,6 +711,12 @@ export class Engine {
     this._startPovTimer()
     this.timers.push(setInterval(() => this.chronosTick().catch(() => {}), 30000))
     this.timers.push(setInterval(() => {
+      if (!this.work.session) return
+      const done = this.work.heartbeat(this.clients.online().length > 0)
+      if (done) { this.emit('work.report', done); this.chronicle()?.add({ type: 'work', text: 'Work Mode finished: Return Home report ready', source: 'engine' }) }
+      this.store.writeSoon('workmode', () => this.work.toJSON())
+    }, 60000))
+    this.timers.push(setInterval(() => {
       const ch = this.life.advance(this.gameDay())
       if (ch.length) { this.saveLife(); for (const c of ch) this.chronicle()?.add({ type: 'family', text: c.departed ? `${c.name} is remembered` : `${c.name} grew from ${c.from} to ${c.to}`, source: 'engine', data: { gameDay: this._day } }) }
       if (ch.some(c => this.life.people.get(c.name)?.tier === 'A')) this.renderCitizens().catch(() => {})
@@ -805,6 +823,41 @@ export class Engine {
         const out = await r.command(String(command))
         e.chronicle()?.add({ type: 'console', text: `Administrator ran /${String(command).replace(/^\//, '').slice(0, 200)}`, source: 'user' })
         return { output: out, engineCommand: engineCommandAllowed(String(command).replace(/^\//, '')) }
+      },
+
+      'work.goals': () => ({ goals: WORK_GOALS_LIST(), session: e.work.session }),
+      'work.start': (p) => {
+        const s = e.work.start(p || {})
+        e.chronicle()?.add({ type: 'work', text: `Work Mode started for ${p?.hours || 8} h (${s.runtime})`, source: 'user' })
+        e.store.writeSoon('jobs', () => e.jobs.toJSON()); e.store.writeSoon('workmode', () => e.work.toJSON()); return s
+      },
+      'work.report': () => e.work.report(),
+      'work.stop': () => { const r = e.work.stop(); e.chronicle()?.add({ type: 'work', text: 'Work Mode stopped', source: 'user' }); e.store.writeSoon('workmode', () => e.work.toJSON()); return r },
+      'work.history': () => e.work.history,
+
+      'cosmos.atlas': () => ({ ...cosmosAtlas(), stages: COLONY_STAGES }),
+      'cosmos.map': () => e.colonies.map(),
+      'colony.list': () => e.colonies.list,
+      'colony.found': ({ body, name, site }) => { const c = e.colonies.found({ body, name, site, by: (e.season()?.humans || e.settings.humans)[0] }); e.store.writeSoon('colonies', () => e.colonies.toJSON()); return c },
+      // Reads each founder's landing score from the server (administrator RCON).
+      'colony.checkLandings': async ({ colonyId }) => {
+        const rcon = await e._rcon(); const out = []
+        for (const n of e.players.map(p => p.characterName).filter(n => /^[A-Za-z0-9_]{1,16}$/.test(n))) {
+          const m = /has (\d+)/.exec(await rcon.command(`scoreboard players get ${n} zmf.landings`))
+          if (m && Number(m[1]) >= 1) out.push(e.colonies.recordLanding(colonyId, { player: n, score: Number(m[1]), source: 'server scoreboard zmf.landings' }))
+        }
+        e.store.writeSoon('colonies', () => e.colonies.toJSON())
+        return { colony: e.colonies.get(colonyId), landings: out.length }
+      },
+      'colony.checkHabitat': ({ colonyId, playerId, x, y, z }) => {
+        const bot = e.clients.get(playerId)?.bot; if (!bot) throw new Error('the AI player must be online in the colony')
+        const c = e.colonies.get(colonyId)
+        const origin = x != null ? { x: Math.floor(x), y: Math.floor(y), z: Math.floor(z) } : c.site
+        if (!origin) throw new Error('no habitat position')
+        const r = e.colonies.recordHabitat(colonyId, verifyHabitat(bot, origin))
+        if (r.advanced) e.chronicle()?.add({ type: 'colony', text: `${c.name} reached stage ${r.to}`, source: 'server data' })
+        e.store.writeSoon('colonies', () => e.colonies.toJSON())
+        return r
       },
 
       'life.census': () => e.census(),
@@ -1093,6 +1146,8 @@ export class Engine {
     }
   }
 }
+
+function WORK_GOALS_LIST () { return Object.entries(WORK_GOALS).map(([id, g]) => ({ id, ...g })) }
 
 function farmOutputs (designId) {
   const f = readJSON('farms/farms.json').farms.find(d => d.id === designId)

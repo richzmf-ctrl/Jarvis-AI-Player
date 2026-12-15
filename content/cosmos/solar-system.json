@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "title": "ZMF Cosmos Atlas: Solar System (starter catalog)",
+  "classes": {
+    "A": "Measured: published physical parameters from NASA fact sheets, copied without change.",
+    "B": "Derived: computed from class A values (ratios, conversions).",
+    "C": "Scientifically modelled gameplay: measured parameters with procedural terrain and simplified mechanics.",
+    "D": "Fictional: invented for the game; labelled as fiction."
+  },
+  "sources": {
+    "nasa-planets": "NASA Goddard Space Flight Center, Planetary Fact Sheet (nssdc.gsfc.nasa.gov/planetary/factsheet/)",
+    "nasa-moon": "NASA Goddard Space Flight Center, Moon Fact Sheet (nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html)",
+    "nasa-sun": "NASA Goddard Space Flight Center, Sun Fact Sheet (nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html)",
+    "jpl-satellites": "NASA JPL Solar System Dynamics, Planetary Satellite Physical Parameters (ssd.jpl.nasa.gov/sats/phys_par/)"
+  },
+  "note": "Values are rounded as published. Mean temperatures are representative surface or 1-bar values and vary widely. Only bodies with status 'accessible' have a playable region; every other body is a catalog entry and is shown as planned.",
+  "bodies": [
+    { "id": "sun", "name": "Sun", "type": "star", "parent": null, "radiusKm": 695700, "gravityMs2": 274, "source": "nasa-sun", "class": "A", "status": "catalog" },
+    { "id": "mercury", "name": "Mercury", "type": "planet", "parent": "sun", "radiusKm": 2439.7, "gravityMs2": 3.7, "semiMajorAxisAU": 0.387, "solarDayHours": 4222.6, "meanTempC": 167, "atmosphere": "none (thin exosphere)", "source": "nasa-planets", "class": "A", "status": "planned" },
+    { "id": "venus", "name": "Venus", "type": "planet", "parent": "sun", "radiusKm": 6051.8, "gravityMs2": 8.87, "semiMajorAxisAU": 0.723, "solarDayHours": 2802, "meanTempC": 464, "atmosphere": "carbon dioxide (96.5%), about 92 bar", "source": "nasa-planets", "class": "A", "status": "planned" },
+    { "id": "earth", "name": "Earth", "type": "planet", "parent": "sun", "radiusKm": 6371.0, "gravityMs2": 9.8, "semiMajorAxisAU": 1.0, "solarDayHours": 24, "meanTempC": 15, "atmosphere": "nitrogen, oxygen; 1.014 bar", "source": "nasa-planets", "class": "A", "status": "home", "playable": "One Block Earth regions (see Earth atlas)" },
+    { "id": "moon", "name": "The Moon", "type": "moon", "parent": "earth", "radiusKm": 1737.4, "gravityMs2": 1.62, "solarDayHours": 708.7, "meanTempC": -20, "atmosphere": "none (thin exosphere)", "source": "nasa-moon", "class": "A", "status": "accessible", "dimension": "zmf:moon", "playable": "Regional test region, class C terrain (see content/cosmos/moon.json)" },
+    { "id": "mars", "name": "Mars", "type": "planet", "parent": "sun", "radiusKm": 3389.5, "gravityMs2": 3.71, "semiMajorAxisAU": 1.524, "solarDayHours": 24.7, "meanTempC": -65, "atmosphere": "carbon dioxide (95%), about 0.006 bar", "source": "nasa-planets", "class": "A", "status": "planned" },
+    { "id": "phobos", "name": "Phobos", "type": "moon", "parent": "mars", "radiusKm": 11.08, "source": "jpl-satellites", "class": "A", "status": "planned" },
+    { "id": "deimos", "name": "Deimos", "type": "moon", "parent": "mars", "radiusKm": 6.2, "source": "jpl-satellites", "class": "A", "status": "planned" },
+    { "id": "ceres", "name": "Ceres", "type": "dwarf planet", "parent": "sun", "radiusKm": 469.7, "gravityMs2": 0.28, "semiMajorAxisAU": 2.77, "source": "jpl-satellites", "class": "A", "status": "planned" },
+    { "id": "jupiter", "name": "Jupiter", "type": "planet", "parent": "sun", "radiusKm": 69911, "gravityMs2": 24.79, "semiMajorAxisAU": 5.203, "solarDayHours": 9.9, "meanTempC": -110, "atmosphere": "hydrogen, helium (no solid surface)", "source": "nasa-planets", "class": "A", "status": "planned" },
+    { "id": "io", "name": "Io", "type": "moon", "parent": "jupiter", "radiusKm": 1821.6, "gravityMs2": 1.796, "source": "jpl-satellites", "class": "A", "status": "planned" },
+    { "id": "europa", "name": "Europa", "type": "moon", "parent": "jupiter", "radiusKm": 1560.8, "gravityMs2": 1.315, "source": "jpl-satellites", "class": "A", "status": "planned" },
+    { "id": "ganymede", "name": "Ganymede", "type": "moon", "parent": "jupiter", "radiusKm": 2634.1, "gravityMs2": 1.428, "source": "jpl-satellites", "class": "A", "status": "planned" },
+    { "id": "callisto", "name": "Callisto", "type": "moon", "parent": "jupiter", "radiusKm": 2410.3, "gravityMs2": 1.235, "source": "jpl-satellites", "class": "A", "status": "planned" },
+    { "id": "saturn", "name": "Saturn", "type": "planet", "parent": "sun", "radiusKm": 58232, "gravityMs2": 10.44, "semiMajorAxisAU": 9.537, "solarDayHours": 10.7, "meanTempC": -140, "atmosphere": "hydrogen, helium (no solid surface)", "source": "nasa-planets", "class": "A", "status": "planned" },
+    { "id": "titan", "name": "Titan", "type": "moon", "parent": "saturn", "radiusKm": 2574.7, "gravityMs2": 1.352, "atmosphere": "nitrogen, about 1.5 bar", "source": "jpl-satellites", "class": "A", "status": "planned" },
+    { "id": "enceladus", "name": "Enceladus", "type": "moon", "parent": "saturn", "radiusKm": 252.1, "gravityMs2": 0.113, "source": "jpl-satellites", "class": "A", "status": "planned" },
+    { "id": "uranus", "name": "Uranus", "type": "planet", "parent": "sun", "radiusKm": 25362, "gravityMs2": 8.87, "semiMajorAxisAU": 19.19, "solarDayHours": 17.2, "meanTempC": -195, "atmosphere": "hydrogen, helium, methane (no solid surface)", "source": "nasa-planets", "class": "A", "status": "planned" },
+    { "id": "neptune", "name": "Neptune", "type": "planet", "parent": "sun", "radiusKm": 24622, "gravityMs2": 11.15, "semiMajorAxisAU": 30.07, "solarDayHours": 16.1, "meanTempC": -200, "atmosphere": "hydrogen, helium, methane (no solid surface)", "source": "nasa-planets", "class": "A", "status": "planned" },
+    { "id": "pluto", "name": "Pluto", "type": "dwarf planet", "parent": "sun", "radiusKm": 1188, "gravityMs2": 0.62, "semiMajorAxisAU": 39.48, "solarDayHours": 153.3, "meanTempC": -225, "atmosphere": "thin nitrogen, methane", "source": "nasa-planets", "class": "A", "status": "planned" }
+  ],
+  "travelModes": [
+    { "id": "chemical", "name": "Chemical rocket (StarTravel pad)", "class": "C", "available": true, "note": "Real technology; in game the transit time is accelerated and propellant is a ZMF recipe." },
+    { "id": "ion", "name": "Ion drive", "class": "C", "available": false, "note": "Real technology (e.g. Dawn mission); not implemented in V0.3.0." },
+    { "id": "fusion", "name": "Fusion torch ship", "class": "D", "available": false, "note": "Fictional technology; future ages only; not implemented in V0.3.0." },
+    { "id": "warp", "name": "Warp gate", "class": "D", "available": false, "note": "Fictional technology; not implemented in V0.3.0." }
+  ]
+}

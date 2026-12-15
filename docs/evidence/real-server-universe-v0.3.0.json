@@ -1,7 +1,7 @@
 {
   "minecraft": "26.4",
   "protocol": 778,
-  "when": "2026-12-15T19:51:17.569Z",
+  "when": "2026-12-15T20:16:06.117Z",
   "results": [
     {
       "id": "U0.datapack",
@@ -16,7 +16,7 @@
     {
       "id": "15.startravel-launch",
       "status": "passed",
-      "detail": "Asher built a launch pad (lodestone + 8 iron blocks, placed from inventory, server-confirmed), crafted a 4-piece space suit and 20 propellant, launched with /trigger zmf.launch; the server took 16 propellant and moved Asher to zmf:moon at 711778.5, 89.0, -20441.5."
+      "detail": "Asher built a launch pad (lodestone + 8 iron blocks, placed from inventory, server-confirmed), crafted a 4-piece space suit and 20 propellant, launched with /trigger zmf.launch; the server took 16 propellant and moved Asher to zmf:moon at 711791.5, 76.0, -20444.5."
     },
     {
       "id": "14.coordinates",
@@ -26,7 +26,7 @@
     {
       "id": "13.lunar-region",
       "status": "passed",
-      "detail": "Moon region generated on demand by the server (Class C modelled terrain): block sample {\"bedrock\":140,\"basalt\":1075,\"tuff\":2235,\"light_gray_concrete_powder\":200,\"air\":6718}; no structures or human-built blocks."
+      "detail": "Moon region generated on demand by the server (Class C modelled terrain): block sample {\"bedrock\":142,\"basalt\":1073,\"tuff\":1596,\"gray_concrete_powder\":186,\"light_gray_concrete_powder\":73,\"air\":7298}; no structures or human-built blocks."
     },
     {
       "id": "LS.gravity-oxygen",
@@ -36,7 +36,12 @@
     {
       "id": "16.habitat",
       "status": "passed",
-      "detail": "Asher built a habitat (26 blocks from inventory: copper-grate vent, stone-brick floor, glass pillars and roof; server-confirmed); standing on the vent without a helmet, oxygen rose 373 → 433."
+      "detail": "Asher built a habitat (26 blocks from inventory: copper-grate vent, stone-brick floor, glass pillars and roof; server-confirmed); standing on the vent without a helmet, oxygen rose 373 → 453."
+    },
+    {
+      "id": "colony.stages",
+      "status": "passed",
+      "detail": "Tranquility Base: planned → landed (server score zmf.landings = 1) → habitat (vent copper_grate, roof 9/9, 4 supports, seen by Asher in zmf:lunar); settlement withheld (1 of 3 founders landed)."
     },
     {
       "id": "15.startravel-return",
