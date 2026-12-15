@@ -1,0 +1,394 @@
+{
+ "pack": "history.civilizations",
+ "name": "Five Ancient Civilization Campaigns",
+ "layer": "regional",
+ "note": "Each civilization is its own campaign track that branches from the Neolithic. Periods overlap in real history and here.",
+ "ages": [
+  {
+   "id": "mesopotamia",
+   "name": "Ancient Mesopotamia",
+   "region": "Mesopotamia (modern Iraq)",
+   "dates": {
+    "start": -4000,
+    "end": -539,
+    "precision": "approximate"
+   },
+   "tech": 4,
+   "clothing": "mesopotamian",
+   "currency": "weighed_silver",
+   "buildingStyles": [
+    "ziggurat",
+    "clay_brick_city",
+    "irrigation_canal",
+    "temple"
+   ],
+   "transport": [
+    "walking",
+    "pack_animal",
+    "ox_cart",
+    "reed_boat"
+   ],
+   "food": [
+    "barley_bread",
+    "beer",
+    "dates",
+    "fish"
+   ],
+   "occupations": [
+    "farmer",
+    "scribe",
+    "priest",
+    "merchant",
+    "builder",
+    "potter"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.bricks",
+     "min": 256,
+     "label": "Fire 256 bricks for a ziggurat"
+    },
+    {
+     "stat": "minecraft.used:minecraft.water_bucket",
+     "min": 16,
+     "label": "Dig irrigation (place water 16 times)"
+    },
+    {
+     "stat": "minecraft.crafted:minecraft.writable_book",
+     "min": 1,
+     "label": "Keep written records"
+    }
+   ],
+   "events": [
+    {
+     "name": "Uruk becomes one of the first cities",
+     "when": "c. 4,000-3,100 BCE",
+     "certainty": "archaeological-estimate"
+    },
+    {
+     "name": "Code of Hammurabi",
+     "when": "c. 1,754 BCE",
+     "certainty": "documented-approximate"
+    },
+    {
+     "name": "Babylon falls to Cyrus of Persia",
+     "when": "539 BCE",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ],
+   "prev": [
+    "neolithic"
+   ]
+  },
+  {
+   "id": "egypt",
+   "name": "Ancient Egypt",
+   "region": "Nile Valley",
+   "dates": {
+    "start": -3100,
+    "end": -30,
+    "precision": "approximate"
+   },
+   "tech": 4,
+   "clothing": "egyptian",
+   "currency": "grain_deben",
+   "buildingStyles": [
+    "pyramid",
+    "temple",
+    "mudbrick_village",
+    "obelisk"
+   ],
+   "transport": [
+    "walking",
+    "reed_boat",
+    "sailing_boat",
+    "pack_animal"
+   ],
+   "food": [
+    "bread",
+    "beer",
+    "onions",
+    "fish"
+   ],
+   "occupations": [
+    "farmer",
+    "scribe",
+    "priest",
+    "stonemason",
+    "builder",
+    "weaver"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.sandstone",
+     "min": 512,
+     "label": "Cut 512 sandstone for monuments"
+    },
+    {
+     "stat": "minecraft.crafted:minecraft.bread",
+     "min": 64,
+     "label": "Store 64 bread from the harvest"
+    }
+   ],
+   "events": [
+    {
+     "name": "Unification of Upper and Lower Egypt",
+     "when": "c. 3,100 BCE",
+     "certainty": "archaeological-estimate"
+    },
+    {
+     "name": "Great Pyramid of Giza built",
+     "when": "c. 2,560 BCE",
+     "certainty": "archaeological-estimate"
+    },
+    {
+     "name": "Egypt becomes a Roman province",
+     "when": "30 BCE",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ],
+   "prev": [
+    "neolithic"
+   ]
+  },
+  {
+   "id": "ancient_china",
+   "name": "Ancient China",
+   "region": "Yellow and Yangtze river valleys",
+   "dates": {
+    "start": -1600,
+    "end": 220,
+    "precision": "approximate"
+   },
+   "tech": 5,
+   "clothing": "ancient_chinese",
+   "currency": "ban_liang",
+   "buildingStyles": [
+    "palace_complex",
+    "rammed_earth_wall",
+    "courtyard_house",
+    "fortification"
+   ],
+   "transport": [
+    "walking",
+    "chariot",
+    "ox_cart",
+    "river_boat"
+   ],
+   "food": [
+    "millet",
+    "rice",
+    "tea",
+    "noodles"
+   ],
+   "occupations": [
+    "farmer",
+    "bronze_caster",
+    "silk_weaver",
+    "scribe",
+    "official",
+    "soldier"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.copper_block",
+     "min": 8,
+     "label": "Cast bronze vessels (8 copper blocks)"
+    },
+    {
+     "stat": "minecraft.crafted:minecraft.white_wool",
+     "min": 64,
+     "label": "Produce 64 cloth for silk work"
+    },
+    {
+     "stat": "minecraft.crafted:minecraft.stone_bricks",
+     "min": 256,
+     "label": "Raise fortifications"
+    }
+   ],
+   "events": [
+    {
+     "name": "Shang dynasty bronze working and oracle-bone writing",
+     "when": "c. 1,600-1,046 BCE",
+     "certainty": "archaeological-estimate"
+    },
+    {
+     "name": "Qin unification and standardised coinage",
+     "when": "221 BCE",
+     "certainty": "documented"
+    },
+    {
+     "name": "End of the Han dynasty",
+     "when": "220 CE",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ],
+   "prev": [
+    "neolithic"
+   ]
+  },
+  {
+   "id": "ancient_greece",
+   "name": "Ancient Greece",
+   "region": "Aegean",
+   "dates": {
+    "start": -800,
+    "end": -146,
+    "precision": "approximate"
+   },
+   "tech": 6,
+   "clothing": "greek",
+   "currency": "drachma",
+   "buildingStyles": [
+    "temple",
+    "amphitheater",
+    "agora",
+    "stoa",
+    "harbor"
+   ],
+   "transport": [
+    "walking",
+    "sailing_boat",
+    "trireme",
+    "ox_cart"
+   ],
+   "food": [
+    "bread",
+    "olive_oil",
+    "wine",
+    "cheese",
+    "fish"
+   ],
+   "occupations": [
+    "farmer",
+    "potter",
+    "philosopher",
+    "merchant",
+    "sailor",
+    "builder"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.quartz_pillar",
+     "min": 32,
+     "label": "Carve 32 columns"
+    },
+    {
+     "stat": "minecraft.crafted:minecraft.oak_boat",
+     "min": 4,
+     "label": "Build a small fleet"
+    }
+   ],
+   "events": [
+    {
+     "name": "First recorded Olympic Games",
+     "when": "776 BCE",
+     "certainty": "traditional-date"
+    },
+    {
+     "name": "Parthenon built in Athens",
+     "when": "447-432 BCE",
+     "certainty": "documented"
+    },
+    {
+     "name": "Rome sacks Corinth",
+     "when": "146 BCE",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ],
+   "prev": [
+    "iron_age"
+   ]
+  },
+  {
+   "id": "ancient_rome",
+   "name": "Ancient Rome",
+   "region": "Italy and the Mediterranean",
+   "dates": {
+    "start": -753,
+    "end": 476,
+    "precision": "approximate",
+    "note": "753 BCE is the traditional (legendary) founding date."
+   },
+   "tech": 7,
+   "clothing": "roman",
+   "currency": "denarius",
+   "buildingStyles": [
+    "forum",
+    "aqueduct",
+    "villa",
+    "amphitheater",
+    "roman_road",
+    "bath_house"
+   ],
+   "transport": [
+    "walking",
+    "roman_road",
+    "ox_cart",
+    "sailing_boat",
+    "horse"
+   ],
+   "food": [
+    "bread",
+    "garum",
+    "olive_oil",
+    "wine"
+   ],
+   "occupations": [
+    "farmer",
+    "legionary",
+    "engineer",
+    "merchant",
+    "senator",
+    "builder"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.stone_bricks",
+     "min": 512,
+     "label": "Pave roads (512 stone bricks)"
+    },
+    {
+     "stat": "minecraft.crafted:minecraft.smooth_stone",
+     "min": 128,
+     "label": "Build an aqueduct channel"
+    }
+   ],
+   "events": [
+    {
+     "name": "Traditional founding of Rome",
+     "when": "753 BCE",
+     "certainty": "legendary-tradition"
+    },
+    {
+     "name": "Denarius introduced",
+     "when": "c. 211 BCE",
+     "certainty": "documented-approximate"
+    },
+    {
+     "name": "Deposition of the last Western Roman emperor",
+     "when": "476 CE",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ],
+   "prev": [
+    "iron_age"
+   ]
+  }
+ ]
+}

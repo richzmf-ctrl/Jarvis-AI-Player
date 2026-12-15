@@ -1,0 +1,647 @@
+{
+ "pack": "history.modern",
+ "name": "Modern Decade Campaigns",
+ "layer": "archaeological",
+ "track": "history",
+ "note": "One configuration per decade. Content for the 2020s is documented through December 2026; anything later is fictional and labelled so. Technology from a later decade is not available earlier unless alternate-history mode is on.",
+ "ages": [
+  {
+   "id": "d1900s",
+   "name": "1900-1909",
+   "region": "global",
+   "dates": {
+    "start": 1900,
+    "end": 1909,
+    "precision": "documented"
+   },
+   "tech": 15,
+   "clothing": "edwardian",
+   "currency": "national_currency",
+   "buildingStyles": [
+    "edwardian_house",
+    "department_store"
+   ],
+   "transport": [
+    "walking",
+    "steam_railway",
+    "electric_tram",
+    "bicycle",
+    "early_automobile"
+   ],
+   "food": [
+    "varied"
+   ],
+   "occupations": [
+    "clerk",
+    "factory_worker",
+    "engineer"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.powered_rail",
+     "min": 32,
+     "label": "Electrify a line"
+    }
+   ],
+   "events": [
+    {
+     "name": "Wright brothers' first powered flight",
+     "when": "1903",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "d1910s",
+   "name": "1910-1919",
+   "region": "global",
+   "dates": {
+    "start": 1910,
+    "end": 1919,
+    "precision": "documented",
+    "note": "War is represented only through educational context."
+   },
+   "tech": 16,
+   "clothing": "d1910s",
+   "currency": "national_currency",
+   "buildingStyles": [
+    "apartment_block",
+    "cinema"
+   ],
+   "transport": [
+    "walking",
+    "steam_railway",
+    "electric_tram",
+    "early_automobile"
+   ],
+   "food": [
+    "varied"
+   ],
+   "occupations": [
+    "factory_worker",
+    "nurse",
+    "mechanic"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.minecart",
+     "min": 8,
+     "label": "Build a fleet of carts"
+    }
+   ],
+   "events": [
+    {
+     "name": "First World War",
+     "when": "1914-1918",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "d1920s",
+   "name": "1920-1929",
+   "region": "global",
+   "dates": {
+    "start": 1920,
+    "end": 1929,
+    "precision": "documented"
+   },
+   "tech": 17,
+   "clothing": "d1920s",
+   "currency": "national_currency",
+   "buildingStyles": [
+    "art_deco_building",
+    "jazz_club"
+   ],
+   "transport": [
+    "walking",
+    "automobile",
+    "electric_tram",
+    "subway"
+   ],
+   "food": [
+    "varied"
+   ],
+   "occupations": [
+    "clerk",
+    "musician",
+    "mechanic"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.jukebox",
+     "min": 1,
+     "label": "Open a music hall"
+    }
+   ],
+   "events": [
+    {
+     "name": "Commercial radio broadcasting begins",
+     "when": "1920",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "d1930s",
+   "name": "1930-1939",
+   "region": "global",
+   "dates": {
+    "start": 1930,
+    "end": 1939,
+    "precision": "documented"
+   },
+   "tech": 18,
+   "clothing": "d1930s",
+   "currency": "national_currency",
+   "buildingStyles": [
+    "streamline_moderne",
+    "dam"
+   ],
+   "transport": [
+    "walking",
+    "automobile",
+    "bus",
+    "subway",
+    "early_aircraft"
+   ],
+   "food": [
+    "varied"
+   ],
+   "occupations": [
+    "construction_worker",
+    "engineer",
+    "farmer"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.stone_bricks",
+     "min": 2048,
+     "label": "Build a public works project"
+    }
+   ],
+   "events": [
+    {
+     "name": "Great Depression",
+     "when": "1929-1939",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "d1940s",
+   "name": "1940-1949",
+   "region": "global",
+   "dates": {
+    "start": 1940,
+    "end": 1949,
+    "precision": "documented",
+    "note": "War is represented only through educational context."
+   },
+   "tech": 19,
+   "clothing": "d1940s",
+   "currency": "national_currency",
+   "buildingStyles": [
+    "prefab_house",
+    "airfield"
+   ],
+   "transport": [
+    "walking",
+    "automobile",
+    "bus",
+    "aircraft"
+   ],
+   "food": [
+    "varied"
+   ],
+   "occupations": [
+    "factory_worker",
+    "pilot",
+    "nurse"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.iron_block",
+     "min": 64,
+     "label": "Industrial production"
+    }
+   ],
+   "events": [
+    {
+     "name": "Second World War",
+     "when": "1939-1945",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "d1950s",
+   "name": "1950-1959",
+   "region": "global",
+   "dates": {
+    "start": 1950,
+    "end": 1959,
+    "precision": "documented"
+   },
+   "tech": 20,
+   "clothing": "d1950s",
+   "currency": "national_currency",
+   "buildingStyles": [
+    "suburban_house",
+    "diner",
+    "motel"
+   ],
+   "transport": [
+    "walking",
+    "automobile",
+    "bus",
+    "aircraft",
+    "subway"
+   ],
+   "food": [
+    "varied"
+   ],
+   "occupations": [
+    "engineer",
+    "teacher",
+    "salesperson"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.white_concrete",
+     "min": 512,
+     "label": "Build suburbs"
+    }
+   ],
+   "events": [
+    {
+     "name": "Television becomes common in homes (US/UK)",
+     "when": "1950s",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "d1960s",
+   "name": "1960-1969",
+   "region": "global",
+   "dates": {
+    "start": 1960,
+    "end": 1969,
+    "precision": "documented"
+   },
+   "tech": 21,
+   "clothing": "d1960s",
+   "currency": "national_currency",
+   "buildingStyles": [
+    "modernist_tower",
+    "university_campus"
+   ],
+   "transport": [
+    "walking",
+    "automobile",
+    "jet_aircraft",
+    "high_speed_rail"
+   ],
+   "food": [
+    "varied"
+   ],
+   "occupations": [
+    "scientist",
+    "engineer",
+    "teacher"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.observer",
+     "min": 8,
+     "label": "Build automation"
+    }
+   ],
+   "events": [
+    {
+     "name": "Tokaido Shinkansen opens",
+     "when": "1964",
+     "certainty": "documented"
+    },
+    {
+     "name": "Apollo 11 Moon landing",
+     "when": "1969",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "d1970s",
+   "name": "1970-1979",
+   "region": "global",
+   "dates": {
+    "start": 1970,
+    "end": 1979,
+    "precision": "documented"
+   },
+   "tech": 22,
+   "clothing": "d1970s",
+   "currency": "decimal_currency",
+   "buildingStyles": [
+    "brutalist_building",
+    "shopping_mall"
+   ],
+   "transport": [
+    "walking",
+    "automobile",
+    "jet_aircraft",
+    "high_speed_rail",
+    "subway"
+   ],
+   "food": [
+    "varied"
+   ],
+   "occupations": [
+    "engineer",
+    "programmer",
+    "retail_worker"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.comparator",
+     "min": 16,
+     "label": "Build early computers (comparators)"
+    }
+   ],
+   "events": [
+    {
+     "name": "UK Decimal Day",
+     "when": "15 February 1971",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "d1980s",
+   "name": "1980-1989",
+   "region": "global",
+   "dates": {
+    "start": 1980,
+    "end": 1989,
+    "precision": "documented"
+   },
+   "tech": 23,
+   "clothing": "d1980s",
+   "currency": "decimal_currency",
+   "buildingStyles": [
+    "postmodern_building",
+    "arcade"
+   ],
+   "transport": [
+    "walking",
+    "automobile",
+    "jet_aircraft",
+    "high_speed_rail"
+   ],
+   "food": [
+    "varied"
+   ],
+   "occupations": [
+    "programmer",
+    "banker",
+    "retail_worker"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.redstone_block",
+     "min": 32,
+     "label": "Power a city grid"
+    }
+   ],
+   "events": [
+    {
+     "name": "Personal computers spread",
+     "when": "1980s",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "d1990s",
+   "name": "1990-1999",
+   "region": "global",
+   "dates": {
+    "start": 1990,
+    "end": 1999,
+    "precision": "documented"
+   },
+   "tech": 24,
+   "clothing": "d1990s",
+   "currency": "decimal_currency",
+   "buildingStyles": [
+    "glass_office_tower",
+    "multiplex"
+   ],
+   "transport": [
+    "walking",
+    "automobile",
+    "jet_aircraft",
+    "high_speed_rail"
+   ],
+   "food": [
+    "varied"
+   ],
+   "occupations": [
+    "programmer",
+    "designer",
+    "retail_worker"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.glass",
+     "min": 1024,
+     "label": "Build glass towers"
+    }
+   ],
+   "events": [
+    {
+     "name": "World Wide Web opened to the public",
+     "when": "1991",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "d2000s",
+   "name": "2000-2009",
+   "region": "global",
+   "dates": {
+    "start": 2000,
+    "end": 2009,
+    "precision": "documented"
+   },
+   "tech": 25,
+   "clothing": "d2000s",
+   "currency": "decimal_currency",
+   "buildingStyles": [
+    "skyscraper",
+    "big_box_store"
+   ],
+   "transport": [
+    "walking",
+    "automobile",
+    "jet_aircraft",
+    "high_speed_rail"
+   ],
+   "food": [
+    "varied"
+   ],
+   "occupations": [
+    "programmer",
+    "designer",
+    "logistics_worker"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.daylight_detector",
+     "min": 16,
+     "label": "Install solar panels"
+    }
+   ],
+   "events": [
+    {
+     "name": "Euro banknotes and coins introduced",
+     "when": "1 January 2002",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "d2010s",
+   "name": "2010-2019",
+   "region": "global",
+   "dates": {
+    "start": 2010,
+    "end": 2019,
+    "precision": "documented"
+   },
+   "tech": 26,
+   "clothing": "d2010s",
+   "currency": "decimal_currency",
+   "buildingStyles": [
+    "mixed_use_tower",
+    "green_roof_building"
+   ],
+   "transport": [
+    "walking",
+    "automobile",
+    "electric_vehicle",
+    "jet_aircraft",
+    "high_speed_rail"
+   ],
+   "food": [
+    "varied"
+   ],
+   "occupations": [
+    "programmer",
+    "designer",
+    "delivery_worker"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.copper_bulb",
+     "min": 32,
+     "label": "Efficient lighting"
+    }
+   ],
+   "events": [
+    {
+     "name": "Smartphones become widespread",
+     "when": "2010s",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "d2020s",
+   "name": "2020-2029",
+   "region": "global",
+   "dates": {
+    "start": 2020,
+    "end": 2026,
+    "precision": "documented",
+    "note": "Documented content ends in December 2026. Years after that, and any future decade, are fictional and labelled as such."
+   },
+   "tech": 27,
+   "clothing": "d2020s",
+   "currency": "decimal_currency",
+   "buildingStyles": [
+    "mass_timber_building",
+    "data_center"
+   ],
+   "transport": [
+    "walking",
+    "electric_vehicle",
+    "jet_aircraft",
+    "high_speed_rail"
+   ],
+   "food": [
+    "varied"
+   ],
+   "occupations": [
+    "programmer",
+    "nurse",
+    "technician"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.copper_bulb",
+     "min": 128,
+     "label": "Electrify a district"
+    }
+   ],
+   "events": [
+    {
+     "name": "COVID-19 pandemic",
+     "when": "2020-2023",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  }
+ ]
+}

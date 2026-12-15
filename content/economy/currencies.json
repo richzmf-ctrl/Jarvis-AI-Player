@@ -1,0 +1,551 @@
+{
+ "note": "Every currency here is a fictional game system modelled on historical units. Amounts are stored as integers of the currency's smallest unit ('minor'), so arithmetic is exact. Exchange rates between different systems are gameplay rates (exact fractions), not historical market rates. Coins are real server items minted from real metal nuggets by crafting; there is no other way to create them. Iron nuggets stand in for silver, which vanilla Minecraft does not have.",
+ "currencies": [
+  {
+   "id": "gift_exchange",
+   "name": "Gift exchange and reciprocity",
+   "kind": "none",
+   "minor": "gift",
+   "units": [],
+   "note": "No money. The ledger records reciprocal gifts as item exchanges."
+  },
+  {
+   "id": "barter",
+   "name": "Barter",
+   "kind": "commodity",
+   "minor": "trade-good",
+   "units": [],
+   "note": "Goods traded directly. The ledger values trades with the market's item prices."
+  },
+  {
+   "id": "weighed_silver",
+   "name": "Weighed silver and barley",
+   "kind": "commodity",
+   "minor": "shekel",
+   "historical": "Shekel was a weight (about 8.3 g of silver) in Mesopotamia and the Levant; barley was also a unit of account.",
+   "units": [
+    {
+     "id": "shekel",
+     "name": "Shekel of silver (weight)",
+     "value": 1,
+     "item": "minecraft:iron_nugget",
+     "coin": false
+    }
+   ],
+   "commodities": [
+    {
+     "item": "minecraft:wheat",
+     "name": "Barley (wheat stand-in)",
+     "perMinor": "1/300",
+     "note": "Gameplay rate: 300 measures of grain per shekel, after the commonly cited Old Babylonian rate."
+    }
+   ]
+  },
+  {
+   "id": "shekel_weight",
+   "name": "Shekel weights (Iron Age Levant)",
+   "kind": "commodity",
+   "minor": "gerah",
+   "historical": "Inscribed stone weights of the Iron Age; a shekel was divided into gerahs.",
+   "units": [
+    {
+     "id": "gerah",
+     "name": "Gerah",
+     "value": 1,
+     "item": "minecraft:copper_nugget",
+     "coin": false
+    },
+    {
+     "id": "shekel",
+     "name": "Shekel",
+     "value": 20,
+     "item": "minecraft:iron_nugget",
+     "coin": false
+    }
+   ]
+  },
+  {
+   "id": "grain_deben",
+   "name": "Grain and the copper deben",
+   "kind": "commodity",
+   "minor": "kite",
+   "historical": "Egyptian prices were reckoned in deben (about 91 g of copper) and kite (one tenth of a deben), and in grain.",
+   "units": [
+    {
+     "id": "kite",
+     "name": "Kite of copper",
+     "value": 1,
+     "item": "minecraft:copper_nugget",
+     "coin": false
+    },
+    {
+     "id": "deben",
+     "name": "Deben",
+     "value": 10,
+     "item": "minecraft:copper_ingot",
+     "coin": false
+    }
+   ],
+   "commodities": [
+    {
+     "item": "minecraft:wheat",
+     "name": "Grain",
+     "perMinor": "1/2"
+    }
+   ]
+  },
+  {
+   "id": "ban_liang",
+   "name": "Ban liang and wu zhu coins",
+   "kind": "coin",
+   "minor": "zhu",
+   "historical": "Round copper coins with a square hole; ban liang standardised under Qin (221 BCE), wu zhu from 118 BCE. Gameplay values are rounded to whole nuggets of metal.",
+   "units": [
+    {
+     "id": "wu_zhu",
+     "name": "Wu zhu coin",
+     "value": 5,
+     "item": "minecraft:copper_nugget",
+     "coin": true,
+     "nuggets": 1
+    },
+    {
+     "id": "ban_liang",
+     "name": "Ban liang coin",
+     "value": 10,
+     "item": "minecraft:copper_nugget",
+     "coin": true,
+     "nuggets": 2
+    }
+   ],
+   "stamp": "minecraft:bamboo"
+  },
+  {
+   "id": "drachma",
+   "name": "Drachma and obol",
+   "kind": "coin",
+   "minor": "obol",
+   "historical": "1 drachma = 6 obols (Athenian standard).",
+   "units": [
+    {
+     "id": "obol",
+     "name": "Obol",
+     "value": 1,
+     "item": "minecraft:copper_nugget",
+     "coin": true,
+     "nuggets": 1
+    },
+    {
+     "id": "drachma",
+     "name": "Drachma",
+     "value": 6,
+     "item": "minecraft:iron_nugget",
+     "coin": true,
+     "nuggets": 1
+    },
+    {
+     "id": "tetradrachm",
+     "name": "Tetradrachm",
+     "value": 24,
+     "item": "minecraft:iron_nugget",
+     "coin": true,
+     "nuggets": 4
+    }
+   ],
+   "stamp": "minecraft:honeycomb"
+  },
+  {
+   "id": "denarius",
+   "name": "Roman coinage",
+   "kind": "coin",
+   "minor": "as",
+   "historical": "From c. 141 BCE: 1 denarius = 4 sestertii = 16 asses; 1 aureus = 25 denarii.",
+   "units": [
+    {
+     "id": "as",
+     "name": "As",
+     "value": 1,
+     "item": "minecraft:copper_nugget",
+     "coin": true,
+     "nuggets": 1
+    },
+    {
+     "id": "sestertius",
+     "name": "Sestertius",
+     "value": 4,
+     "item": "minecraft:copper_nugget",
+     "coin": true,
+     "nuggets": 4
+    },
+    {
+     "id": "denarius",
+     "name": "Denarius",
+     "value": 16,
+     "item": "minecraft:iron_nugget",
+     "coin": true,
+     "nuggets": 1
+    },
+    {
+     "id": "aureus",
+     "name": "Aureus",
+     "value": 400,
+     "item": "minecraft:gold_nugget",
+     "coin": true,
+     "nuggets": 1
+    }
+   ],
+   "stamp": "minecraft:brick"
+  },
+  {
+   "id": "solidus",
+   "name": "Late Roman and Byzantine coinage",
+   "kind": "coin",
+   "minor": "follis",
+   "historical": "Gold solidus from Constantine; copper follis. The exchange rate varied widely; a fixed gameplay rate is used.",
+   "units": [
+    {
+     "id": "follis",
+     "name": "Follis",
+     "value": 1,
+     "item": "minecraft:copper_nugget",
+     "coin": true,
+     "nuggets": 1
+    },
+    {
+     "id": "solidus",
+     "name": "Solidus",
+     "value": 180,
+     "item": "minecraft:gold_nugget",
+     "coin": true,
+     "nuggets": 1
+    }
+   ],
+   "stamp": "minecraft:stone_button"
+  },
+  {
+   "id": "hacksilver",
+   "name": "Hacksilver",
+   "kind": "commodity",
+   "minor": "ertog",
+   "historical": "Viking-age trade used cut silver weighed on scales; 1 mark = 8 aurar = 24 ertogar.",
+   "units": [
+    {
+     "id": "ertog",
+     "name": "Ertog (weight)",
+     "value": 1,
+     "item": "minecraft:iron_nugget",
+     "coin": false
+    }
+   ]
+  },
+  {
+   "id": "penny",
+   "name": "Medieval pounds, shillings and pence (silver penny)",
+   "kind": "coin",
+   "minor": "penny",
+   "historical": "The silver penny was the main coin; pounds and shillings were units of account (1 pound = 20 shillings = 240 pence).",
+   "units": [
+    {
+     "id": "penny",
+     "name": "Silver penny",
+     "value": 1,
+     "item": "minecraft:iron_nugget",
+     "coin": true,
+     "nuggets": 1
+    },
+    {
+     "id": "groat",
+     "name": "Groat",
+     "value": 4,
+     "item": "minecraft:iron_nugget",
+     "coin": true,
+     "nuggets": 4
+    }
+   ],
+   "stamp": "minecraft:flint"
+  },
+  {
+   "id": "florin",
+   "name": "Florin and Florentine money of account",
+   "kind": "coin",
+   "minor": "denaro",
+   "historical": "Gold florin from 1252. The lira (= 20 soldi = 240 denari) was a unit of account; the florin's value in lire floated. Gameplay rate fixed.",
+   "units": [
+    {
+     "id": "denaro",
+     "name": "Denaro",
+     "value": 1,
+     "item": "minecraft:copper_nugget",
+     "coin": true,
+     "nuggets": 1
+    },
+    {
+     "id": "soldo",
+     "name": "Soldo",
+     "value": 12,
+     "item": "minecraft:iron_nugget",
+     "coin": true,
+     "nuggets": 1
+    },
+    {
+     "id": "florin",
+     "name": "Gold florin",
+     "value": 1680,
+     "item": "minecraft:gold_nugget",
+     "coin": true,
+     "nuggets": 1
+    }
+   ],
+   "stamp": "minecraft:wheat"
+  },
+  {
+   "id": "real",
+   "name": "Spanish real",
+   "kind": "coin",
+   "minor": "maravedi",
+   "historical": "1 real = 34 maravedís; the 8-real coin (piece of eight) circulated worldwide.",
+   "units": [
+    {
+     "id": "maravedi",
+     "name": "Maravedí",
+     "value": 1,
+     "item": "minecraft:copper_nugget",
+     "coin": true,
+     "nuggets": 1
+    },
+    {
+     "id": "real",
+     "name": "Real",
+     "value": 34,
+     "item": "minecraft:iron_nugget",
+     "coin": true,
+     "nuggets": 1
+    },
+    {
+     "id": "real_de_a_ocho",
+     "name": "Piece of eight",
+     "value": 272,
+     "item": "minecraft:iron_nugget",
+     "coin": true,
+     "nuggets": 8
+    }
+   ],
+   "stamp": "minecraft:cocoa_beans"
+  },
+  {
+   "id": "thaler",
+   "name": "Thaler",
+   "kind": "coin",
+   "minor": "kreuzer",
+   "historical": "Large silver coin of the Holy Roman Empire; rates against the kreuzer varied by region. Gameplay rate fixed.",
+   "units": [
+    {
+     "id": "kreuzer",
+     "name": "Kreuzer",
+     "value": 1,
+     "item": "minecraft:copper_nugget",
+     "coin": true,
+     "nuggets": 1
+    },
+    {
+     "id": "thaler",
+     "name": "Thaler",
+     "value": 90,
+     "item": "minecraft:iron_nugget",
+     "coin": true,
+     "nuggets": 1
+    }
+   ],
+   "stamp": "minecraft:stick"
+  },
+  {
+   "id": "livre",
+   "name": "Livre tournois",
+   "kind": "coin",
+   "minor": "denier",
+   "historical": "Unit of account: 1 livre = 20 sols = 240 deniers. The gold louis d'or was valued at 24 livres from 1726. The silver écu is omitted because its value cannot be made from whole iron nuggets at this rate.",
+   "units": [
+    {
+     "id": "denier",
+     "name": "Denier",
+     "value": 1,
+     "item": "minecraft:copper_nugget",
+     "coin": true,
+     "nuggets": 1
+    },
+    {
+     "id": "sol",
+     "name": "Sol",
+     "value": 12,
+     "item": "minecraft:iron_nugget",
+     "coin": true,
+     "nuggets": 1
+    },
+    {
+     "id": "louis_dor",
+     "name": "Louis d'or",
+     "value": 5760,
+     "item": "minecraft:gold_nugget",
+     "coin": true,
+     "nuggets": 1
+    }
+   ],
+   "stamp": "minecraft:feather"
+  },
+  {
+   "id": "lsd",
+   "name": "Pounds, shillings and pence (Georgian to Victorian Britain)",
+   "kind": "coin",
+   "minor": "farthing",
+   "historical": "1 pound = 20 shillings = 240 pence = 960 farthings; 1 guinea = 21 shillings; the gold sovereign (1 pound) from 1817. The guinea is kept as a unit of account only (21 shillings), not a minted coin.",
+   "units": [
+    {
+     "id": "farthing",
+     "name": "Farthing",
+     "value": 1,
+     "item": "minecraft:copper_nugget",
+     "coin": true,
+     "nuggets": 1
+    },
+    {
+     "id": "penny",
+     "name": "Penny",
+     "value": 4,
+     "item": "minecraft:copper_nugget",
+     "coin": true,
+     "nuggets": 4
+    },
+    {
+     "id": "shilling",
+     "name": "Shilling",
+     "value": 48,
+     "item": "minecraft:iron_nugget",
+     "coin": true,
+     "nuggets": 1
+    },
+    {
+     "id": "crown",
+     "name": "Crown (5 shillings)",
+     "value": 240,
+     "item": "minecraft:iron_nugget",
+     "coin": true,
+     "nuggets": 5
+    },
+    {
+     "id": "sovereign",
+     "name": "Sovereign (1 pound)",
+     "value": 960,
+     "item": "minecraft:gold_nugget",
+     "coin": true,
+     "nuggets": 1
+    }
+   ],
+   "stamp": "minecraft:clay_ball"
+  },
+  {
+   "id": "national_currency",
+   "name": "Fictional national currency (pre-decimal era)",
+   "kind": "coin",
+   "minor": "cent",
+   "historical": "A generic fictional currency for 1900-1969 so that no real country's money is reproduced.",
+   "units": [
+    {
+     "id": "cent",
+     "name": "Cent",
+     "value": 1,
+     "item": "minecraft:copper_nugget",
+     "coin": true,
+     "nuggets": 1
+    },
+    {
+     "id": "dime",
+     "name": "Ten-cent piece",
+     "value": 10,
+     "item": "minecraft:iron_nugget",
+     "coin": true,
+     "nuggets": 1
+    },
+    {
+     "id": "note_1",
+     "name": "One-unit banknote",
+     "value": 100,
+     "item": "minecraft:paper",
+     "coin": true,
+     "nuggets": 1,
+     "backing": "minecraft:gold_nugget"
+    }
+   ],
+   "stamp": "minecraft:green_dye"
+  },
+  {
+   "id": "decimal_currency",
+   "name": "Fictional decimal currency (1970 onwards)",
+   "kind": "coin",
+   "minor": "cent",
+   "historical": "Generic fictional decimal money; Britain decimalised on 15 February 1971 and the euro arrived in 1999/2002, which the timeline records as events only.",
+   "units": [
+    {
+     "id": "cent",
+     "name": "Cent",
+     "value": 1,
+     "item": "minecraft:copper_nugget",
+     "coin": true,
+     "nuggets": 1
+    },
+    {
+     "id": "unit",
+     "name": "One-unit coin",
+     "value": 100,
+     "item": "minecraft:iron_nugget",
+     "coin": true,
+     "nuggets": 1
+    },
+    {
+     "id": "note_10",
+     "name": "Ten-unit banknote",
+     "value": 1000,
+     "item": "minecraft:paper",
+     "coin": true,
+     "nuggets": 1,
+     "backing": "minecraft:gold_nugget"
+    }
+   ],
+   "stamp": "minecraft:lime_dye"
+  }
+ ],
+ "mintShapes": {
+  "note": "Minecraft matches a crafting grid against every recipe, locked or not, so each coin's grid must be unique across ALL currencies and vanilla recipes. A coin is minted from its currency's stamp item (S) plus N nuggets of metal; the shape is chosen by the number of nuggets. Within a currency each metal has one value per nugget, so a coin can never be minted for less metal than it is worth. Banknotes are printed from paper (P) and backed by a gold nugget (G).",
+  "byCount": {
+   "1": [
+    "S",
+    "N"
+   ],
+   "2": [
+    "S ",
+    "NN"
+   ],
+   "3": [
+    " S ",
+    "NNN"
+   ],
+   "4": [
+    "NSN",
+    "N N"
+   ],
+   "5": [
+    "NSN",
+    "NNN"
+   ],
+   "8": [
+    "NNN",
+    "NSN",
+    "NNN"
+   ]
+  },
+  "banknote": [
+   "S",
+   "G",
+   "P"
+  ]
+ }
+}

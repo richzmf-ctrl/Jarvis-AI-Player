@@ -1,0 +1,359 @@
+{
+ "pack": "history.prehistory",
+ "name": "Prehistoric Ages",
+ "layer": "archaeological",
+ "track": "history",
+ "note": "Archaeological period names describe stages of technology, not dates that apply everywhere. Start and end years are approximate and differ by region; they are shown for the regions where the terms are most used (Near East and Europe) and labelled approximate. Not every society passed through every stage.",
+ "ages": [
+  {
+   "id": "paleolithic",
+   "name": "Paleolithic Age",
+   "region": "global",
+   "dates": {
+    "start": -300000,
+    "end": -10000,
+    "precision": "approximate",
+    "note": "Start uses the earliest known Homo sapiens fossils; stone tools are far older."
+   },
+   "tech": 0,
+   "clothing": "prehistoric",
+   "currency": "gift_exchange",
+   "buildingStyles": [
+    "windbreak",
+    "hide_tent",
+    "rock_shelter"
+   ],
+   "transport": [
+    "walking"
+   ],
+   "food": [
+    "foraged_berries",
+    "cooked_meat",
+    "fish"
+   ],
+   "occupations": [
+    "forager",
+    "hunter",
+    "toolmaker"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.wooden_pickaxe",
+     "min": 1,
+     "label": "Make the first stone-working tool"
+    },
+    {
+     "stat": "minecraft.crafted:minecraft.campfire",
+     "min": 1,
+     "label": "Control fire (build a campfire)"
+    }
+   ],
+   "events": [
+    {
+     "name": "Earliest known Homo sapiens fossils (Jebel Irhoud, Morocco)",
+     "when": "c. 300,000 years ago",
+     "certainty": "archaeological-estimate"
+    },
+    {
+     "name": "Cave paintings at Chauvet (France)",
+     "when": "c. 36,000 years ago",
+     "certainty": "archaeological-estimate"
+    }
+   ],
+   "sources": [
+    "Smithsonian National Museum of Natural History, Human Origins Program",
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "mesolithic",
+   "name": "Mesolithic Age",
+   "region": "Europe",
+   "dates": {
+    "start": -10000,
+    "end": -6000,
+    "precision": "approximate",
+    "note": "Term used mainly for Europe; the Near East equivalent is often called Epipaleolithic."
+   },
+   "tech": 1,
+   "clothing": "prehistoric",
+   "currency": "gift_exchange",
+   "buildingStyles": [
+    "round_hut",
+    "fishing_camp"
+   ],
+   "transport": [
+    "walking",
+    "dugout_canoe"
+   ],
+   "food": [
+    "fish",
+    "nuts",
+    "game"
+   ],
+   "occupations": [
+    "forager",
+    "fisher",
+    "toolmaker"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.oak_boat",
+     "min": 1,
+     "label": "Build a dugout canoe (boat)"
+    },
+    {
+     "stat": "minecraft.crafted:minecraft.fishing_rod",
+     "min": 1,
+     "label": "Fish with a line"
+    }
+   ],
+   "events": [
+    {
+     "name": "Post-glacial forests spread across Europe",
+     "when": "c. 10,000-8,000 BCE",
+     "certainty": "archaeological-estimate"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "neolithic",
+   "name": "Neolithic Revolution",
+   "region": "global",
+   "dates": {
+    "start": -10000,
+    "end": -4500,
+    "precision": "approximate",
+    "note": "Farming started independently at different times in several regions (Near East, China, Mesoamerica, the Andes, New Guinea, Africa)."
+   },
+   "tech": 2,
+   "clothing": "prehistoric",
+   "currency": "barter",
+   "buildingStyles": [
+    "mudbrick_house",
+    "granary",
+    "village"
+   ],
+   "transport": [
+    "walking",
+    "dugout_canoe"
+   ],
+   "food": [
+    "bread",
+    "porridge",
+    "milk"
+   ],
+   "occupations": [
+    "farmer",
+    "herder",
+    "potter",
+    "builder"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.used:minecraft.wheat_seeds",
+     "min": 64,
+     "label": "Plant 64 wheat seeds"
+    },
+    {
+     "stat": "minecraft.crafted:minecraft.bread",
+     "min": 32,
+     "label": "Bake 32 bread"
+    }
+   ],
+   "events": [
+    {
+     "name": "Farming begins in the Fertile Crescent",
+     "when": "c. 9,500 BCE",
+     "certainty": "archaeological-estimate"
+    },
+    {
+     "name": "Çatalhöyük settlement (Anatolia)",
+     "when": "c. 7,100-5,700 BCE",
+     "certainty": "archaeological-estimate"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "copper_age",
+   "name": "Copper Age (Chalcolithic)",
+   "region": "Near East and Europe",
+   "dates": {
+    "start": -5000,
+    "end": -3300,
+    "precision": "approximate"
+   },
+   "tech": 3,
+   "clothing": "prehistoric",
+   "currency": "barter",
+   "buildingStyles": [
+    "mudbrick_house",
+    "temple_platform"
+   ],
+   "transport": [
+    "walking",
+    "dugout_canoe",
+    "pack_animal"
+   ],
+   "food": [
+    "bread",
+    "beer",
+    "lentils"
+   ],
+   "occupations": [
+    "farmer",
+    "smith",
+    "potter",
+    "trader"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.copper_ingot",
+     "min": 32,
+     "label": "Smelt 32 copper ingots"
+    }
+   ],
+   "events": [
+    {
+     "name": "Ötzi the Iceman carries a copper axe",
+     "when": "c. 3,300 BCE",
+     "certainty": "archaeological-estimate"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "bronze_age",
+   "name": "Bronze Age",
+   "region": "Near East",
+   "dates": {
+    "start": -3300,
+    "end": -1200,
+    "precision": "approximate",
+    "note": "Dates are for the Near East; the Bronze Age began later in much of Europe and Asia."
+   },
+   "tech": 4,
+   "clothing": "mesopotamian",
+   "currency": "weighed_silver",
+   "buildingStyles": [
+    "city_wall",
+    "palace",
+    "ziggurat"
+   ],
+   "transport": [
+    "walking",
+    "pack_animal",
+    "ox_cart",
+    "sailing_boat"
+   ],
+   "food": [
+    "bread",
+    "beer",
+    "dates",
+    "fish"
+   ],
+   "occupations": [
+    "farmer",
+    "smith",
+    "scribe",
+    "merchant",
+    "priest"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.copper_block",
+     "min": 4,
+     "label": "Store bronze-age metal (4 copper blocks)"
+    },
+    {
+     "stat": "minecraft.crafted:minecraft.writable_book",
+     "min": 1,
+     "label": "Keep written records"
+    }
+   ],
+   "events": [
+    {
+     "name": "Cuneiform writing in Sumer",
+     "when": "c. 3,200 BCE",
+     "certainty": "archaeological-estimate"
+    },
+    {
+     "name": "Late Bronze Age collapse in the eastern Mediterranean",
+     "when": "c. 1,200-1,150 BCE",
+     "certainty": "debated"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "iron_age",
+   "name": "Iron Age",
+   "region": "Near East",
+   "dates": {
+    "start": -1200,
+    "end": -500,
+    "precision": "approximate",
+    "note": "Near East dates; iron working arrived later in northern Europe and independently developed in parts of Africa."
+   },
+   "tech": 5,
+   "clothing": "biblical",
+   "currency": "weighed_silver",
+   "buildingStyles": [
+    "fortified_town",
+    "four_room_house",
+    "temple"
+   ],
+   "transport": [
+    "walking",
+    "pack_animal",
+    "ox_cart",
+    "chariot",
+    "sailing_boat"
+   ],
+   "food": [
+    "bread",
+    "olive_oil",
+    "wine"
+   ],
+   "occupations": [
+    "farmer",
+    "blacksmith",
+    "merchant",
+    "scribe",
+    "soldier"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.iron_ingot",
+     "min": 64,
+     "label": "Smelt 64 iron ingots"
+    },
+    {
+     "stat": "minecraft.crafted:minecraft.iron_hoe",
+     "min": 2,
+     "label": "Make iron farm tools"
+    }
+   ],
+   "events": [
+    {
+     "name": "Iron working spreads across the eastern Mediterranean",
+     "when": "c. 1,200-1,000 BCE",
+     "certainty": "archaeological-estimate"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  }
+ ]
+}

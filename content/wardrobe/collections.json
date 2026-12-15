@@ -1,0 +1,2749 @@
+{
+ "note": "Garment designs. Each colour of a design is a separate garment definition with its own recipe. Vanilla-compatible tier: garments are leather-armour-based items with dyed colours and zero armour value, so they share the four armour slots. The 'slot' field keeps the finer clothing slot for the AI wardrobe and for a future layered-clothing mod.",
+ "collections": [
+  {
+   "id": "prehistoric",
+   "name": "Prehistoric clothing",
+   "marker": "minecraft:rabbit_hide",
+   "eras": [
+    "paleolithic",
+    "mesolithic",
+    "neolithic",
+    "copper_age"
+   ],
+   "certainty": "reconstruction",
+   "note": "Based on archaeological finds (e.g. Ötzi's clothing, c. 3300 BCE); earlier styles are reconstructions.",
+   "garments": [
+    {
+     "name": "Hide Cloak",
+     "slot": "coat",
+     "colors": [
+      "leather"
+     ],
+     "occasions": [
+      "daily",
+      "outdoor"
+     ],
+     "warmth": 3,
+     "formality": 0,
+     "main": "minecraft:leather",
+     "dye": 9132587
+    },
+    {
+     "name": "Fur Leg Wraps",
+     "slot": "trousers",
+     "colors": [
+      "leather"
+     ],
+     "occasions": [
+      "daily",
+      "outdoor"
+     ],
+     "warmth": 2,
+     "formality": 0,
+     "main": "minecraft:leather",
+     "dye": 7029795
+    },
+    {
+     "name": "Hide Moccasins",
+     "slot": "shoes",
+     "colors": [
+      "leather"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 0,
+     "main": "minecraft:leather",
+     "dye": 8016432
+    },
+    {
+     "name": "Fur Hood",
+     "slot": "headwear",
+     "colors": [
+      "leather"
+     ],
+     "occasions": [
+      "outdoor"
+     ],
+     "warmth": 3,
+     "formality": 0,
+     "main": "minecraft:leather",
+     "dye": 6045747
+    },
+    {
+     "name": "Woven Tunic",
+     "slot": "shirt",
+     "colors": [
+      "white",
+      "brown",
+      "light_gray"
+     ],
+     "occasions": [
+      "daily",
+      "work"
+     ],
+     "warmth": 1,
+     "formality": 0
+    },
+    {
+     "name": "Woven Skirt",
+     "slot": "skirt",
+     "colors": [
+      "white",
+      "brown"
+     ],
+     "occasions": [
+      "daily",
+      "work"
+     ],
+     "warmth": 1,
+     "formality": 0
+    },
+    {
+     "name": "Plant-Fibre Sandals",
+     "slot": "shoes",
+     "colors": [
+      "brown"
+     ],
+     "occasions": [
+      "daily",
+      "work"
+     ],
+     "warmth": 0,
+     "formality": 0
+    }
+   ]
+  },
+  {
+   "id": "biblical",
+   "name": "Biblical-era clothing",
+   "marker": "minecraft:wheat",
+   "eras": [
+    "eden",
+    "antediluvian",
+    "flood",
+    "babel",
+    "patriarchs",
+    "exodus",
+    "promised_land",
+    "judges",
+    "kings_prophets",
+    "iron_age"
+   ],
+   "certainty": "reconstruction",
+   "note": "Text descriptions are brief; details come from regional archaeology and later art and are approximate.",
+   "garments": [
+    {
+     "name": "Wool Tunic (kethoneth)",
+     "slot": "shirt",
+     "colors": [
+      "white",
+      "brown",
+      "light_gray"
+     ],
+     "occasions": [
+      "daily",
+      "work"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Outer Mantle (simlah)",
+     "slot": "coat",
+     "colors": [
+      "brown",
+      "gray",
+      "white"
+     ],
+     "occasions": [
+      "daily",
+      "outdoor"
+     ],
+     "warmth": 2,
+     "formality": 1
+    },
+    {
+     "name": "Head Covering",
+     "slot": "headwear",
+     "colors": [
+      "white",
+      "light_gray",
+      "brown"
+     ],
+     "occasions": [
+      "daily",
+      "outdoor"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Linen Undergarment",
+     "slot": "trousers",
+     "colors": [
+      "white"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 0,
+     "formality": 0
+    },
+    {
+     "name": "Leather Sandals",
+     "slot": "shoes",
+     "colors": [
+      "brown"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 0,
+     "formality": 0,
+     "main": "minecraft:leather",
+     "dye": 9132587
+    },
+    {
+     "name": "Fringed Festival Robe",
+     "slot": "coat",
+     "colors": [
+      "blue",
+      "purple"
+     ],
+     "occasions": [
+      "religious",
+      "celebration"
+     ],
+     "warmth": 1,
+     "formality": 3
+    },
+    {
+     "name": "Shepherd's Cloak",
+     "slot": "coat",
+     "colors": [
+      "black"
+     ],
+     "occasions": [
+      "work",
+      "outdoor"
+     ],
+     "warmth": 3,
+     "formality": 0
+    }
+   ]
+  },
+  {
+   "id": "mesopotamian",
+   "name": "Mesopotamian clothing",
+   "marker": "minecraft:clay_ball",
+   "eras": [
+    "mesopotamia",
+    "bronze_age"
+   ],
+   "certainty": "reconstruction",
+   "note": "Reconstructed from statues, reliefs and cylinder seals.",
+   "garments": [
+    {
+     "name": "Fleece Kaunakes Skirt",
+     "slot": "skirt",
+     "colors": [
+      "white",
+      "light_gray"
+     ],
+     "occasions": [
+      "daily",
+      "religious"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Fringed Shawl",
+     "slot": "coat",
+     "colors": [
+      "red",
+      "white",
+      "blue"
+     ],
+     "occasions": [
+      "formal",
+      "religious"
+     ],
+     "warmth": 1,
+     "formality": 3
+    },
+    {
+     "name": "Wool Tunic",
+     "slot": "shirt",
+     "colors": [
+      "white",
+      "brown"
+     ],
+     "occasions": [
+      "daily",
+      "work"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Scribe's Cap",
+     "slot": "headwear",
+     "colors": [
+      "white"
+     ],
+     "occasions": [
+      "work"
+     ],
+     "warmth": 0,
+     "formality": 1,
+     "profession": "scribe"
+    },
+    {
+     "name": "Sandals",
+     "slot": "shoes",
+     "colors": [
+      "brown"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 0,
+     "formality": 0
+    },
+    {
+     "name": "Royal Robe",
+     "slot": "dress",
+     "colors": [
+      "purple",
+      "blue"
+     ],
+     "occasions": [
+      "formal"
+     ],
+     "warmth": 1,
+     "formality": 3
+    }
+   ]
+  },
+  {
+   "id": "egyptian",
+   "name": "Ancient Egyptian clothing",
+   "marker": "minecraft:sugar_cane",
+   "eras": [
+    "egypt"
+   ],
+   "certainty": "reconstruction",
+   "note": "Linen garments are well preserved in tombs; colours on nobles' clothing are partly reconstructed.",
+   "garments": [
+    {
+     "name": "Linen Shendyt Kilt",
+     "slot": "skirt",
+     "colors": [
+      "white"
+     ],
+     "occasions": [
+      "daily",
+      "work"
+     ],
+     "warmth": 0,
+     "formality": 1
+    },
+    {
+     "name": "Sheath Dress (kalasiris)",
+     "slot": "dress",
+     "colors": [
+      "white",
+      "light_gray"
+     ],
+     "occasions": [
+      "daily",
+      "formal"
+     ],
+     "warmth": 0,
+     "formality": 2
+    },
+    {
+     "name": "Pleated Linen Robe",
+     "slot": "coat",
+     "colors": [
+      "white",
+      "yellow"
+     ],
+     "occasions": [
+      "formal",
+      "religious"
+     ],
+     "warmth": 0,
+     "formality": 3
+    },
+    {
+     "name": "Nemes-style Headcloth",
+     "slot": "headwear",
+     "colors": [
+      "yellow",
+      "blue"
+     ],
+     "occasions": [
+      "formal"
+     ],
+     "warmth": 0,
+     "formality": 3
+    },
+    {
+     "name": "Papyrus Sandals",
+     "slot": "shoes",
+     "colors": [
+      "yellow"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 0,
+     "formality": 0
+    },
+    {
+     "name": "Broad Collar Tunic",
+     "slot": "shirt",
+     "colors": [
+      "white",
+      "cyan"
+     ],
+     "occasions": [
+      "celebration"
+     ],
+     "warmth": 0,
+     "formality": 2
+    }
+   ]
+  },
+  {
+   "id": "ancient_chinese",
+   "name": "Ancient Chinese clothing",
+   "marker": "minecraft:bamboo",
+   "eras": [
+    "ancient_china"
+   ],
+   "certainty": "reconstruction",
+   "note": "Han-period styles reconstructed from tomb figurines and textiles.",
+   "garments": [
+    {
+     "name": "Shenyi Robe",
+     "slot": "dress",
+     "colors": [
+      "black",
+      "red",
+      "blue"
+     ],
+     "occasions": [
+      "formal"
+     ],
+     "warmth": 1,
+     "formality": 3
+    },
+    {
+     "name": "Silk Jacket",
+     "slot": "jacket",
+     "colors": [
+      "red",
+      "yellow",
+      "green"
+     ],
+     "occasions": [
+      "formal",
+      "celebration"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Hemp Work Tunic",
+     "slot": "shirt",
+     "colors": [
+      "brown",
+      "light_gray"
+     ],
+     "occasions": [
+      "work"
+     ],
+     "warmth": 1,
+     "formality": 0
+    },
+    {
+     "name": "Wide Trousers",
+     "slot": "trousers",
+     "colors": [
+      "black",
+      "brown"
+     ],
+     "occasions": [
+      "daily",
+      "work"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Official's Cap",
+     "slot": "headwear",
+     "colors": [
+      "black"
+     ],
+     "occasions": [
+      "formal",
+      "work"
+     ],
+     "warmth": 0,
+     "formality": 3,
+     "profession": "official"
+    },
+    {
+     "name": "Cloth Shoes",
+     "slot": "shoes",
+     "colors": [
+      "black"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 0,
+     "formality": 1
+    }
+   ]
+  },
+  {
+   "id": "greek",
+   "name": "Ancient Greek clothing",
+   "marker": "minecraft:honeycomb",
+   "eras": [
+    "ancient_greece"
+   ],
+   "certainty": "reconstruction",
+   "note": "Statues were originally painted; colour reconstructions are approximate.",
+   "garments": [
+    {
+     "name": "Chiton",
+     "slot": "dress",
+     "colors": [
+      "white",
+      "blue",
+      "yellow"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 0,
+     "formality": 1
+    },
+    {
+     "name": "Himation Mantle",
+     "slot": "coat",
+     "colors": [
+      "white",
+      "red",
+      "blue"
+     ],
+     "occasions": [
+      "daily",
+      "formal"
+     ],
+     "warmth": 2,
+     "formality": 2
+    },
+    {
+     "name": "Peplos",
+     "slot": "dress",
+     "colors": [
+      "red",
+      "green"
+     ],
+     "occasions": [
+      "daily",
+      "religious"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Chlamys Cloak",
+     "slot": "coat",
+     "colors": [
+      "brown",
+      "gray"
+     ],
+     "occasions": [
+      "travel",
+      "outdoor"
+     ],
+     "warmth": 2,
+     "formality": 1
+    },
+    {
+     "name": "Petasos Sun Hat",
+     "slot": "headwear",
+     "colors": [
+      "brown",
+      "yellow"
+     ],
+     "occasions": [
+      "travel",
+      "outdoor"
+     ],
+     "warmth": 0,
+     "formality": 0
+    },
+    {
+     "name": "Leather Sandals",
+     "slot": "shoes",
+     "colors": [
+      "brown"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 0,
+     "formality": 0
+    }
+   ]
+  },
+  {
+   "id": "roman",
+   "name": "Roman clothing",
+   "marker": "minecraft:brick",
+   "eras": [
+    "ancient_rome",
+    "new_testament",
+    "late_antiquity"
+   ],
+   "certainty": "reconstruction",
+   "note": null,
+   "garments": [
+    {
+     "name": "Tunica",
+     "slot": "shirt",
+     "colors": [
+      "white",
+      "brown",
+      "light_gray"
+     ],
+     "occasions": [
+      "daily",
+      "work"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Toga",
+     "slot": "coat",
+     "colors": [
+      "white"
+     ],
+     "occasions": [
+      "formal"
+     ],
+     "warmth": 1,
+     "formality": 3,
+     "note": "Worn by male citizens on formal occasions."
+    },
+    {
+     "name": "Stola",
+     "slot": "dress",
+     "colors": [
+      "red",
+      "blue",
+      "yellow"
+     ],
+     "occasions": [
+      "formal",
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Palla Mantle",
+     "slot": "coat",
+     "colors": [
+      "purple",
+      "cyan"
+     ],
+     "occasions": [
+      "outdoor",
+      "formal"
+     ],
+     "warmth": 2,
+     "formality": 2
+    },
+    {
+     "name": "Paenula Rain Cape",
+     "slot": "coat",
+     "colors": [
+      "brown"
+     ],
+     "occasions": [
+      "travel",
+      "outdoor"
+     ],
+     "warmth": 3,
+     "formality": 0
+    },
+    {
+     "name": "Caligae Boots",
+     "slot": "shoes",
+     "colors": [
+      "brown"
+     ],
+     "occasions": [
+      "work",
+      "travel"
+     ],
+     "warmth": 1,
+     "formality": 0,
+     "main": "minecraft:leather",
+     "dye": 7029795
+    },
+    {
+     "name": "Feminalia Leggings",
+     "slot": "trousers",
+     "colors": [
+      "brown",
+      "gray"
+     ],
+     "occasions": [
+      "outdoor",
+      "work"
+     ],
+     "warmth": 2,
+     "formality": 0
+    }
+   ]
+  },
+  {
+   "id": "medieval",
+   "name": "Medieval clothing",
+   "marker": "minecraft:iron_nugget",
+   "eras": [
+    "early_middle_ages",
+    "high_middle_ages",
+    "late_middle_ages"
+   ],
+   "certainty": "documented-approximate",
+   "note": null,
+   "garments": [
+    {
+     "name": "Wool Tunic",
+     "slot": "shirt",
+     "colors": [
+      "brown",
+      "green",
+      "red"
+     ],
+     "occasions": [
+      "daily",
+      "work"
+     ],
+     "warmth": 2,
+     "formality": 1
+    },
+    {
+     "name": "Kirtle",
+     "slot": "dress",
+     "colors": [
+      "blue",
+      "red",
+      "green"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 2,
+     "formality": 1
+    },
+    {
+     "name": "Houppelande",
+     "slot": "coat",
+     "colors": [
+      "red",
+      "blue",
+      "purple"
+     ],
+     "occasions": [
+      "formal",
+      "celebration"
+     ],
+     "warmth": 2,
+     "formality": 3
+    },
+    {
+     "name": "Hose",
+     "slot": "trousers",
+     "colors": [
+      "red",
+      "black",
+      "brown"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Hood with Liripipe",
+     "slot": "headwear",
+     "colors": [
+      "red",
+      "green",
+      "brown"
+     ],
+     "occasions": [
+      "outdoor",
+      "daily"
+     ],
+     "warmth": 2,
+     "formality": 1
+    },
+    {
+     "name": "Leather Turnshoes",
+     "slot": "shoes",
+     "colors": [
+      "brown"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 0
+    },
+    {
+     "name": "Monk's Habit",
+     "slot": "coat",
+     "colors": [
+      "black",
+      "brown"
+     ],
+     "occasions": [
+      "religious"
+     ],
+     "warmth": 2,
+     "formality": 2,
+     "profession": "monk"
+    }
+   ]
+  },
+  {
+   "id": "viking",
+   "name": "Viking-age clothing",
+   "marker": "minecraft:bone",
+   "eras": [
+    "viking_age"
+   ],
+   "certainty": "reconstruction",
+   "note": "Based on grave finds (e.g. Birka, Hedeby); reconstruction.",
+   "garments": [
+    {
+     "name": "Wool Kyrtill Tunic",
+     "slot": "shirt",
+     "colors": [
+      "red",
+      "blue",
+      "green"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 2,
+     "formality": 1
+    },
+    {
+     "name": "Apron Dress",
+     "slot": "dress",
+     "colors": [
+      "blue",
+      "brown"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 2,
+     "formality": 1
+    },
+    {
+     "name": "Wool Cloak",
+     "slot": "coat",
+     "colors": [
+      "brown",
+      "gray",
+      "red"
+     ],
+     "occasions": [
+      "outdoor"
+     ],
+     "warmth": 3,
+     "formality": 1
+    },
+    {
+     "name": "Trousers",
+     "slot": "trousers",
+     "colors": [
+      "brown",
+      "gray"
+     ],
+     "occasions": [
+      "daily",
+      "work"
+     ],
+     "warmth": 2,
+     "formality": 0
+    },
+    {
+     "name": "Wool Cap",
+     "slot": "headwear",
+     "colors": [
+      "gray",
+      "brown"
+     ],
+     "occasions": [
+      "outdoor"
+     ],
+     "warmth": 2,
+     "formality": 0
+    },
+    {
+     "name": "Turnshoes",
+     "slot": "shoes",
+     "colors": [
+      "brown"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 0
+    }
+   ]
+  },
+  {
+   "id": "renaissance",
+   "name": "Renaissance clothing",
+   "marker": "minecraft:gold_nugget",
+   "eras": [
+    "renaissance",
+    "age_of_exploration",
+    "reformation"
+   ],
+   "certainty": "documented-approximate",
+   "note": null,
+   "garments": [
+    {
+     "name": "Doublet",
+     "slot": "jacket",
+     "colors": [
+      "red",
+      "black",
+      "purple"
+     ],
+     "occasions": [
+      "formal",
+      "daily"
+     ],
+     "warmth": 2,
+     "formality": 2
+    },
+    {
+     "name": "Gown",
+     "slot": "dress",
+     "colors": [
+      "red",
+      "green",
+      "blue"
+     ],
+     "occasions": [
+      "formal"
+     ],
+     "warmth": 2,
+     "formality": 3
+    },
+    {
+     "name": "Trunk Hose",
+     "slot": "trousers",
+     "colors": [
+      "black",
+      "red"
+     ],
+     "occasions": [
+      "formal"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Flat Cap",
+     "slot": "headwear",
+     "colors": [
+      "black",
+      "red"
+     ],
+     "occasions": [
+      "daily",
+      "formal"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Linen Shirt",
+     "slot": "shirt",
+     "colors": [
+      "white"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Merchant's Coat",
+     "slot": "coat",
+     "colors": [
+      "brown",
+      "black"
+     ],
+     "occasions": [
+      "work",
+      "outdoor"
+     ],
+     "warmth": 2,
+     "formality": 2,
+     "profession": "merchant"
+    },
+    {
+     "name": "Slashed Shoes",
+     "slot": "shoes",
+     "colors": [
+      "black"
+     ],
+     "occasions": [
+      "formal"
+     ],
+     "warmth": 0,
+     "formality": 2
+    }
+   ]
+  },
+  {
+   "id": "baroque",
+   "name": "Baroque clothing",
+   "marker": "minecraft:ink_sac",
+   "eras": [
+    "baroque",
+    "scientific_revolution"
+   ],
+   "certainty": "documented-approximate",
+   "note": null,
+   "garments": [
+    {
+     "name": "Justaucorps Coat",
+     "slot": "coat",
+     "colors": [
+      "blue",
+      "red",
+      "brown"
+     ],
+     "occasions": [
+      "formal"
+     ],
+     "warmth": 2,
+     "formality": 3
+    },
+    {
+     "name": "Mantua Gown",
+     "slot": "dress",
+     "colors": [
+      "pink",
+      "light_blue",
+      "yellow"
+     ],
+     "occasions": [
+      "formal",
+      "celebration"
+     ],
+     "warmth": 1,
+     "formality": 3
+    },
+    {
+     "name": "Waistcoat",
+     "slot": "vest",
+     "colors": [
+      "yellow",
+      "white"
+     ],
+     "occasions": [
+      "formal"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Breeches",
+     "slot": "trousers",
+     "colors": [
+      "black",
+      "brown"
+     ],
+     "occasions": [
+      "daily",
+      "formal"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Tricorne Hat",
+     "slot": "headwear",
+     "colors": [
+      "black"
+     ],
+     "occasions": [
+      "outdoor",
+      "formal"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Buckled Shoes",
+     "slot": "shoes",
+     "colors": [
+      "black"
+     ],
+     "occasions": [
+      "formal"
+     ],
+     "warmth": 0,
+     "formality": 2
+    }
+   ]
+  },
+  {
+   "id": "georgian",
+   "name": "Georgian clothing",
+   "marker": "minecraft:paper",
+   "eras": [
+    "enlightenment",
+    "age_of_revolutions",
+    "industrial_revolution"
+   ],
+   "certainty": "documented",
+   "note": null,
+   "garments": [
+    {
+     "name": "Frock Coat",
+     "slot": "coat",
+     "colors": [
+      "blue",
+      "green",
+      "brown"
+     ],
+     "occasions": [
+      "daily",
+      "formal"
+     ],
+     "warmth": 2,
+     "formality": 2
+    },
+    {
+     "name": "Robe à la Française",
+     "slot": "dress",
+     "colors": [
+      "pink",
+      "light_blue",
+      "white"
+     ],
+     "occasions": [
+      "formal"
+     ],
+     "warmth": 1,
+     "formality": 3
+    },
+    {
+     "name": "Embroidered Waistcoat",
+     "slot": "vest",
+     "colors": [
+      "white",
+      "yellow"
+     ],
+     "occasions": [
+      "formal"
+     ],
+     "warmth": 1,
+     "formality": 3
+    },
+    {
+     "name": "Knee Breeches",
+     "slot": "trousers",
+     "colors": [
+      "black",
+      "brown",
+      "light_gray"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Cocked Hat",
+     "slot": "headwear",
+     "colors": [
+      "black"
+     ],
+     "occasions": [
+      "outdoor"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Work Smock",
+     "slot": "shirt",
+     "colors": [
+      "white",
+      "light_gray"
+     ],
+     "occasions": [
+      "work"
+     ],
+     "warmth": 1,
+     "formality": 0
+    },
+    {
+     "name": "Leather Shoes",
+     "slot": "shoes",
+     "colors": [
+      "black"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 0,
+     "formality": 1
+    }
+   ]
+  },
+  {
+   "id": "regency",
+   "name": "Regency clothing (1811-1820)",
+   "marker": "minecraft:feather",
+   "eras": [
+    "regency",
+    "age_of_revolutions"
+   ],
+   "certainty": "documented",
+   "note": "Original designs informed by surviving garments and fashion plates of 1811-1820; not copied from any film or television production.",
+   "garments": [
+    {
+     "name": "Empire-Waist Ball Gown",
+     "slot": "dress",
+     "colors": [
+      "white",
+      "pink",
+      "light_blue",
+      "yellow"
+     ],
+     "occasions": [
+      "ball",
+      "formal",
+      "celebration"
+     ],
+     "warmth": 0,
+     "formality": 3
+    },
+    {
+     "name": "Day Dress",
+     "slot": "dress",
+     "colors": [
+      "white",
+      "lime",
+      "light_gray"
+     ],
+     "occasions": [
+      "daily",
+      "social"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Spencer Jacket",
+     "slot": "jacket",
+     "colors": [
+      "red",
+      "green",
+      "blue"
+     ],
+     "occasions": [
+      "outdoor",
+      "social"
+     ],
+     "warmth": 2,
+     "formality": 2
+    },
+    {
+     "name": "Pelisse Coat",
+     "slot": "coat",
+     "colors": [
+      "purple",
+      "brown"
+     ],
+     "occasions": [
+      "outdoor",
+      "travel"
+     ],
+     "warmth": 3,
+     "formality": 2
+    },
+    {
+     "name": "Tailcoat",
+     "slot": "coat",
+     "colors": [
+      "blue",
+      "black",
+      "green"
+     ],
+     "occasions": [
+      "formal",
+      "ball",
+      "social"
+     ],
+     "warmth": 1,
+     "formality": 3
+    },
+    {
+     "name": "Fitted Pantaloons",
+     "slot": "trousers",
+     "colors": [
+      "white",
+      "light_gray"
+     ],
+     "occasions": [
+      "formal",
+      "social"
+     ],
+     "warmth": 1,
+     "formality": 3
+    },
+    {
+     "name": "Riding Breeches",
+     "slot": "trousers",
+     "colors": [
+      "brown"
+     ],
+     "occasions": [
+      "outdoor",
+      "travel"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Bonnet",
+     "slot": "headwear",
+     "colors": [
+      "white",
+      "yellow",
+      "pink"
+     ],
+     "occasions": [
+      "outdoor",
+      "social"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Top Hat",
+     "slot": "headwear",
+     "colors": [
+      "black"
+     ],
+     "occasions": [
+      "outdoor",
+      "formal"
+     ],
+     "warmth": 1,
+     "formality": 3
+    },
+    {
+     "name": "Hessian Boots",
+     "slot": "shoes",
+     "colors": [
+      "black"
+     ],
+     "occasions": [
+      "outdoor",
+      "formal"
+     ],
+     "warmth": 1,
+     "formality": 2,
+     "main": "minecraft:leather",
+     "dye": 1908001
+    },
+    {
+     "name": "Dancing Slippers",
+     "slot": "shoes",
+     "colors": [
+      "white",
+      "pink"
+     ],
+     "occasions": [
+      "ball"
+     ],
+     "warmth": 0,
+     "formality": 3
+    },
+    {
+     "name": "Cravat Shirt",
+     "slot": "shirt",
+     "colors": [
+      "white"
+     ],
+     "occasions": [
+      "daily",
+      "formal"
+     ],
+     "warmth": 1,
+     "formality": 2
+    }
+   ]
+  },
+  {
+   "id": "victorian",
+   "name": "Victorian clothing",
+   "marker": "minecraft:glass_bottle",
+   "eras": [
+    "victorian"
+   ],
+   "certainty": "documented",
+   "note": "Victorian and Regency clothing are separate collections.",
+   "garments": [
+    {
+     "name": "Crinoline Dress",
+     "slot": "dress",
+     "colors": [
+      "purple",
+      "green",
+      "blue"
+     ],
+     "occasions": [
+      "formal",
+      "social"
+     ],
+     "warmth": 1,
+     "formality": 3
+    },
+    {
+     "name": "Bustle Dress",
+     "slot": "dress",
+     "colors": [
+      "red",
+      "brown"
+     ],
+     "occasions": [
+      "formal",
+      "social"
+     ],
+     "warmth": 1,
+     "formality": 3
+    },
+    {
+     "name": "Frock Coat",
+     "slot": "coat",
+     "colors": [
+      "black",
+      "gray"
+     ],
+     "occasions": [
+      "formal",
+      "daily"
+     ],
+     "warmth": 2,
+     "formality": 3
+    },
+    {
+     "name": "Sack Suit Jacket",
+     "slot": "jacket",
+     "colors": [
+      "gray",
+      "brown"
+     ],
+     "occasions": [
+      "daily",
+      "work"
+     ],
+     "warmth": 2,
+     "formality": 2
+    },
+    {
+     "name": "Waistcoat",
+     "slot": "vest",
+     "colors": [
+      "black",
+      "red"
+     ],
+     "occasions": [
+      "daily",
+      "formal"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Trousers",
+     "slot": "trousers",
+     "colors": [
+      "gray",
+      "black"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Bowler Hat",
+     "slot": "headwear",
+     "colors": [
+      "black",
+      "brown"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Factory Work Shirt",
+     "slot": "shirt",
+     "colors": [
+      "light_gray",
+      "blue"
+     ],
+     "occasions": [
+      "work"
+     ],
+     "warmth": 1,
+     "formality": 0
+    },
+    {
+     "name": "Button Boots",
+     "slot": "shoes",
+     "colors": [
+      "black"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 2
+    }
+   ]
+  },
+  {
+   "id": "edwardian",
+   "name": "Edwardian clothing (1900s)",
+   "marker": "minecraft:flint",
+   "eras": [
+    "edwardian",
+    "second_industrial_revolution",
+    "d1900s"
+   ],
+   "certainty": "documented",
+   "note": null,
+   "garments": [
+    {
+     "name": "S-Bend Walking Suit",
+     "slot": "dress",
+     "colors": [
+      "white",
+      "light_gray",
+      "blue"
+     ],
+     "occasions": [
+      "daily",
+      "social"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Lounge Suit Jacket",
+     "slot": "jacket",
+     "colors": [
+      "gray",
+      "brown"
+     ],
+     "occasions": [
+      "daily",
+      "work"
+     ],
+     "warmth": 2,
+     "formality": 2
+    },
+    {
+     "name": "Shirtwaist Blouse",
+     "slot": "shirt",
+     "colors": [
+      "white"
+     ],
+     "occasions": [
+      "daily",
+      "work"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Wide-Brim Hat",
+     "slot": "headwear",
+     "colors": [
+      "black",
+      "white"
+     ],
+     "occasions": [
+      "outdoor",
+      "social"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Boater Hat",
+     "slot": "headwear",
+     "colors": [
+      "yellow"
+     ],
+     "occasions": [
+      "summer",
+      "outdoor"
+     ],
+     "warmth": 0,
+     "formality": 1
+    },
+    {
+     "name": "Trousers",
+     "slot": "trousers",
+     "colors": [
+      "gray"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Oxford Shoes",
+     "slot": "shoes",
+     "colors": [
+      "brown",
+      "black"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 0,
+     "formality": 2
+    }
+   ]
+  },
+  {
+   "id": "d1910s",
+   "name": "1910s fashion",
+   "marker": "minecraft:copper_nugget",
+   "eras": [
+    "d1910s"
+   ],
+   "certainty": "documented",
+   "note": null,
+   "garments": [
+    {
+     "name": "Hobble Skirt Suit",
+     "slot": "dress",
+     "colors": [
+      "blue",
+      "gray"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Norfolk Jacket",
+     "slot": "jacket",
+     "colors": [
+      "brown"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 2,
+     "formality": 2
+    },
+    {
+     "name": "Nurse's Uniform",
+     "slot": "dress",
+     "colors": [
+      "white"
+     ],
+     "occasions": [
+      "work"
+     ],
+     "warmth": 1,
+     "formality": 2,
+     "profession": "nurse"
+    },
+    {
+     "name": "Flat Cap",
+     "slot": "headwear",
+     "colors": [
+      "gray",
+      "brown"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Trench Coat",
+     "slot": "coat",
+     "colors": [
+      "brown"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 2,
+     "formality": 1
+    },
+    {
+     "name": "Work Trousers",
+     "slot": "trousers",
+     "colors": [
+      "brown",
+      "blue"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Lace-up Boots",
+     "slot": "shoes",
+     "colors": [
+      "black"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    }
+   ]
+  },
+  {
+   "id": "d1920s",
+   "name": "1920s fashion",
+   "marker": "minecraft:quartz",
+   "eras": [
+    "d1920s"
+   ],
+   "certainty": "documented",
+   "note": null,
+   "garments": [
+    {
+     "name": "Drop-Waist Flapper Dress",
+     "slot": "dress",
+     "colors": [
+      "black",
+      "red",
+      "pink",
+      "yellow"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Cloche Hat",
+     "slot": "headwear",
+     "colors": [
+      "red",
+      "black"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Oxford Bags Trousers",
+     "slot": "trousers",
+     "colors": [
+      "light_gray",
+      "white"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Three-Piece Suit Jacket",
+     "slot": "jacket",
+     "colors": [
+      "gray",
+      "black"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 2,
+     "formality": 2
+    },
+    {
+     "name": "Fair Isle Sweater",
+     "slot": "shirt",
+     "colors": [
+      "yellow",
+      "brown"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "T-Strap Shoes",
+     "slot": "shoes",
+     "colors": [
+      "black",
+      "white"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    }
+   ]
+  },
+  {
+   "id": "d1930s",
+   "name": "1930s fashion",
+   "marker": "minecraft:charcoal",
+   "eras": [
+    "d1930s"
+   ],
+   "certainty": "documented",
+   "note": null,
+   "garments": [
+    {
+     "name": "Bias-Cut Evening Gown",
+     "slot": "dress",
+     "colors": [
+      "white",
+      "black",
+      "purple"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Double-Breasted Suit Jacket",
+     "slot": "jacket",
+     "colors": [
+      "gray",
+      "brown"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 2,
+     "formality": 2
+    },
+    {
+     "name": "Fedora",
+     "slot": "headwear",
+     "colors": [
+      "gray",
+      "brown",
+      "black"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "High-Waist Trousers",
+     "slot": "trousers",
+     "colors": [
+      "gray"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Overalls",
+     "slot": "trousers",
+     "colors": [
+      "blue"
+     ],
+     "occasions": [
+      "work"
+     ],
+     "warmth": 1,
+     "formality": 1,
+     "profession": "farmer"
+    },
+    {
+     "name": "Brogues",
+     "slot": "shoes",
+     "colors": [
+      "brown"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    }
+   ]
+  },
+  {
+   "id": "d1940s",
+   "name": "1940s fashion",
+   "marker": "minecraft:coal",
+   "eras": [
+    "d1940s"
+   ],
+   "certainty": "documented",
+   "note": null,
+   "garments": [
+    {
+     "name": "Utility Suit",
+     "slot": "dress",
+     "colors": [
+      "green",
+      "gray"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Bomber Jacket",
+     "slot": "jacket",
+     "colors": [
+      "brown"
+     ],
+     "occasions": [
+      "outdoor"
+     ],
+     "warmth": 2,
+     "formality": 2,
+     "profession": "pilot"
+    },
+    {
+     "name": "Victory Roll Headscarf",
+     "slot": "headwear",
+     "colors": [
+      "red",
+      "white"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Pleated Trousers",
+     "slot": "trousers",
+     "colors": [
+      "gray",
+      "brown"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Work Coverall",
+     "slot": "shirt",
+     "colors": [
+      "blue"
+     ],
+     "occasions": [
+      "work"
+     ],
+     "warmth": 1,
+     "formality": 1,
+     "profession": "factory_worker"
+    },
+    {
+     "name": "Loafers",
+     "slot": "shoes",
+     "colors": [
+      "brown"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    }
+   ]
+  },
+  {
+   "id": "d1950s",
+   "name": "1950s fashion",
+   "marker": "minecraft:redstone",
+   "eras": [
+    "d1950s"
+   ],
+   "certainty": "documented",
+   "note": null,
+   "garments": [
+    {
+     "name": "Full-Skirt Swing Dress",
+     "slot": "dress",
+     "colors": [
+      "red",
+      "pink",
+      "light_blue",
+      "yellow"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Leather Jacket",
+     "slot": "jacket",
+     "colors": [
+      "black"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 2,
+     "formality": 2
+    },
+    {
+     "name": "Cardigan",
+     "slot": "shirt",
+     "colors": [
+      "white",
+      "pink"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Jeans",
+     "slot": "trousers",
+     "colors": [
+      "blue"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Pillbox Hat",
+     "slot": "headwear",
+     "colors": [
+      "red"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Saddle Shoes",
+     "slot": "shoes",
+     "colors": [
+      "white",
+      "black"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    }
+   ]
+  },
+  {
+   "id": "d1960s",
+   "name": "1960s fashion",
+   "marker": "minecraft:lapis_lazuli",
+   "eras": [
+    "d1960s"
+   ],
+   "certainty": "documented",
+   "note": null,
+   "garments": [
+    {
+     "name": "Shift Dress",
+     "slot": "dress",
+     "colors": [
+      "orange",
+      "lime",
+      "magenta"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Mod Suit Jacket",
+     "slot": "jacket",
+     "colors": [
+      "gray",
+      "black"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 2,
+     "formality": 2
+    },
+    {
+     "name": "Turtleneck",
+     "slot": "shirt",
+     "colors": [
+      "black",
+      "white"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Bell-Bottoms",
+     "slot": "trousers",
+     "colors": [
+      "blue"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Beret",
+     "slot": "headwear",
+     "colors": [
+      "red",
+      "black"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Go-Go Boots",
+     "slot": "shoes",
+     "colors": [
+      "white"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    }
+   ]
+  },
+  {
+   "id": "d1970s",
+   "name": "1970s fashion",
+   "marker": "minecraft:cocoa_beans",
+   "eras": [
+    "d1970s"
+   ],
+   "certainty": "documented",
+   "note": null,
+   "garments": [
+    {
+     "name": "Wrap Dress",
+     "slot": "dress",
+     "colors": [
+      "green",
+      "orange"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Leisure Suit Jacket",
+     "slot": "jacket",
+     "colors": [
+      "brown"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 2,
+     "formality": 2
+    },
+    {
+     "name": "Patterned Shirt",
+     "slot": "shirt",
+     "colors": [
+      "orange",
+      "yellow"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Flared Jeans",
+     "slot": "trousers",
+     "colors": [
+      "blue",
+      "brown"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Knit Beanie",
+     "slot": "headwear",
+     "colors": [
+      "orange"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Platform Shoes",
+     "slot": "shoes",
+     "colors": [
+      "brown"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    }
+   ]
+  },
+  {
+   "id": "d1980s",
+   "name": "1980s fashion",
+   "marker": "minecraft:glowstone_dust",
+   "eras": [
+    "d1980s"
+   ],
+   "certainty": "documented",
+   "note": null,
+   "garments": [
+    {
+     "name": "Power Suit",
+     "slot": "jacket",
+     "colors": [
+      "red",
+      "purple",
+      "black"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 2,
+     "formality": 2
+    },
+    {
+     "name": "Neon Windbreaker",
+     "slot": "coat",
+     "colors": [
+      "magenta",
+      "lime",
+      "cyan"
+     ],
+     "occasions": [
+      "athletic",
+      "outdoor"
+     ],
+     "warmth": 2,
+     "formality": 1
+    },
+    {
+     "name": "Leg Warmers",
+     "slot": "trousers",
+     "colors": [
+      "pink"
+     ],
+     "occasions": [
+      "athletic"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Band T-Shirt",
+     "slot": "shirt",
+     "colors": [
+      "black",
+      "white"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Headband",
+     "slot": "headwear",
+     "colors": [
+      "magenta"
+     ],
+     "occasions": [
+      "athletic"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "High-Top Sneakers",
+     "slot": "shoes",
+     "colors": [
+      "white",
+      "red"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    }
+   ]
+  },
+  {
+   "id": "d1990s",
+   "name": "1990s fashion",
+   "marker": "minecraft:amethyst_shard",
+   "eras": [
+    "d1990s"
+   ],
+   "certainty": "documented",
+   "note": null,
+   "garments": [
+    {
+     "name": "Slip Dress",
+     "slot": "dress",
+     "colors": [
+      "black",
+      "lime"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Flannel Shirt",
+     "slot": "shirt",
+     "colors": [
+      "red",
+      "green"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Baggy Jeans",
+     "slot": "trousers",
+     "colors": [
+      "blue"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Denim Jacket",
+     "slot": "jacket",
+     "colors": [
+      "blue",
+      "light_blue"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 2,
+     "formality": 2
+    },
+    {
+     "name": "Bucket Hat",
+     "slot": "headwear",
+     "colors": [
+      "yellow"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Chunky Sneakers",
+     "slot": "shoes",
+     "colors": [
+      "white"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    }
+   ]
+  },
+  {
+   "id": "d2000s",
+   "name": "2000s fashion",
+   "marker": "minecraft:prismarine_crystals",
+   "eras": [
+    "d2000s"
+   ],
+   "certainty": "documented",
+   "note": null,
+   "garments": [
+    {
+     "name": "Velour Tracksuit Top",
+     "slot": "jacket",
+     "colors": [
+      "pink",
+      "light_blue"
+     ],
+     "occasions": [
+      "athletic",
+      "daily"
+     ],
+     "warmth": 2,
+     "formality": 2
+    },
+    {
+     "name": "Low-Rise Jeans",
+     "slot": "trousers",
+     "colors": [
+      "blue"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Graphic Tee",
+     "slot": "shirt",
+     "colors": [
+      "white",
+      "black"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Trucker Cap",
+     "slot": "headwear",
+     "colors": [
+      "black",
+      "white"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Puffer Vest",
+     "slot": "vest",
+     "colors": [
+      "black"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Skate Shoes",
+     "slot": "shoes",
+     "colors": [
+      "black",
+      "gray"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    }
+   ]
+  },
+  {
+   "id": "d2010s",
+   "name": "2010s fashion",
+   "marker": "minecraft:prismarine_shard",
+   "eras": [
+    "d2010s"
+   ],
+   "certainty": "documented",
+   "note": null,
+   "garments": [
+    {
+     "name": "Skinny Jeans",
+     "slot": "trousers",
+     "colors": [
+      "black",
+      "blue"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Hoodie",
+     "slot": "shirt",
+     "colors": [
+      "gray",
+      "black"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Athleisure Leggings",
+     "slot": "trousers",
+     "colors": [
+      "gray"
+     ],
+     "occasions": [
+      "athletic"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Bomber Jacket",
+     "slot": "jacket",
+     "colors": [
+      "green",
+      "black"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 2,
+     "formality": 2
+    },
+    {
+     "name": "Knit Beanie",
+     "slot": "headwear",
+     "colors": [
+      "gray"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Running Shoes",
+     "slot": "shoes",
+     "colors": [
+      "white",
+      "gray"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    }
+   ]
+  },
+  {
+   "id": "d2020s",
+   "name": "2020s fashion",
+   "marker": "minecraft:copper_ingot",
+   "eras": [
+    "d2020s"
+   ],
+   "certainty": "documented",
+   "note": null,
+   "garments": [
+    {
+     "name": "Oversized Blazer",
+     "slot": "jacket",
+     "colors": [
+      "light_gray",
+      "black",
+      "brown"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 2,
+     "formality": 2
+    },
+    {
+     "name": "Wide-Leg Trousers",
+     "slot": "trousers",
+     "colors": [
+      "brown",
+      "white"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Puffer Jacket",
+     "slot": "coat",
+     "colors": [
+      "black",
+      "lime"
+     ],
+     "occasions": [
+      "outdoor"
+     ],
+     "warmth": 2,
+     "formality": 1
+    },
+    {
+     "name": "Knit Vest",
+     "slot": "vest",
+     "colors": [
+      "brown"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Baseball Cap",
+     "slot": "headwear",
+     "colors": [
+      "black",
+      "blue"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Chunky Trainers",
+     "slot": "shoes",
+     "colors": [
+      "white"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,321 @@
+{
+ "pack": "history.medieval",
+ "name": "Medieval Age Campaigns",
+ "layer": "archaeological",
+ "track": "history",
+ "note": "European period names. Byzantine, Islamic, African, Asian and American societies of the same centuries are supported as regional content packs (see regionalOverlaps); they are not treated as later or earlier stages.",
+ "regionalOverlaps": [
+  {
+   "name": "Byzantine Empire",
+   "from": 330,
+   "to": 1453,
+   "certainty": "documented"
+  },
+  {
+   "name": "Islamic Golden Age (Abbasid era)",
+   "from": 750,
+   "to": 1258,
+   "certainty": "documented-approximate"
+  },
+  {
+   "name": "Mali Empire",
+   "from": 1235,
+   "to": 1600,
+   "certainty": "documented-approximate"
+  },
+  {
+   "name": "Song dynasty China",
+   "from": 960,
+   "to": 1279,
+   "certainty": "documented"
+  },
+  {
+   "name": "Classic Maya period",
+   "from": 250,
+   "to": 900,
+   "certainty": "archaeological-estimate"
+  }
+ ],
+ "ages": [
+  {
+   "id": "late_antiquity",
+   "name": "Late Antiquity",
+   "region": "global",
+   "dates": {
+    "start": 284,
+    "end": 600,
+    "precision": "approximate"
+   },
+   "tech": 7,
+   "clothing": "medieval",
+   "currency": "solidus",
+   "buildingStyles": [
+    "basilica",
+    "villa",
+    "walled_town"
+   ],
+   "transport": [
+    "walking",
+    "horse",
+    "ox_cart",
+    "sailing_boat"
+   ],
+   "food": [
+    "bread",
+    "wine",
+    "olive_oil"
+   ],
+   "occupations": [
+    "farmer",
+    "monk",
+    "soldier",
+    "merchant",
+    "builder"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.bookshelf",
+     "min": 4,
+     "label": "Found a library (4 bookshelves)"
+    }
+   ],
+   "events": [
+    {
+     "name": "Constantinople founded as capital",
+     "when": "330 CE",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ],
+   "prev": [
+    "ancient_rome"
+   ]
+  },
+  {
+   "id": "early_middle_ages",
+   "name": "Early Middle Ages",
+   "region": "global",
+   "dates": {
+    "start": 500,
+    "end": 1000,
+    "precision": "approximate"
+   },
+   "tech": 7,
+   "clothing": "medieval",
+   "currency": "penny",
+   "buildingStyles": [
+    "timber_hall",
+    "monastery",
+    "motte_and_bailey"
+   ],
+   "transport": [
+    "walking",
+    "horse",
+    "ox_cart",
+    "sailing_boat"
+   ],
+   "food": [
+    "pottage",
+    "bread",
+    "ale"
+   ],
+   "occupations": [
+    "farmer",
+    "monk",
+    "smith",
+    "lord",
+    "weaver"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.stone_bricks",
+     "min": 128,
+     "label": "Build a monastery"
+    }
+   ],
+   "events": [
+    {
+     "name": "Charlemagne crowned emperor",
+     "when": "800 CE",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "viking_age",
+   "name": "Viking Age",
+   "region": "Scandinavia and North Atlantic",
+   "dates": {
+    "start": 793,
+    "end": 1066,
+    "precision": "approximate"
+   },
+   "tech": 7,
+   "clothing": "viking",
+   "currency": "hacksilver",
+   "buildingStyles": [
+    "longhouse",
+    "harbor",
+    "trading_post"
+   ],
+   "transport": [
+    "walking",
+    "longship",
+    "horse"
+   ],
+   "food": [
+    "fish",
+    "porridge",
+    "mead"
+   ],
+   "occupations": [
+    "farmer",
+    "sailor",
+    "shipwright",
+    "trader",
+    "smith"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.oak_boat",
+     "min": 6,
+     "label": "Build longships (6 boats)"
+    }
+   ],
+   "events": [
+    {
+     "name": "Raid on Lindisfarne",
+     "when": "793 CE",
+     "certainty": "documented"
+    },
+    {
+     "name": "Battle of Stamford Bridge",
+     "when": "1066 CE",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "high_middle_ages",
+   "name": "High Middle Ages",
+   "region": "global",
+   "dates": {
+    "start": 1000,
+    "end": 1300,
+    "precision": "approximate"
+   },
+   "tech": 8,
+   "clothing": "medieval",
+   "currency": "penny",
+   "buildingStyles": [
+    "castle",
+    "cathedral",
+    "guild_hall",
+    "market_town",
+    "university"
+   ],
+   "transport": [
+    "walking",
+    "horse",
+    "cart",
+    "sailing_ship"
+   ],
+   "food": [
+    "bread",
+    "ale",
+    "cheese"
+   ],
+   "occupations": [
+    "farmer",
+    "mason",
+    "guild_merchant",
+    "knight",
+    "scholar",
+    "tailor"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.stone_bricks",
+     "min": 1024,
+     "label": "Build a castle (1024 stone bricks)"
+    },
+    {
+     "stat": "minecraft.crafted:minecraft.bookshelf",
+     "min": 12,
+     "label": "Found a university library"
+    }
+   ],
+   "events": [
+    {
+     "name": "University of Bologna",
+     "when": "1088 CE",
+     "certainty": "traditional-date"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "late_middle_ages",
+   "name": "Late Middle Ages",
+   "region": "global",
+   "dates": {
+    "start": 1300,
+    "end": 1500,
+    "precision": "approximate"
+   },
+   "tech": 8,
+   "clothing": "medieval",
+   "currency": "penny",
+   "buildingStyles": [
+    "castle",
+    "half_timbered_house",
+    "market_hall"
+   ],
+   "transport": [
+    "walking",
+    "horse",
+    "cart",
+    "carrack"
+   ],
+   "food": [
+    "bread",
+    "ale",
+    "pies"
+   ],
+   "occupations": [
+    "farmer",
+    "guild_merchant",
+    "printer",
+    "tailor",
+    "soldier"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.book",
+     "min": 32,
+     "label": "Print 32 books"
+    }
+   ],
+   "events": [
+    {
+     "name": "Gutenberg's printing press",
+     "when": "c. 1450",
+     "certainty": "documented-approximate"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  }
+ ]
+}

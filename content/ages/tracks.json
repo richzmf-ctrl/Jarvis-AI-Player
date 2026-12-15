@@ -1,0 +1,16 @@
+{
+  "note": "A track is an ordered path through ages. Gameplay progression (the current age) is stored separately from historical dates. 'branches' are optional side campaigns that can be entered from the listed age and rejoin later; they do not reset the world.",
+  "tracks": [
+    { "id": "history", "name": "Evolution of Humanity (main timeline)", "layer": "archaeological",
+      "ages": ["paleolithic", "mesolithic", "neolithic", "copper_age", "bronze_age", "iron_age", "ancient_greece", "ancient_rome", "late_antiquity", "early_middle_ages", "high_middle_ages", "late_middle_ages", "renaissance", "age_of_exploration", "reformation", "scientific_revolution", "baroque", "enlightenment", "age_of_revolutions", "industrial_revolution", "victorian", "second_industrial_revolution", "d1900s", "d1910s", "d1920s", "d1930s", "d1940s", "d1950s", "d1960s", "d1970s", "d1980s", "d1990s", "d2000s", "d2010s", "d2020s"],
+      "branches": [ { "age": "viking_age", "from": "early_middle_ages", "rejoin": "high_middle_ages" }, { "age": "regency", "from": "age_of_revolutions", "rejoin": "victorian" } ] },
+    { "id": "mesopotamia", "name": "Ancient Mesopotamia campaign", "layer": "regional", "ages": ["paleolithic", "mesolithic", "neolithic", "copper_age", "mesopotamia"] },
+    { "id": "egypt", "name": "Ancient Egypt campaign", "layer": "regional", "ages": ["paleolithic", "mesolithic", "neolithic", "copper_age", "egypt"] },
+    { "id": "ancient_china", "name": "Ancient China campaign", "layer": "regional", "ages": ["paleolithic", "mesolithic", "neolithic", "bronze_age", "ancient_china"] },
+    { "id": "ancient_greece", "name": "Ancient Greece campaign", "layer": "regional", "ages": ["paleolithic", "mesolithic", "neolithic", "bronze_age", "iron_age", "ancient_greece"] },
+    { "id": "ancient_rome", "name": "Ancient Rome campaign", "layer": "regional", "ages": ["paleolithic", "mesolithic", "neolithic", "bronze_age", "iron_age", "ancient_rome"] },
+    { "id": "biblical", "name": "Biblical History and Narrative campaign", "layer": "biblical", "ages": ["eden", "antediluvian", "flood", "babel", "patriarchs", "exodus", "promised_land", "judges", "kings_prophets", "new_testament"] },
+    { "id": "regency", "name": "Regency Season (special expansion)", "layer": "regional", "ages": ["enlightenment", "age_of_revolutions", "regency"] }
+  ],
+  "alternateHistory": { "note": "Optional. When enabled, technology and fashion from later ages may be unlocked out of order. All such content is labelled 'alternate history (fictional)'.", "defaultEnabled": false }
+}

@@ -1,0 +1,643 @@
+{
+ "pack": "history.early_modern",
+ "name": "Ten Historical Ages and the Regency Expansion",
+ "layer": "archaeological",
+ "track": "history",
+ "note": "These ages overlap; ranges are conventional European periodisations. Cities carry over between ages: progression unlocks new styles and recipes, it never resets the world.",
+ "ages": [
+  {
+   "id": "renaissance",
+   "name": "Renaissance",
+   "region": "global",
+   "dates": {
+    "start": 1400,
+    "end": 1600,
+    "precision": "approximate"
+   },
+   "tech": 9,
+   "clothing": "renaissance",
+   "currency": "florin",
+   "buildingStyles": [
+    "palazzo",
+    "domed_church",
+    "piazza"
+   ],
+   "transport": [
+    "walking",
+    "horse",
+    "carriage_early",
+    "carrack"
+   ],
+   "food": [
+    "bread",
+    "wine",
+    "pasta"
+   ],
+   "occupations": [
+    "artist",
+    "architect",
+    "banker",
+    "merchant",
+    "tailor"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.quartz_block",
+     "min": 64,
+     "label": "Build a palazzo in fine stone"
+    }
+   ],
+   "events": [
+    {
+     "name": "Brunelleschi's dome, Florence",
+     "when": "1420-1436",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "age_of_exploration",
+   "name": "Age of Exploration",
+   "region": "global",
+   "dates": {
+    "start": 1415,
+    "end": 1650,
+    "precision": "approximate",
+    "note": "Includes colonial violence; represented only through educational context."
+   },
+   "tech": 9,
+   "clothing": "renaissance",
+   "currency": "real",
+   "buildingStyles": [
+    "harbor",
+    "fort",
+    "warehouse"
+   ],
+   "transport": [
+    "walking",
+    "horse",
+    "galleon"
+   ],
+   "food": [
+    "ship_biscuit",
+    "salted_fish"
+   ],
+   "occupations": [
+    "sailor",
+    "navigator",
+    "cartographer",
+    "merchant"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.compass",
+     "min": 4,
+     "label": "Make navigation instruments"
+    },
+    {
+     "stat": "minecraft.crafted:minecraft.map",
+     "min": 8,
+     "label": "Chart 8 maps"
+    }
+   ],
+   "events": [
+    {
+     "name": "Portuguese capture of Ceuta",
+     "when": "1415",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "reformation",
+   "name": "Reformation",
+   "region": "global",
+   "dates": {
+    "start": 1517,
+    "end": 1648,
+    "precision": "approximate"
+   },
+   "tech": 9,
+   "clothing": "renaissance",
+   "currency": "thaler",
+   "buildingStyles": [
+    "town_church",
+    "printing_house"
+   ],
+   "transport": [
+    "walking",
+    "horse",
+    "carriage_early"
+   ],
+   "food": [
+    "bread",
+    "beer"
+   ],
+   "occupations": [
+    "printer",
+    "preacher",
+    "scholar"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.book",
+     "min": 64,
+     "label": "Print 64 books"
+    }
+   ],
+   "events": [
+    {
+     "name": "Luther's Ninety-five Theses",
+     "when": "1517",
+     "certainty": "documented"
+    },
+    {
+     "name": "Peace of Westphalia",
+     "when": "1648",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "baroque",
+   "name": "Baroque Age",
+   "region": "global",
+   "dates": {
+    "start": 1600,
+    "end": 1750,
+    "precision": "approximate"
+   },
+   "tech": 10,
+   "clothing": "baroque",
+   "currency": "livre",
+   "buildingStyles": [
+    "palace",
+    "formal_garden",
+    "opera_house"
+   ],
+   "transport": [
+    "walking",
+    "horse",
+    "carriage"
+   ],
+   "food": [
+    "bread",
+    "chocolate",
+    "coffee"
+   ],
+   "occupations": [
+    "musician",
+    "architect",
+    "courtier",
+    "tailor"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.gold_block",
+     "min": 2,
+     "label": "Gild a palace (2 gold blocks)"
+    }
+   ],
+   "events": [
+    {
+     "name": "Palace of Versailles expanded",
+     "when": "1661-1710",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "scientific_revolution",
+   "name": "Scientific Revolution",
+   "region": "global",
+   "dates": {
+    "start": 1543,
+    "end": 1687,
+    "precision": "approximate"
+   },
+   "tech": 10,
+   "clothing": "baroque",
+   "currency": "livre",
+   "buildingStyles": [
+    "observatory",
+    "laboratory"
+   ],
+   "transport": [
+    "walking",
+    "horse",
+    "carriage"
+   ],
+   "food": [
+    "bread",
+    "coffee"
+   ],
+   "occupations": [
+    "scientist",
+    "instrument_maker",
+    "scholar"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.spyglass",
+     "min": 1,
+     "label": "Build a telescope (spyglass)"
+    },
+    {
+     "stat": "minecraft.crafted:minecraft.clock",
+     "min": 1,
+     "label": "Make a clock"
+    }
+   ],
+   "events": [
+    {
+     "name": "Copernicus, De revolutionibus",
+     "when": "1543",
+     "certainty": "documented"
+    },
+    {
+     "name": "Newton, Principia",
+     "when": "1687",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "enlightenment",
+   "name": "Enlightenment",
+   "region": "global",
+   "dates": {
+    "start": 1685,
+    "end": 1815,
+    "precision": "approximate"
+   },
+   "tech": 11,
+   "clothing": "georgian",
+   "currency": "lsd",
+   "buildingStyles": [
+    "townhouse",
+    "coffee_house",
+    "library"
+   ],
+   "transport": [
+    "walking",
+    "horse",
+    "carriage",
+    "canal_boat"
+   ],
+   "food": [
+    "tea",
+    "coffee",
+    "bread"
+   ],
+   "occupations": [
+    "scholar",
+    "printer",
+    "merchant",
+    "banker"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.bookshelf",
+     "min": 24,
+     "label": "Fill a public library"
+    }
+   ],
+   "events": [
+    {
+     "name": "Encyclopédie published",
+     "when": "1751-1772",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "age_of_revolutions",
+   "name": "Age of Revolutions",
+   "region": "global",
+   "dates": {
+    "start": 1774,
+    "end": 1849,
+    "precision": "approximate"
+   },
+   "tech": 11,
+   "clothing": "georgian",
+   "currency": "lsd",
+   "buildingStyles": [
+    "assembly_hall",
+    "townhouse"
+   ],
+   "transport": [
+    "walking",
+    "horse",
+    "carriage",
+    "canal_boat"
+   ],
+   "food": [
+    "bread",
+    "tea"
+   ],
+   "occupations": [
+    "politician",
+    "printer",
+    "soldier",
+    "merchant"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.writable_book",
+     "min": 8,
+     "label": "Draft a constitution"
+    }
+   ],
+   "events": [
+    {
+     "name": "American Declaration of Independence",
+     "when": "1776",
+     "certainty": "documented"
+    },
+    {
+     "name": "French Revolution begins",
+     "when": "1789",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "industrial_revolution",
+   "name": "Industrial Revolution",
+   "region": "global",
+   "dates": {
+    "start": 1760,
+    "end": 1840,
+    "precision": "approximate"
+   },
+   "tech": 12,
+   "clothing": "georgian",
+   "currency": "lsd",
+   "buildingStyles": [
+    "mill",
+    "factory",
+    "terrace_house",
+    "canal"
+   ],
+   "transport": [
+    "walking",
+    "horse",
+    "carriage",
+    "canal_boat",
+    "steam_railway"
+   ],
+   "food": [
+    "bread",
+    "tea",
+    "potatoes"
+   ],
+   "occupations": [
+    "factory_worker",
+    "engineer",
+    "mechanic",
+    "railway_worker"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.rail",
+     "min": 256,
+     "label": "Lay 256 rails"
+    },
+    {
+     "stat": "minecraft.crafted:minecraft.furnace",
+     "min": 16,
+     "label": "Build 16 furnaces"
+    }
+   ],
+   "events": [
+    {
+     "name": "Watt's improved steam engine patent",
+     "when": "1769",
+     "certainty": "documented"
+    },
+    {
+     "name": "Liverpool and Manchester Railway opens",
+     "when": "1830",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "regency",
+   "name": "Regency Era (Special Expansion)",
+   "region": "Britain",
+   "dates": {
+    "start": 1811,
+    "end": 1820,
+    "precision": "documented",
+    "note": "Extended campaign option: c. 1795-1837."
+   },
+   "tech": 11,
+   "clothing": "regency",
+   "currency": "lsd",
+   "buildingStyles": [
+    "townhouse",
+    "country_estate",
+    "ballroom",
+    "landscape_garden",
+    "tea_room",
+    "tailor_shop"
+   ],
+   "transport": [
+    "walking",
+    "horse",
+    "carriage",
+    "sailing_ship"
+   ],
+   "food": [
+    "tea",
+    "cake",
+    "roast_dinner",
+    "ices"
+   ],
+   "occupations": [
+    "tailor",
+    "merchant",
+    "banker",
+    "estate_manager",
+    "musician",
+    "household_staff"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.quartz_block",
+     "min": 128,
+     "label": "Build a townhouse facade"
+    },
+    {
+     "stat": "minecraft.crafted:minecraft.cake",
+     "min": 8,
+     "label": "Host a formal dinner (8 cakes)"
+    }
+   ],
+   "events": [
+    {
+     "name": "Prince of Wales becomes Prince Regent",
+     "when": "1811",
+     "certainty": "documented"
+    },
+    {
+     "name": "George III dies; Regency ends",
+     "when": "1820",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "victorian",
+   "name": "Victorian Era",
+   "region": "Britain",
+   "dates": {
+    "start": 1837,
+    "end": 1901,
+    "precision": "documented"
+   },
+   "tech": 13,
+   "clothing": "victorian",
+   "currency": "lsd",
+   "buildingStyles": [
+    "terrace_house",
+    "railway_station",
+    "glasshouse",
+    "museum"
+   ],
+   "transport": [
+    "walking",
+    "horse",
+    "carriage",
+    "steam_railway",
+    "steamship",
+    "bicycle"
+   ],
+   "food": [
+    "tea",
+    "bread",
+    "fish_and_chips"
+   ],
+   "occupations": [
+    "engineer",
+    "factory_worker",
+    "railway_worker",
+    "clerk",
+    "tailor"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.glass",
+     "min": 512,
+     "label": "Build a glasshouse"
+    },
+    {
+     "stat": "minecraft.crafted:minecraft.rail",
+     "min": 512,
+     "label": "Extend the railway"
+    }
+   ],
+   "events": [
+    {
+     "name": "Queen Victoria's reign",
+     "when": "1837-1901",
+     "certainty": "documented"
+    },
+    {
+     "name": "Great Exhibition, London",
+     "when": "1851",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  },
+  {
+   "id": "second_industrial_revolution",
+   "name": "Second Industrial Revolution",
+   "region": "global",
+   "dates": {
+    "start": 1870,
+    "end": 1914,
+    "precision": "approximate"
+   },
+   "tech": 14,
+   "clothing": "edwardian",
+   "currency": "lsd",
+   "buildingStyles": [
+    "steel_frame_building",
+    "power_station",
+    "department_store"
+   ],
+   "transport": [
+    "walking",
+    "steam_railway",
+    "electric_tram",
+    "bicycle",
+    "early_automobile"
+   ],
+   "food": [
+    "bread",
+    "canned_food"
+   ],
+   "occupations": [
+    "engineer",
+    "electrician",
+    "factory_worker",
+    "chemist"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.redstone_lamp",
+     "min": 16,
+     "label": "Electric light (16 redstone lamps)"
+    },
+    {
+     "stat": "minecraft.crafted:minecraft.iron_block",
+     "min": 16,
+     "label": "Produce steel"
+    }
+   ],
+   "events": [
+    {
+     "name": "Practical incandescent lamp (Edison, Swan)",
+     "when": "1879-1880",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [
+    "Encyclopaedia Britannica (general reference)"
+   ]
+  }
+ ]
+}

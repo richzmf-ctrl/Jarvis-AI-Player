@@ -1,0 +1,468 @@
+{
+ "pack": "biblical",
+ "name": "Biblical History and Narrative Campaign",
+ "layer": "biblical",
+ "track": "biblical",
+ "note": "This campaign follows the biblical narrative. Every item is labelled: 'scripture' (what the biblical text describes), 'tradition' (later religious tradition), 'archaeology' (material evidence and scholarly dating, which is often debated) and 'gameplay' (additions made for the game). No dates are assigned to events that are undated in the text or uncertain in scholarship. The campaign can be played on its own or alongside a compatible historical world.",
+ "ages": [
+  {
+   "id": "eden",
+   "name": "Era 1: Garden of Eden",
+   "region": "global",
+   "dates": {
+    "start": null,
+    "end": null,
+    "precision": "undated"
+   },
+   "tech": 0,
+   "clothing": "biblical",
+   "currency": "gift_exchange",
+   "buildingStyles": [
+    "garden"
+   ],
+   "transport": [
+    "walking"
+   ],
+   "food": [
+    "fruit"
+   ],
+   "occupations": [
+    "gardener"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.used:minecraft.bone_meal",
+     "min": 64,
+     "label": "Tend the garden (use bone meal 64 times)"
+    }
+   ],
+   "events": [],
+   "sources": [],
+   "labels": {
+    "scripture": "Genesis 2-3",
+    "dates": "Not assigned: narrative account.",
+    "gameplay": "Garden-building project; no combat."
+   }
+  },
+  {
+   "id": "antediluvian",
+   "name": "Era 2: Antediluvian World",
+   "region": "global",
+   "dates": {
+    "start": null,
+    "end": null,
+    "precision": "undated"
+   },
+   "tech": 1,
+   "clothing": "biblical",
+   "currency": "barter",
+   "buildingStyles": [
+    "tent",
+    "first_city"
+   ],
+   "transport": [
+    "walking"
+   ],
+   "food": [
+    "bread",
+    "milk"
+   ],
+   "occupations": [
+    "farmer",
+    "herder",
+    "smith",
+    "musician"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.iron_ingot",
+     "min": 8,
+     "label": "Work metal (Genesis 4:22 mentions bronze and iron working)"
+    }
+   ],
+   "events": [],
+   "sources": [],
+   "labels": {
+    "scripture": "Genesis 4-5",
+    "dates": "Not assigned: narrative account."
+   }
+  },
+  {
+   "id": "flood",
+   "name": "Era 3: Noah and the Flood",
+   "region": "global",
+   "dates": {
+    "start": null,
+    "end": null,
+    "precision": "undated"
+   },
+   "tech": 2,
+   "clothing": "biblical",
+   "currency": "barter",
+   "buildingStyles": [
+    "ark"
+   ],
+   "transport": [
+    "walking",
+    "ark"
+   ],
+   "food": [
+    "bread"
+   ],
+   "occupations": [
+    "shipwright",
+    "herder"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.oak_planks",
+     "min": 1500,
+     "label": "Build the ark (1500 planks)"
+    }
+   ],
+   "events": [],
+   "sources": [],
+   "labels": {
+    "scripture": "Genesis 6-9",
+    "dates": "Not assigned: narrative account.",
+    "gameplay": "The ark is a construction project; the game does not flood the server world."
+   }
+  },
+  {
+   "id": "babel",
+   "name": "Era 4: Tower of Babel",
+   "region": "global",
+   "dates": {
+    "start": null,
+    "end": null,
+    "precision": "undated"
+   },
+   "tech": 3,
+   "clothing": "biblical",
+   "currency": "barter",
+   "buildingStyles": [
+    "brick_tower",
+    "city"
+   ],
+   "transport": [
+    "walking"
+   ],
+   "food": [
+    "bread"
+   ],
+   "occupations": [
+    "builder",
+    "brickmaker"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.bricks",
+     "min": 512,
+     "label": "Fire bricks (Genesis 11:3 describes baked brick)"
+    }
+   ],
+   "events": [],
+   "sources": [],
+   "labels": {
+    "scripture": "Genesis 11",
+    "archaeology": "Often compared with Mesopotamian ziggurats; no specific site is established.",
+    "dates": "Not assigned."
+   }
+  },
+  {
+   "id": "patriarchs",
+   "name": "Era 5: Age of the Patriarchs",
+   "region": "global",
+   "dates": {
+    "start": null,
+    "end": null,
+    "precision": "undated"
+   },
+   "tech": 4,
+   "clothing": "biblical",
+   "currency": "weighed_silver",
+   "buildingStyles": [
+    "tent_camp",
+    "well",
+    "altar"
+   ],
+   "transport": [
+    "walking",
+    "camel",
+    "pack_animal"
+   ],
+   "food": [
+    "bread",
+    "milk",
+    "lentil_stew"
+   ],
+   "occupations": [
+    "herder",
+    "merchant"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.used:minecraft.water_bucket",
+     "min": 8,
+     "label": "Dig wells"
+    }
+   ],
+   "events": [],
+   "sources": [],
+   "labels": {
+    "scripture": "Genesis 12-50",
+    "archaeology": "Scholars debate the historical setting; no consensus date.",
+    "dates": "Not assigned."
+   }
+  },
+  {
+   "id": "exodus",
+   "name": "Era 6: Exodus Era",
+   "region": "global",
+   "dates": {
+    "start": null,
+    "end": null,
+    "precision": "undated"
+   },
+   "tech": 4,
+   "clothing": "biblical",
+   "currency": "weighed_silver",
+   "buildingStyles": [
+    "tent_camp",
+    "tabernacle"
+   ],
+   "transport": [
+    "walking",
+    "pack_animal"
+   ],
+   "food": [
+    "bread"
+   ],
+   "occupations": [
+    "herder",
+    "craftsperson"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.gold_ingot",
+     "min": 16,
+     "label": "Craft the tabernacle furnishings"
+    }
+   ],
+   "events": [],
+   "sources": [],
+   "labels": {
+    "scripture": "Exodus - Deuteronomy",
+    "archaeology": "No scholarly consensus on a date or route.",
+    "dates": "Not assigned."
+   }
+  },
+  {
+   "id": "promised_land",
+   "name": "Era 7: Promised Land Era",
+   "region": "global",
+   "dates": {
+    "start": null,
+    "end": null,
+    "precision": "undated"
+   },
+   "tech": 5,
+   "clothing": "biblical",
+   "currency": "weighed_silver",
+   "buildingStyles": [
+    "hill_village",
+    "four_room_house",
+    "terrace_farm"
+   ],
+   "transport": [
+    "walking",
+    "pack_animal",
+    "ox_cart"
+   ],
+   "food": [
+    "bread",
+    "olive_oil",
+    "wine"
+   ],
+   "occupations": [
+    "farmer",
+    "herder"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.stone_bricks",
+     "min": 128,
+     "label": "Terrace the hills"
+    }
+   ],
+   "events": [],
+   "sources": [],
+   "labels": {
+    "scripture": "Joshua",
+    "archaeology": "Hill-country settlement of the Iron Age I (c. 1200-1000 BCE) is often discussed; its relation to the narrative is debated.",
+    "dates": "Not assigned to specific events."
+   }
+  },
+  {
+   "id": "judges",
+   "name": "Era 8: Age of the Judges",
+   "region": "global",
+   "dates": {
+    "start": null,
+    "end": null,
+    "precision": "undated"
+   },
+   "tech": 5,
+   "clothing": "biblical",
+   "currency": "weighed_silver",
+   "buildingStyles": [
+    "hill_village",
+    "threshing_floor"
+   ],
+   "transport": [
+    "walking",
+    "pack_animal",
+    "ox_cart"
+   ],
+   "food": [
+    "bread",
+    "barley"
+   ],
+   "occupations": [
+    "farmer",
+    "judge",
+    "herder"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.hay_block",
+     "min": 32,
+     "label": "Store the harvest"
+    }
+   ],
+   "events": [],
+   "sources": [],
+   "labels": {
+    "scripture": "Judges, Ruth",
+    "archaeology": "Iron Age I context (c. 1200-1000 BCE) is commonly cited; individual figures are not independently dated.",
+    "dates": "Not assigned to specific events."
+   }
+  },
+  {
+   "id": "kings_prophets",
+   "name": "Era 9: Age of Kings and Prophets",
+   "region": "global",
+   "dates": {
+    "start": -1000,
+    "end": -586,
+    "precision": "approximate"
+   },
+   "tech": 6,
+   "clothing": "biblical",
+   "currency": "shekel_weight",
+   "buildingStyles": [
+    "palace",
+    "temple",
+    "city_wall",
+    "water_tunnel"
+   ],
+   "transport": [
+    "walking",
+    "chariot",
+    "ox_cart",
+    "sailing_ship"
+   ],
+   "food": [
+    "bread",
+    "olive_oil",
+    "wine"
+   ],
+   "occupations": [
+    "king",
+    "scribe",
+    "prophet",
+    "stonemason",
+    "merchant"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.stone_bricks",
+     "min": 1024,
+     "label": "Build a temple and city walls"
+    }
+   ],
+   "events": [
+    {
+     "name": "Siloam Tunnel inscription (Jerusalem)",
+     "when": "c. 700 BCE",
+     "certainty": "archaeological-estimate"
+    },
+    {
+     "name": "Babylonian destruction of Jerusalem",
+     "when": "587/586 BCE",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [],
+   "labels": {
+    "scripture": "Samuel, Kings, Chronicles, the Prophets",
+    "archaeology": "Iron Age II kingdoms of Israel and Judah are attested; the dates of early reigns are debated."
+   }
+  },
+  {
+   "id": "new_testament",
+   "name": "Era 10: New Testament and Apostolic Era",
+   "region": "global",
+   "dates": {
+    "start": -6,
+    "end": 100,
+    "precision": "approximate"
+   },
+   "tech": 7,
+   "clothing": "roman",
+   "currency": "denarius",
+   "buildingStyles": [
+    "synagogue",
+    "fishing_village",
+    "roman_town",
+    "house_church"
+   ],
+   "transport": [
+    "walking",
+    "fishing_boat",
+    "sailing_ship",
+    "roman_road"
+   ],
+   "food": [
+    "bread",
+    "fish",
+    "wine"
+   ],
+   "occupations": [
+    "fisher",
+    "carpenter",
+    "tentmaker",
+    "merchant"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.oak_boat",
+     "min": 2,
+     "label": "Build fishing boats"
+    }
+   ],
+   "events": [
+    {
+     "name": "Roman destruction of the Second Temple",
+     "when": "70 CE",
+     "certainty": "documented"
+    }
+   ],
+   "sources": [],
+   "labels": {
+    "scripture": "Gospels, Acts, Epistles",
+    "archaeology": "Roman-period Judea and Galilee are well documented; dates for the life of Jesus are scholarly estimates (birth c. 6-4 BCE)."
+   }
+  }
+ ]
+}
