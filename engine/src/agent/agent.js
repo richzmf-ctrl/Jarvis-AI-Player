@@ -352,7 +352,8 @@ export class AgentRuntime extends EventEmitter {
     this.state.decisionsBy[decision.source]++
     this.state.lastDecision = { ...decision, t: Date.now() }
     this.emit('decision', { playerId: this.profile.id, ...this.state.lastDecision })
-    if (decision.say) await this._say(decision.say)
+    // Replies to a human skip the per-player 6 s cooldown; the shared chat rate limiter still applies.
+    if (decision.say) await this._say(decision.say, kind === 'chat' && priority <= 1)
     if (decision.action && decision.action.name !== 'idle') {
       try { await this.execute(decision.action, decision.source) } catch (e) { this.state.lastError = e.message; this._setMode('idle') }
     } else this._setMode('idle')
@@ -371,7 +372,8 @@ export class AgentRuntime extends EventEmitter {
     const addressed = new RegExp(`\\b${this.name}\\b`, 'i').test(message) || new RegExp(`\\b${this.bot?.username}\\b`, 'i').test(message)
     const depth = (this.conversationDepth.get(from) || 0)
     if (!isHuman && depth >= 4) return // stop AI-to-AI chat loops
-    const p = addressed ? 0.95 : isHuman ? 0.6 * this.profile.chatty + 0.2 : 0.35 * this.profile.chatty
+    // A human who addresses a player by name always gets an answer; other chatter is probabilistic.
+    const p = addressed && isHuman ? 1 : addressed ? 0.95 : isHuman ? 0.6 * this.profile.chatty + 0.2 : 0.35 * this.profile.chatty
     if (Math.random() > p) return
     this.conversationDepth.set(from, isHuman ? 0 : depth + 1)
     setTimeout(() => this.conversationDepth.set(from, 0), 120000).unref?.()
