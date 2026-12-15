@@ -12,7 +12,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
-import { loadAges, loadGarments, loadCurrencies, loadPhases, slug } from '../../engine/src/content/index.js'
+import { loadAges, loadGarments, loadCurrencies, loadPhases, slug, readJSON } from '../../engine/src/content/index.js'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(here, '../..')
@@ -283,12 +283,47 @@ for (const c of cur.currencies) {
   }
   coinRecipesByCurrency.set(c.id, ids)
 }
+// --- TailorCraft: tools and sewing (custom garments designed in the app) --------------------
+const tailorCfg = readJSON('wardrobe/tailoring.json')
+const tailorRecipes = [] // { id, minTech }
+for (const [toolId, t] of Object.entries(tailorCfg.tools)) {
+  for (const it of Object.values(t.recipe.key)) checkItem(it, `tool ${toolId}`)
+  checkItem(t.item, `tool ${toolId}`)
+  const clash = collidesWithVanilla(gridOf(t.recipe.shape, t.recipe.key))
+  if (clash) fail(`tool ${toolId}: recipe collides with vanilla recipe for ${clash}`)
+  const rid = `tailor/${toolId}`
+  recipeIds.push('zmf:' + rid); tailorRecipes.push({ id: 'zmf:' + rid, minTech: t.unlock.minTech })
+  put(`data/zmf/recipe/${rid}.json`, {
+    type: 'minecraft:crafting_shaped', category: 'misc', key: t.recipe.key, pattern: t.recipe.shape,
+    result: { id: t.item, count: 1, components: {
+      'minecraft:item_name': t.name,
+      'minecraft:lore': ['TailorCraft tool', t.certainty === 'documented' ? 'Documented history' : 'Archaeological evidence'],
+      'minecraft:max_stack_size': 1,
+      'minecraft:custom_data': { zmf: { tool: toolId } }
+    } }
+  })
+}
+for (const [slot, b] of Object.entries(tailorCfg.bases)) {
+  checkItem(b.item, `sewing ${slot}`)
+  const rid = `tailor/sew_${slot}`
+  recipeIds.push('zmf:' + rid); tailorRecipes.push({ id: 'zmf:' + rid, minTech: tailorCfg.tools.bone_needle.unlock.minTech })
+  // Transmute keeps the input's components (its dyed colour) and adds these.
+  put(`data/zmf/recipe/${rid}.json`, {
+    type: 'minecraft:crafting_transmute', category: 'equipment', group: 'zmf_sewing', input: b.item, material: tailorCfg.sewing.material,
+    result: { id: b.item, components: {
+      'minecraft:attribute_modifiers': [],
+      'minecraft:lore': ['Tailored garment', 'Clothing: no armour value'],
+      'minecraft:custom_data': { zmf: { garment: 'custom', slot } }
+    } }
+  })
+}
 // Minecraft matches a grid against every recipe (locked ones too), so every ZMF grid must be unique.
 {
   const seen = new Map()
   for (const f of files.keys()) {
     if (!f.startsWith('data/zmf/recipe/')) continue
     const r = JSON.parse(files.get(f))
+    if (!r.pattern) continue // transmute recipes: checked separately (garment + string)
     const k = gridKey(gridOf(r.pattern, r.key))
     if (seen.has(k)) fail(`recipes ${seen.get(k)} and ${f} have the same crafting grid`)
     seen.set(k, f)
@@ -320,6 +355,7 @@ tracks.forEach((t, ti) => {
       for (const c of collections) if (c.eras.includes(e)) colls.add(c.id)
     }
     const allowed = new Set([...garments.filter(g => colls.has(g.collection)).map(g => garmentRecipe.get(g.id)), ...(coinRecipesByCurrency.get(a.currency) || [])])
+    for (const tr of tailorRecipes) if ((a.tech ?? 0) >= tr.minTech) allowed.add(tr.id)
     ageSets.push({ track: t.id, ti, ageId, ai, allowed })
     fn(`era/${t.id}/${ai}`, [
       `# ${t.name}: ${a.name}`,

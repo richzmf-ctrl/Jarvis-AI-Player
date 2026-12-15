@@ -27,6 +27,8 @@ import { ResourceIQ } from './resources/resourceIQ.js'
 import { EconomyLedger } from './economy/ledger.js'
 import { JobBoard, Civilization, PROFESSIONS, GOVERNMENTS } from './society/society.js'
 import { chooseOutfit, tailorOptions, catalogSummary } from './wardrobe/wardrobe.js'
+import { WardrobeBook } from './wardrobe/book.js'
+import { wardrobeRpc } from './wardrobe/service.js'
 import { Chronicle } from './chronicle/chronicle.js'
 import { regions as earthRegions, loadBlueprint, tileLayout, tileCount, BuildLedger, MODES as EARTH_MODES, worldBlockFor } from './earth/builder.js'
 import { ATTRIBUTION as GEO_ATTRIBUTION } from './earth/geo.js'
@@ -53,7 +55,9 @@ const DEFAULT_SETTINGS = {
   activeServerId: null,
   activeSeasonId: null,
   povProfile: 'BALANCED',
-  earthPlacement: 'atlas'
+  earthPlacement: 'atlas',
+  buildPace: 'normal', // normal | steady | slow: pause between block placements so builds can be watched
+  alternateHistory: false
 }
 
 class ChatLimiter {
@@ -114,6 +118,7 @@ export class Engine {
     const earth = this.store.read('earth', null) || {}
     this.buildLedger = new BuildLedger(); this.buildLedger.load(earth.ledger)
     this.farms = this.store.read('farms', [])
+    this.wardrobe = new WardrobeBook(); this.wardrobe.load(this.store.read('wardrobe', null))
     this.chronicles = new Map()
     this._seenServerMsgs = new Map()
     this._wireClients()
@@ -137,6 +142,7 @@ export class Engine {
     this.store.write('oneblock', this.oneblock.toJSON())
     this.store.write('earth', { placement: this.settings.earthPlacement, ledger: this.buildLedger.toJSON() })
     this.store.write('farms', this.farms)
+    this.store.write('wardrobe', this.wardrobe.toJSON())
     for (const m of this.memories.values()) m.flush()
   }
 
@@ -841,6 +847,7 @@ export class Engine {
       'economy.view': () => e.economy.view(),
       'economy.checkpoint': () => e.economy.checkpoint(),
 
+      ...wardrobeRpc(e),
       'wardrobe.catalog': () => catalogSummary(),
       'wardrobe.outfit': ({ playerId, occasion, temperature }) => {
         const bot = e.clients.get(playerId)?.bot; if (!bot) throw new Error('player not online')

@@ -1,0 +1,81 @@
+{
+ "single": {
+  "white": 16383998,
+  "orange": 16351261,
+  "magenta": 13061821,
+  "light_blue": 3847130,
+  "yellow": 16701501,
+  "lime": 8439583,
+  "pink": 15961002,
+  "gray": 4673362,
+  "light_gray": 10329495,
+  "cyan": 1481884,
+  "purple": 8991416,
+  "blue": 3949738,
+  "brown": 8606770,
+  "green": 6192150,
+  "red": 11546150,
+  "black": 1908001
+ },
+ "mix": [
+  {
+   "dyes": [
+    "red",
+    "red",
+    "blue"
+   ],
+   "rgb": 11420520
+  },
+  {
+   "dyes": [
+    "red",
+    "blue"
+   ],
+   "rgb": 11359128
+  },
+  {
+   "dyes": [
+    "white",
+    "black"
+   ],
+   "rgb": 9146000
+  },
+  {
+   "dyes": [
+    "yellow",
+    "blue"
+   ],
+   "rgb": 13942683
+  },
+  {
+   "dyes": [
+    "red",
+    "yellow",
+    "white"
+   ],
+   "rgb": 14986614
+  },
+  {
+   "dyes": [
+    "brown",
+    "white"
+   ],
+   "rgb": 12692378
+  },
+  {
+   "base": 11420520,
+   "dyes": [
+    "white"
+   ],
+   "rgb": 14066613
+  },
+  {
+   "base": 11420520,
+   "dyes": [
+    "black",
+    "yellow"
+   ],
+   "rgb": 10053954
+  }
+ ]
+}

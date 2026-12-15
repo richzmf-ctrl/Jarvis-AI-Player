@@ -1,0 +1,55 @@
+{
+  "note": "TailorCraft: custom garments designed from a prompt and sewn by an AI tailor with vanilla crafting steps (leather garment, dye crafting, sewing). The server enforces the recipes and their age unlocks; the tools a tailor must carry, the per-tier limits and the period palettes are ZMF planner rules.",
+  "tools": {
+    "bone_needle": {
+      "name": "Bone Needle",
+      "item": "minecraft:bone",
+      "recipe": { "shape": ["F", "B"], "key": { "F": "minecraft:flint", "B": "minecraft:bone" } },
+      "unlock": { "minTech": 0 },
+      "evidence": "Eyed bone needles are known from the Upper Palaeolithic; the oldest finds are dated to roughly 45,000-40,000 years ago (Denisova Cave, Siberia) and they are widespread after about 26,000 years ago. Approximate archaeological dating.",
+      "certainty": "archaeological"
+    },
+    "sewing_machine": {
+      "name": "Sewing Machine",
+      "item": "minecraft:loom",
+      "recipe": { "shape": ["III", "ILI", "S S"], "key": { "I": "minecraft:iron_ingot", "L": "minecraft:loom", "S": "minecraft:stick" } },
+      "unlock": { "minTech": 13 },
+      "evidence": "Elias Howe patented a practical lockstitch sewing machine in 1846 (US patent 4,750) and Isaac Singer's machine followed in 1851; it unlocks with the Victorian age (1837-1901). Documented.",
+      "certainty": "documented"
+    }
+  },
+  "tiers": {
+    "hand": { "name": "Hand sewing", "tool": "bone_needle", "maxDyesPerCraft": 3, "maxDyeCrafts": 1, "secondsPerStep": 4, "note": "One dye bath of up to three dyes; slow, careful work." },
+    "machine": { "name": "Sewing machine", "tool": "sewing_machine", "maxDyesPerCraft": 4, "maxDyeCrafts": 2, "secondsPerStep": 1, "note": "Up to two dye baths of four dyes each; faster." }
+  },
+  "sewing": {
+    "material": "minecraft:string",
+    "note": "Sewing is a datapack transmute recipe: a leather garment plus thread (string). It keeps the garment's dyed colour, removes the armour value (clothing only) and marks it as a ZMF custom garment."
+  },
+  "bases": {
+    "head": { "item": "minecraft:leather_helmet", "leather": 5 },
+    "chest": { "item": "minecraft:leather_chestplate", "leather": 8 },
+    "legs": { "item": "minecraft:leather_leggings", "leather": 7 },
+    "feet": { "item": "minecraft:leather_boots", "leather": 4 }
+  },
+  "palettes": [
+    { "minTech": 0, "dyes": ["white", "black", "brown", "red", "yellow"], "note": "Earth pigments: ochres (red, yellow), charcoal and soot (black), chalk and bone (white), bark and earth browns. Dyed textiles this early are poorly preserved; reconstruction.", "certainty": "reconstruction" },
+    { "minTech": 2, "dyes": ["white", "black", "brown", "red", "yellow", "orange", "blue", "green", "gray", "light_gray", "pink", "light_blue"], "note": "Plant dyes: indigo-dyed cotton is known from Huaca Prieta, Peru (c. 6,000 years ago); madder reds and oranges, weld yellows; greens by overdyeing. Mixed shades follow.", "certainty": "archaeological" },
+    { "minTech": 4, "dyes": ["white", "black", "brown", "red", "yellow", "orange", "blue", "green", "gray", "light_gray", "pink", "light_blue", "purple", "cyan"], "note": "Sea-snail purple was produced in the Bronze Age Aegean and Levant (from about the 2nd millennium BCE).", "certainty": "archaeological" },
+    { "minTech": 13, "dyes": ["white", "black", "brown", "red", "yellow", "orange", "blue", "green", "gray", "light_gray", "pink", "light_blue", "purple", "cyan", "magenta", "lime"], "note": "Synthetic dyes: William Perkin's mauveine (1856) began the aniline dye industry; bright magentas and limes become possible.", "certainty": "documented" }
+  ],
+  "anachronisms": [
+    { "words": ["jeans", "denim"], "year": 1873, "note": "Riveted denim work trousers were patented by Jacob Davis and Levi Strauss in 1873." },
+    { "words": ["t-shirt", "tshirt", "tee"], "year": 1913, "note": "The crew-neck cotton undershirt was US Navy issue from about 1913." },
+    { "words": ["hoodie", "sweatshirt"], "year": 1930, "note": "Hooded sweatshirts appeared in the 1930s." },
+    { "words": ["sneakers", "trainers"], "year": 1917, "note": "Rubber-soled canvas sneakers were mass-marketed from 1917 (Keds)." },
+    { "words": ["tuxedo", "dinner jacket"], "year": 1880, "note": "The dinner jacket dates from the 1860s-1880s." },
+    { "words": ["top hat"], "year": 1790, "note": "The silk top hat dates from the late 18th century." },
+    { "words": ["bikini"], "year": 1946, "note": "The bikini was introduced in 1946." },
+    { "words": ["miniskirt"], "year": 1960, "note": "The miniskirt was popularised in the 1960s." },
+    { "words": ["crinoline", "hoop skirt"], "year": 1850, "note": "Cage crinolines date from the 1850s." },
+    { "words": ["blazer"], "year": 1825, "note": "The blazer is documented from the 1820s (rowing club jackets)." },
+    { "words": ["spacesuit", "space suit", "astronaut"], "year": 1961, "note": "Pressure suits for spaceflight date from 1961; future ages are fictional." }
+  ],
+  "pricing": { "labour": 3, "perIngredient": 1, "perFormality": 1, "note": "Prices are in the smallest unit of the age's currency; ZMF game balance, not historical prices." }
+}

@@ -1,0 +1,32 @@
+{
+  "minecraft": "26.4",
+  "protocol": 778,
+  "when": "2026-12-15T19:32:08.571Z",
+  "results": [
+    {
+      "id": "W1.tool-gating",
+      "status": "passed",
+      "detail": "Palaeolithic: bone needle crafted (server-made, custom_data tool=bone_needle); sewing machine refused by the server (recipe locked by age)."
+    },
+    {
+      "id": "W2.prompt-sewing",
+      "status": "passed",
+      "detail": "Prompt → design \"Burgundy Tunic\" (rules reader, Hand sewing, dyes [[\"black\",\"red\",\"red\"]]); Jasper crafted the leather tunic, dyed and sewed it; server shows dyed_color #802824 (= design), no armour modifiers, ZMF custom garment. Steps: craft / dye #802824 / sew #802824 / server shows Burgundy Tunic #802824"
+    },
+    {
+      "id": "I.outfit-sync",
+      "status": "passed",
+      "detail": "Outfit \"Hunting kit\" stored; Kai received the tunic from Jasper (server-reported pickup) and equipped it (server equipment shows the colour); the human stand-in Zachary received one by courier, put it on, and the AI players observed it via entity equipment."
+    },
+    {
+      "id": "J.purchase",
+      "status": "passed",
+      "detail": "Victorian Era: Kai minted 3 pennies (12 farthings) from copper; bought a tailored garment from Jasper for 12 farthings: coins and garment handed over in game, both pickups reported by the server, ledger trade recorded after both."
+    },
+    {
+      "id": "W3.machine-sewing",
+      "status": "passed",
+      "detail": "Sewing machine crafted in the Victorian Era (server-made); \"Teal Waistcoat\" #197E7F sewn with 2 dye bath(s) [[\"gray\",\"cyan\",\"cyan\",\"cyan\"],[\"black\",\"cyan\",\"cyan\",\"cyan\"]]; every bath's server colour matched the prediction."
+    }
+  ]
+}
