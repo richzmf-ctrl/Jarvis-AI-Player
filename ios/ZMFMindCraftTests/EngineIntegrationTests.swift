@@ -44,7 +44,8 @@ final class EngineIntegrationTests: XCTestCase {
         let names = caps["actions"].array.compactMap { $0["name"].string }
         XCTAssertGreaterThan(names.count, 30)
         XCTAssertFalse(names.contains("newAction"))
-        XCTAssertTrue(caps["disabled"].array.contains { $0.string == "newAction" })
+        // `disabled` maps each blocked MindCraft command to the reason it is blocked.
+        XCTAssertNotNil(caps["disabled"]["newAction"].string)
         XCTAssertEqual(caps["primaryTarget"]["protocol"].int, 778)
     }
 
