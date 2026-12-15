@@ -35,6 +35,9 @@ final class EngineBridge: @unchecked Sendable {
     private let queue = DispatchQueue(label: "zmf.bridge")
     private var listener: NWListener?
     private var connection: NWConnection?
+    /// Connections that have not authenticated yet. Held strongly so Network.framework does not
+    /// tear them down (and reset the peer) before the hello frame arrives.
+    private var handshaking: [ObjectIdentifier: NWConnection] = [:]
     private var authenticated = false
     private var buffer = Data()
     private var nextId = 1
@@ -84,13 +87,17 @@ final class EngineBridge: @unchecked Sendable {
 
     private func accept(_ c: NWConnection) {
         EngineBridge.trace("incoming connection from \(c.endpoint)")
+        handshaking[ObjectIdentifier(c)] = c
         // A new engine connection replaces the old one only after it authenticates.
         c.stateUpdateHandler = { [weak self, weak c] state in
             guard let self, let c else { return }
             EngineBridge.trace("connection state \(state)")
             switch state {
             case .failed, .cancelled:
-                self.queue.async { if self.connection === c { self.dropConnection(reason: "closed") } }
+                self.queue.async {
+                    self.handshaking.removeValue(forKey: ObjectIdentifier(c))
+                    if self.connection === c { self.dropConnection(reason: "closed") }
+                }
             default: break
             }
         }
@@ -133,6 +140,7 @@ final class EngineBridge: @unchecked Sendable {
     }
 
     private func adopt(_ c: NWConnection) {
+        handshaking.removeValue(forKey: ObjectIdentifier(c))
         if let old = connection, old !== c { old.cancel(); failPending("engine reconnected") }
         connection = c
         authenticated = true
