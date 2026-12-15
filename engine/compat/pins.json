@@ -1,0 +1,14 @@
+{
+  "$comment": "ZMF Minecraft 26.4 compatibility pins. Each entry is an exact upstream or fork commit. These are the open (unmerged as of 2026-12-15) PrismarineJS 26.4 pull requests: mineflayer#4261/#4263, node-minecraft-protocol#1560/#1561, minecraft-data#1358/#1359. scripts/vendor-compat.sh fetches them with git, packs them with npm pack and the engine installs the resulting tarballs. Replace with released npm versions once upstream merges 26.4 support.",
+  "targetMinecraftVersion": "26.4",
+  "targetProtocolVersion": 778,
+  "packages": {
+    "mineflayer": { "repo": "https://github.com/PrismarineJS/mineflayer.git", "sha": "9257eb282d4429ff700a9f00d3a943a5549cf079", "source": "PrismarineJS/mineflayer PR #4263 (stacked on #4261)" },
+    "minecraft-data": { "repo": "https://github.com/VolmitSoftware/node-minecraft-data.git", "sha": "e8c58c85d54b281bf0d93a18a27b38bf659a9d5f", "source": "fork used by mineflayer PR #4263; bundles minecraft-data PR #1358 + #1359" },
+    "minecraft-protocol": { "repo": "https://github.com/VolmitSoftware/node-minecraft-protocol.git", "sha": "28a372c855c6f7d7b246bf0e38af41f3a89ca765", "source": "fork used by mineflayer PR #4263; node-minecraft-protocol PR #1560/#1561" },
+    "prismarine-chunk": { "repo": "https://github.com/VolmitSoftware/prismarine-chunk.git", "sha": "1396cfd968654dc932b7eaf0a496787075862f0b", "source": "fork used by mineflayer PR #4263" },
+    "prismarine-item": { "repo": "https://github.com/VolmitSoftware/prismarine-item.git", "sha": "fceda3be1e8bed07b52d83abe19dfb9b7a4eae85", "source": "fork used by mineflayer PR #4263" },
+    "prismarine-physics": { "repo": "https://github.com/VolmitSoftware/prismarine-physics.git", "sha": "7903a28bd3f9045a6e5db9c01a4d2cfb66a1b202", "source": "fork used by mineflayer PR #4263" },
+    "prismarine-windows": { "repo": "https://github.com/VolmitSoftware/prismarine-windows.git", "sha": "d75a506daa080d10f2045036cd0568a1db604535", "source": "fork used by mineflayer PR #4263" }
+  }
+}
