@@ -33,7 +33,9 @@ test('Lifesteal Season 1 on a 26.4 protocol server: launch, five clients, agents
     createBot: loopbackCreateBot(o => engine.accounts.get(o.username).name),
     inferenceBackend: async (req) => {
       prompts.push(req)
-      return { text: JSON.stringify({ thought: 'reply', say: 'Hi Zachary, I am here!', action: { name: 'idle', args: {} } }), tokens: 20, ms: 50 }
+      // Only the human-chat prompt gets a chat reply, so the test proves the reply came from that path.
+      const isChat = /said in chat: .*are you there/.test(req.messages[req.messages.length - 1].content)
+      return { text: JSON.stringify({ thought: 'reply', say: isChat ? 'Hi Zachary, I am here!' : '', action: { name: 'idle', args: {} } }), tokens: 20, ms: 50 }
     }
   })
   try {
