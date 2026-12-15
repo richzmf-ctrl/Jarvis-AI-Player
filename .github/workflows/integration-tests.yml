@@ -1,0 +1,131 @@
+name: Integration tests (real Minecraft 26.4 server)
+
+# Runs the One Block Earth tests against the OFFICIAL Minecraft Java 26.4 dedicated server and
+# smoke-tests the Linux and Windows installers on real Linux and Windows runners.
+#
+# Running a Minecraft server requires accepting the Minecraft EULA (https://aka.ms/MinecraftEULA).
+# The repository owner decides that: set the repository variable ZMF_ACCEPT_MINECRAFT_EULA to 1
+# (Settings > Secrets and variables > Actions > Variables). Without it these jobs do not start a
+# server and report every server test as "untested".
+#
+# Test fixtures (not product behaviour): the CI server runs in offline mode on 127.0.0.1 because
+# CI has no Microsoft accounts; the ZMF app has no offline-account option.
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["server/**", "content/**", "engine/src/**", ".github/workflows/integration-tests.yml"]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  eula-gate:
+    name: EULA acceptance
+    runs-on: ubuntu-latest
+    outputs:
+      accepted: ${{ steps.g.outputs.accepted }}
+    steps:
+      - id: g
+        run: |
+          if [ "${{ vars.ZMF_ACCEPT_MINECRAFT_EULA }}" = "1" ]; then
+            echo "accepted=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "accepted=0" >> "$GITHUB_OUTPUT"
+            echo "::notice::ZMF_ACCEPT_MINECRAFT_EULA is not 1: real-server and installer tests are UNTESTED in this run."
+            mkdir -p reports
+            echo '{"status":"untested","reason":"Minecraft EULA not accepted for CI (repository variable ZMF_ACCEPT_MINECRAFT_EULA)"}' > reports/real-server-tests.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: steps.g.outputs.accepted == '0'
+        with:
+          name: real-server-test-report
+          path: reports/real-server-tests.json
+
+  real-server:
+    name: One Block Earth on the official 26.4 server (5 bots)
+    needs: eula-gate
+    if: needs.eula-gate.outputs.accepted == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Cache vendored 26.4 packages
+        uses: actions/cache@v4
+        with:
+          path: engine/vendor
+          key: vendor-${{ hashFiles('engine/compat/pins.json', 'engine/scripts/vendor-compat.sh') }}
+      - name: Engine dependencies (pinned 26.4 mineflayer forks)
+        working-directory: engine
+        run: |
+          bash scripts/vendor-compat.sh
+          npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+      - name: Fetch the official server jar and generate its data reports
+        run: |
+          node server/test/fetch-server.mjs 26.4 server/test/.cache
+          cd server/test/.cache && java -DbundlerMainClass=net.minecraft.data.Main -jar server-26.4.jar --reports --server --output gen > /dev/null
+      - name: Build the datapack against the official registries
+        run: node server/tools/build-datapack.mjs --reports server/test/.cache/gen
+      - name: Real-server tests
+        env:
+          ZMF_MC_SERVER_JAR: ${{ github.workspace }}/server/test/.cache/server-26.4.jar
+          ZMF_ACCEPT_MINECRAFT_EULA: "1"
+          ZMF_REPORT: ${{ github.workspace }}/reports/real-server-tests.json
+        run: node --test --test-concurrency=1 server/test/oneblock.real.test.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-server-test-report
+          path: reports/real-server-tests.json
+          if-no-files-found: warn
+
+  installer:
+    name: Installer smoke test (${{ matrix.os }})
+    needs: eula-gate
+    if: needs.eula-gate.outputs.accepted == '1'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Build datapack and resource pack
+        run: |
+          node server/tools/build-datapack.mjs
+          node server/tools/build-resourcepack.mjs
+      - name: Stage installer (as in the release zip)
+        shell: bash
+        run: |
+          mkdir -p stage/resourcepack
+          cp -r server/dist/datapack stage/datapack
+          cp server/installer/* stage/
+          chmod +x stage/install-linux.sh
+      - name: Run the Linux installer
+        if: runner.os == 'Linux'
+        run: stage/install-linux.sh --dir "$RUNNER_TEMP/zmf" --port 25601 --memory 2G --accept-eula --offline-lan-test
+      - name: Run the Windows installer (PowerShell)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./stage/install-windows.ps1 -Dir "$env:RUNNER_TEMP\zmf" -Port 25601 -Memory 2G -AcceptEula -OfflineLanTest
+      - name: Start the installed server and check the datapack
+        shell: bash
+        run: node server/test/installer-smoke.mjs "$RUNNER_TEMP/zmf" java

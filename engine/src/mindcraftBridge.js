@@ -11,6 +11,7 @@ import * as mcdata from '../mindcraft/src/utils/mcdata.js'
 import * as skills from '../mindcraft/src/agent/library/skills.js'
 import * as world from '../mindcraft/src/agent/library/world.js'
 import { startTickPhase } from '../mindcraft/src/utils/tick.js'
+import { installRecipeVariants } from './harvest/recipeVariants.js'
 const require = createRequire(import.meta.url)
 const { pathfinder } = require('mineflayer-pathfinder')
 const { plugin: pvp } = require('mineflayer-pvp')
@@ -80,6 +81,7 @@ export function prepareBot (bot, { throttleMs = 50 } = {}) {
   bot.loadPlugin(pvp)
   bot.loadPlugin(collectblock)
   bot.loadPlugin(armorManager)
+  installRecipeVariants(bot) // minecraft-data lacks some tag combinations (see harvest/recipeVariants.js)
   startTickPhase(bot, 'late')
 
   const matchServerHitbox = () => {

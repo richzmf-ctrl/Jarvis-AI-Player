@@ -1,0 +1,60 @@
+name: Release (ZMF MindCraft + One Block Earth)
+
+# Builds every artifact with the build workflows and publishes a GitHub release ONLY when all of
+# them succeeded. No credentials, signing keys or Mojang files are included in any artifact; the
+# IPA is unsigned unless the repository owner configured signing secrets.
+#
+# Start it by pushing a tag such as v0.2.0, or run it manually with a tag name.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (for example v0.2.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  ios:
+    uses: ./.github/workflows/build-ios.yml
+    secrets: inherit
+  server:
+    uses: ./.github/workflows/build-server-modpack.yml
+  client:
+    uses: ./.github/workflows/build-client-pack.yml
+  integration:
+    uses: ./.github/workflows/integration-tests.yml
+
+  publish:
+    name: Publish release
+    needs: [ios, server, client, integration]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Collect release files
+        run: |
+          mkdir -p release
+          find artifacts -type f \( -name 'ZMFMindCraft-V*.ipa' -o -name 'ZMF-OneBlockEarth-*.zip' \) ! -path '*/signed/*' -exec cp {} release/ \;
+          find artifacts -path '*/signed/*.ipa' -exec sh -c 'cp "$1" "release/$(basename "$1" .ipa)-signed.ipa"' _ {} \;
+          cp artifacts/real-server-test-report/real-server-tests.json release/ 2>/dev/null || true
+          VERSION=$(node -p "require('./engine/package.json').version")
+          for f in "ZMFMindCraft-V$VERSION.ipa" ZMF-OneBlockEarth-26.4-Server.zip ZMF-OneBlockEarth-26.4-Client.zip ZMF-OneBlockEarth-ResourcePack.zip \
+                   ZMF-OneBlockEarth-Windows-Installer.zip ZMF-OneBlockEarth-Linux-Installer.zip ZMF-OneBlockEarth-Blueprints.zip ZMF-OneBlockEarth-HistoricalCatalog.zip; do
+            test -s "release/$f" || { echo "::error::missing $f"; exit 1; }
+          done
+          (cd release && sha256sum * > SHA256SUMS.txt)
+          ls -l release
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          gh release create "$TAG" release/* --target "$GITHUB_SHA" --title "ZMF MindCraft $TAG: One Block Earth" \
+            --notes-file docs/RELEASE_NOTES_V0.2.0.md

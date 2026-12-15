@@ -1,0 +1,81 @@
+name: Build server pack (ZMF One Block Earth 26.4)
+
+# Builds the One Block Earth datapack and the server-side release zips from the official 26.4
+# server's data generator output. The Minecraft server jar is downloaded from Mojang (SHA-1
+# checked) only to generate registry/recipe reports; it is never packaged or uploaded.
+# Running the data generator does not start a server and needs no EULA acceptance.
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["server/**", "content/**", "engine/src/content/**", "engine/src/oneblock/**", "engine/scripts/build-harvest-data.mjs", "engine/scripts/audit-264-data.mjs", ".github/workflows/build-server-modpack.yml"]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  server-pack:
+    name: Datapack, data audit, server/installer/blueprint/catalog zips
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+      - name: Cache vendored 26.4 packages
+        uses: actions/cache@v4
+        with:
+          path: engine/vendor
+          key: vendor-${{ hashFiles('engine/compat/pins.json', 'engine/scripts/vendor-compat.sh') }}
+      - name: Engine dependencies (minecraft-data 26.4 for the audit)
+        working-directory: engine
+        run: |
+          bash scripts/vendor-compat.sh
+          npm ci --no-audit --no-fund || npm install --no-audit --no-fund
+      - name: Fetch the official 26.4 server jar (not redistributed)
+        run: node server/test/fetch-server.mjs 26.4 server/test/.cache
+      - name: Run the data generator (reports, recipes, loot tables)
+        run: |
+          mkdir -p reports
+          cd server/test/.cache && java -DbundlerMainClass=net.minecraft.data.Main -jar server-26.4.jar --reports --server --output gen > ../../../reports/datagen.log 2>&1
+          test -f gen/reports/registries.json
+      - name: Audit minecraft-data 26.4 against the official registries
+        run: node engine/scripts/audit-264-data.mjs server/test/.cache/gen/reports | tee reports/data-audit.txt
+      - name: InfiniteHarvest fact table is reproducible from the official data
+        run: |
+          node engine/scripts/build-harvest-data.mjs --reports server/test/.cache/gen --version 26.4
+          git diff --stat --exit-code content/harvest/ || { echo "::error::content/harvest/data-26.4.json differs from what the official 26.4 data generates. Regenerate and commit it."; exit 1; }
+      - name: Package (datapack validated against the official registries and vanilla recipes)
+        env:
+          ZMF_MC_REPORTS: server/test/.cache/gen
+        run: node server/tools/package.mjs
+      - name: Linux installer syntax check
+        run: bash -n server/installer/install-linux.sh
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ZMF-OneBlockEarth-server-artifacts
+          path: |
+            server/dist/release/ZMF-OneBlockEarth-26.4-Server.zip
+            server/dist/release/ZMF-OneBlockEarth-Windows-Installer.zip
+            server/dist/release/ZMF-OneBlockEarth-Linux-Installer.zip
+            server/dist/release/ZMF-OneBlockEarth-Blueprints.zip
+            server/dist/release/ZMF-OneBlockEarth-HistoricalCatalog.zip
+            server/dist/release/artifacts.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: server-pack-reports
+          path: |
+            reports/
+            server/dist/datapack-manifest.json
+          if-no-files-found: ignore

@@ -20,6 +20,7 @@ import { zmfData, walletFromInventory, craftCustom } from '../../engine/src/oneb
 import { makePlan } from '../../engine/src/build/planner.js'
 import { PlanExecutor, verifyProduction } from '../../engine/src/build/executor.js'
 import { readJSON } from '../../engine/src/content/index.js'
+import { installRecipeVariants } from '../../engine/src/harvest/recipeVariants.js'
 
 const require = createRequire(path.join(ROOT, 'engine/package.json'))
 const mineflayer = require('mineflayer')
@@ -46,6 +47,7 @@ function join (name) {
     const bot = mineflayer.createBot({ host: '127.0.0.1', port: server.port, username: name, version: '26.4', auth: 'offline', viewDistance: 'tiny' })
     const t = setTimeout(() => reject(new Error(name + ' did not spawn')), 60000)
     bot.loadPlugin(pathfinder)
+    installRecipeVariants(bot) // the engine's fix for missing minecraft-data recipe variants
     bot.once('spawn', () => { clearTimeout(t); resolve(bot) })
     bot.once('kicked', r => { clearTimeout(t); reject(new Error(name + ' kicked: ' + JSON.stringify(r))) })
     bot.on('error', e => { if (!bot.entity) { clearTimeout(t); reject(e) } })
@@ -61,6 +63,19 @@ async function ensureTable (bot) {
   await bot.equip(bot.registry.itemsByName.crafting_table.id, 'hand')
   await bot.placeBlock(bot.blockAt(sourcePos()), new Vec3(1, 0, 0))
   return until(() => { const b = bot.blockAt(at); return b?.name === 'crafting_table' && b }, 5000, 'table placed')
+}
+// Crafts a vanilla item and waits for the server to put it in the inventory (retries once).
+async function craftVanilla (bot, name, table = null) {
+  const id = bot.registry.itemsByName[name].id
+  const inv = () => bot.inventory.items().map(i => `${i.name}x${i.count}`).join(' ')
+  const r = await until(() => bot.recipesFor(id, null, 1, table)[0], 4000, `a usable recipe for ${name}`).catch(e => { throw new Error(`${e.message}; inventory: ${inv()}`) })
+  const before = bot.inventory.count(id)
+  for (let attempt = 1; ; attempt++) {
+    await bot.craft(r, 1, table).catch(e => { if (attempt >= 2) throw e })
+    if (await until(() => bot.inventory.count(id) > before, 4000, name).then(() => true, () => false)) return
+    if (attempt >= 2) throw new Error(`crafting ${name} produced nothing`)
+    await sleep(500)
+  }
 }
 const countCmd = async (cmd) => Number((await server.query(cmd, /Found (\d+) matching item|No items were found|did not match/)).at(1) || 0)
 
@@ -197,6 +212,36 @@ test('phase progression is server-side and requirement-gated', { skip, timeout: 
   record('B.phases', 'passed', 'Phase 1→2 by block count; phase 3 held back until its crafting requirement (wooden hoe) is met.')
 })
 
+test('historical progression: the age advances from real crafting stats and gates recipes', { skip, timeout: 120000 }, async () => {
+  const { garments } = loadGarments()
+  const bot = bots.Jasper
+  const age = async () => Number((await server.query('scoreboard players get #age zmf.state', /has (\d+)/))[1])
+  assert.equal(await age(), 0, 'not in the Paleolithic at the start')
+  // Mesolithic milestones (server statistics): a crafted wooden pickaxe (Asher, test D) and a crafted campfire.
+  // Fixture materials for the campfire: 3 logs, 3 sticks, 1 charcoal.
+  await server.cmd('give Jasper minecraft:oak_log 3', /Gave/); await server.cmd('give Jasper minecraft:stick 3', /Gave/); await server.cmd('give Jasper minecraft:charcoal 1', /Gave/)
+  await until(() => bot.inventory.count(bot.registry.itemsByName.charcoal.id) >= 1, 5000, 'campfire materials')
+  const table = await ensureTable(bot)
+  await sleep(300)
+  assert.equal(await age(), 0, 'advanced before the campfire existed')
+  await craftVanilla(bot, 'campfire', table)
+  // The datapack checks milestones every 100 ticks (5 s).
+  await until(async () => (await age()) === 1, 15000, 'Mesolithic age')
+  const stage = await server.query('data get storage zmf:state age.name', /"([^"]+)"/)
+  assert.equal(stage[1], 'Mesolithic Age')
+  // Recipes now: a Mesolithic garment is craftable, a Regency one is not.
+  const cloak = garments.find(x => x.id === 'prehistoric.hide_cloak')
+  const coat = garments.find(x => x.id === 'regency.tailcoat.blue')
+  for (const [k, v] of Object.entries(cloak.recipe.key)) await server.cmd(`give Jasper ${v} ${cloak.recipe.shape.join('').split(k).length - 1}`, /Gave/)
+  for (const [k, v] of Object.entries(coat.recipe.key)) await server.cmd(`give Jasper ${v} ${coat.recipe.shape.join('').split(k).length - 1}`, /Gave/)
+  await sleep(800)
+  const made = await craftCustom(bot, cloak.recipe, table)
+  assert.equal(made.zmf?.garment, cloak.id)
+  const lockedLater = await craftCustom(bot, coat.recipe, table).then(() => false, e => /server to produce/.test(e.message))
+  assert.equal(lockedLater, true, 'a Regency garment was craftable in the Mesolithic')
+  record('H.historical-progression', 'passed', 'Paleolithic → Mesolithic happened on the server only after the milestone statistics were real (wooden pickaxe crafted in test D, campfire crafted here); the Mesolithic hide cloak crafted, the Regency tailcoat was refused. Fixture: campfire and garment materials given by console.')
+})
+
 test('clothing: era-gated recipe, real crafting, wearing, and sync to other clients', { skip, timeout: 120000 }, async () => {
   const { garments } = loadGarments()
   const g = garments.find(x => x.id === 'regency.tailcoat.blue')
@@ -322,6 +367,10 @@ test('renewable farms: built from inventory by the bot, then verified by real ou
   assert.ok(grew, 'tree did not grow')
   summary.push('tree farm (sapling grew into an oak tree)')
   // 3. Wheat farm north of the source block: tilled, planted, grown with bone meal.
+  // Fixture: Rowan is moved back onto the source block first; the grown tree's leaves (random shape)
+  // can wall off the one-block-wide walk around it in the void.
+  await server.cmd('tp Rowan 0.5 101 0.5', /Teleported/)
+  await until(() => bot.entity.position.distanceTo(new Vec3(0.5, 101, 0.5)) < 1.5, 5000, 'Rowan at the source block')
   const wf = { x: S.x + 2, y: S.y + 1, z: S.z - 4 }
   await build('crop_farm_wheat', wf, [['minecraft:wooden_hoe', 1], ['minecraft:bone_meal', 24]])
   const plot = new Vec3(wf.x + 1, wf.y, wf.z)
@@ -342,6 +391,100 @@ test('renewable farms: built from inventory by the bot, then verified by real ou
   await until(() => bot.inventory.count(bot.registry.itemsByName.wheat.id) > w0, 8000, 'wheat harvested')
   summary.push('wheat farm (24 plots tilled and planted, a plot ripened and was harvested)')
   record('E.renewable-farms', 'passed', `Built from the bot's inventory and verified by real output: ${summary.join('; ')}. Materials were given by console as a fixture; block-by-block consumption was checked.`)
+})
+
+test('resource intelligence and Earth construction: shortages, a job done by mining, a 1:1 regional patch built from inventory', { skip, timeout: 600000 }, async () => {
+  const { ResourceIQ } = await import('../../engine/src/resources/resourceIQ.js')
+  const { JobBoard } = await import('../../engine/src/society/society.js')
+  const { harvest } = await import('../../engine/src/harvest/infiniteHarvest.js')
+  const { loadBlueprint, tileLayout, BuildLedger } = await import('../../engine/src/earth/builder.js')
+  const bot = bots.Theo
+  const bp = loadBlueprint('nyc_lower_manhattan')
+  // A 3 x 3 column patch of the first land tile (true heights, 2 blocks deep): small enough for CI.
+  const full = tileLayout(bp, 0, 0)
+  const cols = new Map(); for (const b of full.blocks) { const k = `${b[0]},${b[2]}`; if (!cols.has(k)) cols.set(k, []); cols.get(k).push(b) }
+  const land = [...cols.entries()].filter(([, bs]) => !bs.some(b => b[3] === 'minecraft:sand'))
+  const [x0, z0] = land[0][0].split(',').map(Number)
+  const patch = { anchor: 'world', blocks: full.blocks.filter(b => b[0] >= x0 && b[0] < x0 + 3 && b[2] >= z0 && b[2] < z0 + 3), fluids: [] }
+  assert.ok(patch.blocks.length >= 12, `patch has ${patch.blocks.length} blocks`)
+  const ys = patch.blocks.map(b => b[1]); const minY = Math.min(...ys)
+  // Fixture: a glass work platform under and around the patch (the world is a void; glass is not part
+  // of the blueprint and is never counted as built), then Theo is moved to it. The site is far from
+  // spawn, so its chunks are force-loaded for the commands.
+  await server.cmd(`forceload add ${x0 - 3} ${z0 - 3} ${x0 + 5} ${z0 + 5}`, /Marked|already|forced/i)
+  await server.cmd(`fill ${x0 - 3} ${minY - 1} ${z0 - 3} ${x0 + 5} ${minY - 1} ${z0 + 5} minecraft:glass`, /Successfully filled|No blocks/)
+  for (const [k, bs] of cols) {
+    const [x, z] = k.split(',').map(Number)
+    if (x < x0 || x >= x0 + 3 || z < z0 || z >= z0 + 3) continue
+    const low = Math.min(...bs.map(b => b[1]))
+    if (low - 1 > minY - 1) await server.cmd(`fill ${x} ${minY - 1} ${z} ${x} ${low - 1} ${z} minecraft:glass`, /Successfully filled|No blocks/)
+  }
+  await server.cmd(`tp Theo ${x0 - 2} ${minY} ${z0 - 2}`, /Teleported/)
+  await until(() => bot.entity.position.distanceTo(new Vec3(x0 - 2, minY, z0 - 2)) < 2 && bot.blockAt(new Vec3(x0, minY - 1, z0))?.name === 'glass', 15000, 'Theo at the site')
+  const solidAt = (x, y, z) => { const b = bot.blockAt(new Vec3(x, y, z)); return !!b && b.boundingBox === 'block' }
+  const plan = makePlan(patch, { x: 0, y: 0, z: 0 }, { isSolidAt: solidAt, existing: (x, y, z) => bot.blockAt(new Vec3(x, y, z))?.name })
+  assert.equal(plan.unsupported.length, 0, 'unsupported blocks in the patch')
+
+  // F. ResourceIQ over the five players' real (server-sent) inventories.
+  const iq = new ResourceIQ({ harvest: harvest() })
+  const observeAll = () => { for (const n of NAMES) iq.observePlayer(n, bots[n].inventory.items()) }
+  observeAll()
+  const short = iq.shortages(plan.materials)
+  assert.ok(short.length > 0, 'no shortages found for the patch')
+  const dirtNeed = plan.materials['minecraft:dirt'] || 0
+  assert.ok(dirtNeed > 0, 'patch needs no dirt')
+  // Ask for 3 more dirt than the whole team holds: the only way is to gather it.
+  const teamDirt = iq.totals().dirt || 0
+  const route = iq.resolveMissing({ item: 'dirt', count: teamDirt + 3, requester: 'Theo', currentPhase: 'woodland' })
+  assert.equal(route.by, 'gather', `unexpected route: ${JSON.stringify(route).slice(0, 300)}`)
+  assert.ok(route.gather.some(g => g.source === 'one block'), 'route does not use the One Block')
+  const jobs = new JobBoard()
+  const job = jobs.post({ title: 'Mine 3 dirt from the One Block', kind: 'gather', item: 'dirt', count: 3, postedBy: 'Asher', verify: { type: 'inventory', item: 'dirt', count: 3 } })
+  const assignment = iq.assign([job], NAMES.filter(n => n !== 'Theo').map(n => ({ name: n, professions: {}, position: bots[n].entity.position, busy: false })))
+  assert.equal(assignment.length, 1, 'job not assigned')
+  const worker = bots[assignment[0].player]
+  jobs.claim(job.id, worker.username)
+  // The worker mines the regenerating block until the server has given it 3 dirt (real drops).
+  const dirtId = worker.registry.itemsByName.dirt.id
+  const start = worker.inventory.count(dirtId)
+  let digs = 0
+  while (worker.inventory.count(dirtId) - start < 3 && digs < 80) {
+    const blk = worker.blockAt(sourcePos()); if (!blk || blk.name === 'air') { await sleep(200); continue }
+    await worker.dig(blk, true); digs++
+    await until(() => { const b = worker.blockAt(sourcePos()); return b && b.name !== 'air' }, 5000, 'block regenerated')
+    await sleep(150)
+  }
+  await sleep(1000)
+  const got = worker.inventory.count(dirtId) - start
+  const done = jobs.complete(job.id, worker.username, { inventoryCount: got })
+  assert.ok(done.ok, `job not verified: ${got} dirt after ${digs} breaks`)
+  observeAll()
+  assert.ok((iq.totals().dirt || 0) >= 3, 'ledger does not show the mined dirt')
+
+  // G. Build the patch from Theo's inventory. Fixture: the blocks are given by console (counts = the
+  // plan's bill); the dirt mined above stays with the worker as the evidence for its job.
+  for (const [item, n] of Object.entries(plan.materials)) await server.cmd(`give Theo ${item} ${n}`, /Gave/)
+  await sleep(800)
+  const count = i => bot.inventory.count(bot.registry.itemsByName[i.slice(10)].id)
+  const before = Object.fromEntries(Object.keys(plan.materials).map(i => [i, count(i)]))
+  const res = await new PlanExecutor(bot).run(plan)
+  assert.ok(res.done, `patch not finished: ${res.stopReason || JSON.stringify(res.failed?.slice(0, 3))}`)
+  const ledger = new BuildLedger()
+  await sleep(1500) // let the server's last inventory updates arrive before comparing counts
+  const placed = ledger.recordResults(bp.id, res.results, 'Theo')
+  assert.equal(placed, patch.blocks.length)
+  for (const [item, n] of Object.entries(plan.materials)) assert.equal(before[item] - count(item), n, `${item}: inventory not consumed`)
+  // The server's view of every placed block.
+  let ok = 0
+  for (const [x, y, z, block] of patch.blocks) {
+    const r = await server.query(`execute if block ${x} ${y} ${z} ${block} run say BLOCK-OK ${x} ${y} ${z}`, /BLOCK-OK|Test failed|Unknown|Incorrect|did not/)
+    if (/BLOCK-OK/.test(r[0])) ok++
+  }
+  assert.equal(ok, patch.blocks.length, 'server shows blocks missing')
+  const v = ledger.verify((x, y, z) => bot.blockAt(new Vec3(x, y, z))?.name ?? null)
+  const latlon = bp.anchor && `${bp.anchor.lat}, ${bp.anchor.lon}`
+  record('F.resource-intelligence', 'passed', `From the five players' server inventories ResourceIQ found ${short.length} shortages for the patch; a dirt job went to ${worker.username}, who mined the One Block ${digs} times until the server had given 3 dirt; the job was verified from that inventory.`)
+  record('G.earth-construction', 'passed', `${bp.name} (anchor ${latlon}): a 3 x 3 column patch (${patch.blocks.length} blocks, true heights, 1 block = 1 m) placed by Theo from inventory; every material count dropped by exactly the plan's bill; the server confirmed all ${ok} blocks; build ledger: ${v.verified} verified. Fixtures: glass work platform, console-given blocks, teleport to the site.`)
 })
 
 test('persistence: world, counters, age, clothing and coins survive a server restart', { skip, timeout: 300000 }, async () => {

@@ -1,0 +1,59 @@
+name: Build client pack (ZMF One Block Earth 26.4)
+
+# The client side needs only the vanilla Minecraft Java 26.4 client. This builds the optional
+# resource pack (original coin and banknote art, resource format 104) and the client zip.
+# No client mod is built: Fabric for 26.4 was evaluated but no ZMF mod exists (see docs/COMPATIBILITY.md).
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["server/tools/build-resourcepack.mjs", "server/tools/png.mjs", "server/docs/CLIENT.md", "content/economy/**", ".github/workflows/build-client-pack.yml"]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  client-pack:
+    name: Resource pack and client zip
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build resource pack
+        run: node server/tools/build-resourcepack.mjs
+      - name: Validate pack.mcmeta and textures
+        run: |
+          node -e "
+            const fs = require('fs'), path = require('path')
+            const dir = 'server/dist/resourcepack/zmf_one_block_earth_resources'
+            const meta = JSON.parse(fs.readFileSync(path.join(dir, 'pack.mcmeta'), 'utf8'))
+            if (meta.pack.min_format !== 104 && meta.pack.pack_format !== 104) throw new Error('unexpected pack format ' + JSON.stringify(meta.pack))
+            const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)])
+            const files = walk(dir)
+            for (const f of files.filter(f => f.endsWith('.json') || f.endsWith('.mcmeta'))) JSON.parse(fs.readFileSync(f, 'utf8'))
+            const pngs = files.filter(f => f.endsWith('.png'))
+            for (const p of pngs) { const b = fs.readFileSync(p); if (b.readUInt32BE(0) !== 0x89504e47) throw new Error('not a PNG: ' + p) }
+            console.log(files.length + ' files, ' + pngs.length + ' textures, all JSON parses')
+          "
+      - name: Package client and resource pack zips
+        run: |
+          mkdir -p server/dist/release server/dist/stage/client
+          (cd server/dist/resourcepack/zmf_one_block_earth_resources && zip -qr -X ../../release/ZMF-OneBlockEarth-ResourcePack.zip .)
+          cp server/dist/release/ZMF-OneBlockEarth-ResourcePack.zip server/dist/stage/client/
+          sed "s/{{VERSION}}/$(node -p "require('./engine/package.json').version")/g" server/docs/CLIENT.md > server/dist/stage/client/README.md
+          (cd server/dist/stage/client && zip -qr -X ../../release/ZMF-OneBlockEarth-26.4-Client.zip .)
+          unzip -l server/dist/release/ZMF-OneBlockEarth-ResourcePack.zip | grep -q "pack.mcmeta"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: ZMF-OneBlockEarth-client-artifacts
+          path: |
+            server/dist/release/ZMF-OneBlockEarth-26.4-Client.zip
+            server/dist/release/ZMF-OneBlockEarth-ResourcePack.zip
+          if-no-files-found: error
