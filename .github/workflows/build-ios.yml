@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: build-ios-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   IPA_NAME: ZMFMindCraft-V0.1.0.ipa
@@ -91,13 +91,20 @@ jobs:
           mkdir -p ../reports ../dist
           bash scripts/vendor-compat.sh
           npm ci --no-audit --no-fund || npm install --no-audit --no-fund
-      - name: Cache llama.cpp xcframework
-        uses: actions/cache@v4
+      - name: Restore llama.cpp xcframework
+        id: llama-cache
+        uses: actions/cache/restore@v4
         with:
           path: ios/build/llama.xcframework
           key: llama-xcframework-9fcef897-${{ hashFiles('ios/scripts/prepare-deps.sh') }}-xcode16
       - name: Native dependencies (nodejs-mobile, llama.cpp) and engine bundle
         run: bash ios/scripts/prepare-deps.sh node llama engine
+      - name: Save llama.cpp xcframework
+        if: steps.llama-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ios/build/llama.xcframework
+          key: llama-xcframework-9fcef897-${{ hashFiles('ios/scripts/prepare-deps.sh') }}-xcode16
       - name: Generate Xcode project
         run: |
           brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
