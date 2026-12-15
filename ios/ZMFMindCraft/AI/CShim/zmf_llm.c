@@ -123,32 +123,39 @@ void zmf_llm_cancel(zmf_llm * llm) { if (llm) atomic_store(&llm->cancel, true); 
 
 // --- prompt formatting -------------------------------------------------------
 
-static char * format_prompt(zmf_llm * llm, const char * system, const char * user) {
-    struct llama_chat_message msgs[2];
-    size_t n = 0;
-    if (system && *system) { msgs[n].role = "system"; msgs[n].content = system; n++; }
-    msgs[n].role = "user"; msgs[n].content = user; n++;
+static char * format_prompt(zmf_llm * llm, const zmf_llm_message * in, int32_t n) {
+    struct llama_chat_message * msgs = (struct llama_chat_message *) calloc((size_t) n, sizeof *msgs);
+    if (!msgs) return NULL;
+    size_t total = 0;
+    for (int32_t i = 0; i < n; i++) {
+        msgs[i].role = in[i].role ? in[i].role : "user";
+        msgs[i].content = in[i].content ? in[i].content : "";
+        total += strlen(msgs[i].content) + strlen(msgs[i].role) + 32;
+    }
 
     const char * tmpl = llama_model_chat_template(llm->model, NULL);
-    size_t cap = strlen(user) + (system ? strlen(system) : 0) + 1024;
+    size_t cap = total + 1024;
     char * buf = (char *) malloc(cap);
-    if (!buf) return NULL;
-    int32_t r = tmpl ? llama_chat_apply_template(tmpl, msgs, n, true, buf, (int32_t) cap) : -1;
+    if (!buf) { free(msgs); return NULL; }
+    int32_t r = tmpl ? llama_chat_apply_template(tmpl, msgs, (size_t) n, true, buf, (int32_t) cap) : -1;
     if (r > (int32_t) cap) {
         char * bigger = (char *) realloc(buf, (size_t) r + 1);
-        if (!bigger) { free(buf); return NULL; }
+        if (!bigger) { free(buf); free(msgs); return NULL; }
         buf = bigger; cap = (size_t) r + 1;
-        r = llama_chat_apply_template(tmpl, msgs, n, true, buf, (int32_t) cap);
+        r = llama_chat_apply_template(tmpl, msgs, (size_t) n, true, buf, (int32_t) cap);
     }
-    if (r >= 0 && r < (int32_t) cap) { buf[r] = 0; return buf; }
+    if (r >= 0 && r < (int32_t) cap) { buf[r] = 0; free(msgs); return buf; }
 
     // Model ships no template llama.cpp recognises: fall back to ChatML.
-    r = snprintf(buf, cap, "%s%s%s<|im_start|>user\n%s<|im_end|>\n<|im_start|>assistant\n",
-                 (system && *system) ? "<|im_start|>system\n" : "",
-                 (system && *system) ? system : "",
-                 (system && *system) ? "<|im_end|>\n" : "",
-                 user);
-    if (r < 0 || (size_t) r >= cap) { free(buf); return NULL; }
+    size_t len = 0;
+    for (int32_t i = 0; i < n; i++) {
+        int w = snprintf(buf + len, cap - len, "<|im_start|>%s\n%s<|im_end|>\n", msgs[i].role, msgs[i].content);
+        if (w < 0 || (size_t) w >= cap - len) { free(buf); free(msgs); return NULL; }
+        len += (size_t) w;
+    }
+    int w = snprintf(buf + len, cap - len, "<|im_start|>assistant\n");
+    free(msgs);
+    if (w < 0 || (size_t) w >= cap - len) { free(buf); return NULL; }
     return buf;
 }
 
@@ -176,10 +183,10 @@ static double now_ms(void) { return (double) llama_time_us() / 1000.0; }
 zmf_llm_result zmf_llm_complete(zmf_llm * llm, const zmf_llm_request * req) {
     zmf_llm_result res;
     memset(&res, 0, sizeof res);
-    if (!llm || !req || !req->user) { res.status = -1; set_err(res.error, sizeof res.error, "bad request"); return res; }
+    if (!llm || !req || !req->messages || req->n_messages <= 0) { res.status = -1; set_err(res.error, sizeof res.error, "bad request"); return res; }
     atomic_store(&llm->cancel, false);
 
-    char * prompt = format_prompt(llm, req->system, req->user);
+    char * prompt = format_prompt(llm, req->messages, req->n_messages);
     if (!prompt) { res.status = -2; set_err(res.error, sizeof res.error, "prompt formatting failed"); return res; }
 
     int32_t plen = (int32_t) strlen(prompt);

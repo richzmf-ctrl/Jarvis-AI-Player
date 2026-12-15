@@ -86,7 +86,9 @@ export class Bridge extends EventEmitter {
   // Connect to the iOS host's loopback listener.
   connectTcp ({ port, token, host = '127.0.0.1', engineVersion }) {
     return new Promise((resolve, reject) => {
+      let attached = false
       const socket = net.createConnection({ host, port }, () => {
+        attached = true
         socket.setNoDelay(true)
         const transport = {
           send: obj => { if (!socket.destroyed) socket.write(JSON.stringify(obj) + '\n') }
@@ -109,8 +111,9 @@ export class Bridge extends EventEmitter {
           this._receive(msg)
         }
       })
-      socket.on('error', e => { log.error('socket error: ' + e.message); reject(e) })
-      socket.on('close', () => this._detach('socket closed'))
+      socket.on('error', e => { if (attached) log.error('socket error: ' + e.message); reject(e) })
+      // Only a socket that actually became the transport detaches the bridge; failed reconnect attempts do not.
+      socket.on('close', () => { if (attached) this._detach('socket closed') })
     })
   }
 }

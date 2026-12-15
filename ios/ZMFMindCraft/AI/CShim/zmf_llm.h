@@ -21,8 +21,13 @@ typedef struct {
 } zmf_llm_load_params;
 
 typedef struct {
-    const char * system;      // may be NULL
-    const char * user;        // required
+    const char * role;        // "system", "user" or "assistant"
+    const char * content;
+} zmf_llm_message;
+
+typedef struct {
+    const zmf_llm_message * messages;
+    int32_t      n_messages;
     const char * grammar;     // GBNF; NULL or "" = unconstrained
     int32_t      max_tokens;
     float        temperature;

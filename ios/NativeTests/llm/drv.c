@@ -12,12 +12,14 @@ int main(int argc, char ** argv) {
     printf("desc=%s params=%llu ctx=%d\n", desc, (unsigned long long) zmf_llm_n_params(llm), zmf_llm_n_ctx(llm));
     char * grammar = argc > 2 ? slurp(argv[2]) : NULL;
     for (int i = 0; i < 3; i++) {
-        zmf_llm_request rq = { "You are Asher, a Minecraft player.", "Health 20/20. Nearby: oak_log x12. Decide your next action.", grammar, 400, 0.8f, 40, 0.95f, 1.1f, (uint32_t)(42 + i) };
+        zmf_llm_message m[2] = { { "system", "You are Asher, a Minecraft player." }, { "user", "Health 20/20. Nearby: oak_log x12. Decide your next action." } };
+        zmf_llm_request rq = { m, 2, grammar, 400, 0.8f, 40, 0.95f, 1.1f, (uint32_t)(42 + i) };
         zmf_llm_result r = zmf_llm_complete(llm, &rq);
         printf("status=%d prompt=%d gen=%d pms=%.1f gms=%.1f err=%s\nTEXT<<%s>>\n", r.status, r.prompt_tokens, r.completion_tokens, r.prompt_ms, r.generate_ms, r.error, r.text ? r.text : "");
         zmf_llm_result_free(&r);
     }
-    zmf_llm_request bad = { NULL, "x", "root ::= (", 10, 0, 0, 0, 0, 1 };
+    zmf_llm_message bm[1] = { { "user", "x" } };
+    zmf_llm_request bad = { bm, 1, "root ::= (", 10, 0, 0, 0, 0, 1 };
     zmf_llm_result rb = zmf_llm_complete(llm, &bad);
     printf("bad grammar status=%d err=%s\n", rb.status, rb.error);
     zmf_llm_free(llm);

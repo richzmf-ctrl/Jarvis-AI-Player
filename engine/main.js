@@ -24,10 +24,19 @@ async function main () {
   const engine = new Engine({ dataDir, bridge })
   if (bridge) {
     bridge.handleAll(engine.rpc())
-    bridge.on('detached', () => {
-      // The host went away (app terminated). Save and leave cleanly.
+    // The socket can drop when iOS suspends the app and reclaims sockets. Inside nodejs-mobile
+    // process.exit() would terminate the whole app, so: save, stop playing, and reconnect.
+    bridge.on('detached', async (reason) => {
+      log.warn(`host bridge detached (${reason}); saving and disconnecting players`)
       try { engine.saveAll() } catch {}
-      engine.clients.disconnectAll('ZMF app closed').finally(() => process.exit(0))
+      await engine.clients.disconnectAll('ZMF app paused').catch(() => {})
+      for (let attempt = 1; !bridge.connected; attempt++) {
+        await new Promise(resolve => setTimeout(resolve, Math.min(500 * attempt, 5000)))
+        try {
+          await bridge.connectTcp({ port: Number(args['bridge-port']), token: String(args['bridge-token'] || ''), engineVersion: ENGINE_VERSION })
+          bridge.emitEvent('engine.ready', { version: ENGINE_VERSION, node: process.version, pid: process.pid, reconnected: true })
+        } catch (e) { log.debug('bridge reconnect failed: ' + e.message) }
+      }
     })
     bridge.emitEvent('engine.ready', { version: ENGINE_VERSION, node: process.version, pid: process.pid })
   }
