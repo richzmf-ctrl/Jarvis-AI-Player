@@ -1,0 +1,29 @@
+{
+  "id": "moon",
+  "name": "The Moon",
+  "dimension": "zmf:moon",
+  "class": "C",
+  "classNote": "Class C (scientifically modelled): measured physical parameters with procedurally generated terrain. Lunar elevation maps (LOLA) exist but are not used in this increment; the terrain is deterministic noise, not real topography. Impact craters are not modelled yet.",
+  "parameters": {
+    "meanRadiusKm": 1737.4,
+    "surfaceGravityMs2": 1.62,
+    "earthGravityMs2": 9.80665,
+    "siderealRotationHours": 655.72,
+    "synodicPeriodDays": 29.53,
+    "meanDistanceFromEarthKm": 384400,
+    "source": "NASA Goddard Space Flight Center, Moon Fact Sheet (nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html)"
+  },
+  "gameplay": {
+    "gravityMultiplier": 0.165,
+    "gravityNote": "Player gravity attribute scaled to 1.62/9.81 of normal. A gameplay simplification, not a physics simulation.",
+    "dayLengthNote": "Day and night use the normal Minecraft clock in V0.3.0; the real lunar day lasts about 29.5 Earth days.",
+    "oxygen": { "max": 600, "suitDrainPerSecond": 1, "noSuitDrainPerSecond": 20, "habitatRefillPerSecond": 20, "damageWhenEmpty": 2 },
+    "habitatRule": "Standing on a copper grate (air vent) with a block overhead refills oxygen. ZMF gameplay rule.",
+    "fuel": { "toMoon": 16, "toEarth": 4, "itemName": "Rocket Propellant (fictional recipe)" },
+    "pad": "A lodestone with eight iron blocks around it, all at the same level; launch while standing on the lodestone.",
+    "transit": { "realHours": 75.8, "realNote": "Apollo 11 took about 75.8 hours from launch to lunar orbit insertion (July 1969).", "gameSeconds": 10, "mode": "accelerated" }
+  },
+  "landingSites": [
+    { "id": "tranquility", "name": "Mare Tranquillitatis (Apollo 11 landing site)", "lat": 0.67416, "lon": 23.47314, "source": "NASA (approximate coordinates, IAU Moon mean-Earth frame)" }
+  ]
+}

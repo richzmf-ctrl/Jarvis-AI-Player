@@ -73,11 +73,20 @@ export const dyedColor = item => item?.components?.find?.(c => c.type === 'dyed_
 
 async function openGrid (bot, tableBlock) {
   if (!tableBlock) return bot.inventory
-  bot.activateBlock(tableBlock)
-  return new Promise((resolve, reject) => {
-    const t = setTimeout(() => reject(new Error('crafting: table did not open')), 5000)
-    bot.once('windowOpen', w => { clearTimeout(t); resolve(w) })
-  })
+  if (bot.currentWindow) bot.closeWindow(bot.currentWindow)
+  bot.setControlState('sneak', false) // sneaking would place the held item instead of opening the table
+  for (let attempt = 1; ; attempt++) {
+    const opened = new Promise(resolve => {
+      const t = setTimeout(() => { bot.removeListener('windowOpen', on); resolve(null) }, 4000)
+      function on (w) { clearTimeout(t); resolve(w) }
+      bot.once('windowOpen', on)
+    })
+    await bot.lookAt(tableBlock.position.offset(0.5, 0.5, 0.5), true).catch(() => {})
+    bot.activateBlock(tableBlock).catch(() => {})
+    const w = await opened
+    if (w) return w
+    if (attempt >= 3) throw new Error('crafting: table did not open')
+  }
 }
 
 // Puts one item into each listed grid cell, waits for the SERVER to fill the output slot and takes

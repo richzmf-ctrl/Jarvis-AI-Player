@@ -12,7 +12,7 @@
     "copper_age"
    ],
    "certainty": "reconstruction",
-   "note": "Based on archaeological finds (e.g. Ötzi's clothing, c. 3300 BCE); earlier styles are reconstructions.",
+   "note": "Based on archaeological finds (e.g. \u00d6tzi's clothing, c. 3300 BCE); earlier styles are reconstructions.",
    "garments": [
     {
      "name": "Hide Cloak",
@@ -1158,7 +1158,7 @@
      "formality": 2
     },
     {
-     "name": "Robe à la Française",
+     "name": "Robe \u00e0 la Fran\u00e7aise",
      "slot": "dress",
      "colors": [
       "pink",
@@ -2742,6 +2742,208 @@
      ],
      "warmth": 1,
      "formality": 1
+    }
+   ]
+  },
+  {
+   "id": "space_suits",
+   "name": "Space suits (fictional future)",
+   "marker": "minecraft:iron_ingot",
+   "eras": [
+    "advanced_automation",
+    "lunar_settlement",
+    "martian_colony",
+    "interplanetary",
+    "asteroid_industrial",
+    "outer_solar_system",
+    "interstellar",
+    "galactic",
+    "universal_expansion"
+   ],
+   "certainty": "fictional",
+   "note": "Pressure suits for gameplay: wearing all four pieces gives life support on the Moon (ZMF gameplay simplification, not a physical simulation).",
+   "garments": [
+    {
+     "name": "Space Suit Helmet",
+     "slot": "headwear",
+     "colors": [
+      "white"
+     ],
+     "occasions": [
+      "work",
+      "outdoor"
+     ],
+     "warmth": 3,
+     "formality": 1,
+     "profession": "astronaut"
+    },
+    {
+     "name": "Space Suit Torso",
+     "slot": "coat",
+     "colors": [
+      "white"
+     ],
+     "occasions": [
+      "work",
+      "outdoor"
+     ],
+     "warmth": 3,
+     "formality": 1,
+     "profession": "astronaut"
+    },
+    {
+     "name": "Space Suit Trousers",
+     "slot": "trousers",
+     "colors": [
+      "white"
+     ],
+     "occasions": [
+      "work",
+      "outdoor"
+     ],
+     "warmth": 3,
+     "formality": 1,
+     "profession": "astronaut"
+    },
+    {
+     "name": "Space Suit Boots",
+     "slot": "shoes",
+     "colors": [
+      "white"
+     ],
+     "occasions": [
+      "work",
+      "outdoor"
+     ],
+     "warmth": 3,
+     "formality": 1,
+     "profession": "astronaut"
+    },
+    {
+     "name": "Lunar Workwear Jacket",
+     "slot": "jacket",
+     "colors": [
+      "light_gray",
+      "orange"
+     ],
+     "occasions": [
+      "work"
+     ],
+     "warmth": 2,
+     "formality": 0
+    },
+    {
+     "name": "Mars Exploration Suit",
+     "slot": "coat",
+     "colors": [
+      "orange",
+      "red"
+     ],
+     "occasions": [
+      "work",
+      "outdoor"
+     ],
+     "warmth": 3,
+     "formality": 1
+    }
+   ]
+  },
+  {
+   "id": "future_civilian",
+   "name": "Future civilian clothing (fictional)",
+   "marker": "minecraft:slime_ball",
+   "eras": [
+    "near_future",
+    "advanced_automation",
+    "lunar_settlement",
+    "martian_colony",
+    "interplanetary",
+    "asteroid_industrial",
+    "outer_solar_system",
+    "interstellar",
+    "galactic",
+    "universal_expansion"
+   ],
+   "certainty": "fictional",
+   "note": "Invented styles for future campaigns.",
+   "garments": [
+    {
+     "name": "Station Uniform",
+     "slot": "jacket",
+     "colors": [
+      "blue",
+      "gray"
+     ],
+     "occasions": [
+      "work"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Spaceship Crew Uniform",
+     "slot": "shirt",
+     "colors": [
+      "black",
+      "cyan"
+     ],
+     "occasions": [
+      "work"
+     ],
+     "warmth": 1,
+     "formality": 2
+    },
+    {
+     "name": "Colony Formal Coat",
+     "slot": "coat",
+     "colors": [
+      "purple",
+      "white"
+     ],
+     "occasions": [
+      "formal",
+      "ball"
+     ],
+     "warmth": 2,
+     "formality": 4
+    },
+    {
+     "name": "Smart-Fabric Trousers",
+     "slot": "trousers",
+     "colors": [
+      "gray",
+      "black"
+     ],
+     "occasions": [
+      "daily"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Mag-Sole Boots",
+     "slot": "shoes",
+     "colors": [
+      "gray"
+     ],
+     "occasions": [
+      "daily",
+      "work"
+     ],
+     "warmth": 1,
+     "formality": 1
+    },
+    {
+     "name": "Fictional Defence Corps Uniform",
+     "slot": "jacket",
+     "colors": [
+      "green"
+     ],
+     "occasions": [
+      "work"
+     ],
+     "warmth": 2,
+     "formality": 3
     }
    ]
   }

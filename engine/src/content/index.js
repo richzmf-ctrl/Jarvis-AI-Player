@@ -25,7 +25,7 @@ export function readJSON (rel) {
   return cache.get(p)
 }
 
-export const AGE_PACKS = ['prehistory', 'civilizations', 'medieval', 'early_modern', 'regency', 'modern', 'biblical']
+export const AGE_PACKS = ['prehistory', 'civilizations', 'medieval', 'early_modern', 'regency', 'modern', 'biblical', 'future']
 
 export function loadAges () {
   const packs = []

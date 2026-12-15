@@ -1,0 +1,366 @@
+{
+ "pack": "future",
+ "name": "Future Civilization Campaigns",
+ "layer": "fictional",
+ "track": "history",
+ "note": "Everything here is fiction: the documented timeline ends in December 2026. Ages advance only through milestones players achieve on the server (research, construction, launches), never because time passes.",
+ "ages": [
+  {
+   "id": "near_future",
+   "name": "Near Future",
+   "region": "global",
+   "dates": {
+    "start": 2027,
+    "end": 2040,
+    "precision": "fictional",
+    "note": "Renewable power, early automation. Fictional: events after December 2026 are not history."
+   },
+   "tech": 28,
+   "labels": [
+    "fictional"
+   ],
+   "clothing": "future_civilian",
+   "currency": "decimal_currency",
+   "buildingStyles": [],
+   "transport": [
+    "walking",
+    "electric_vehicle"
+   ],
+   "food": [
+    "varied"
+   ],
+   "occupations": [
+    "technician"
+   ],
+   "milestones": [
+    {
+     "stat": "minecraft.crafted:minecraft.daylight_detector",
+     "min": 32,
+     "label": "Solar power for every household"
+    }
+   ],
+   "events": [],
+   "sources": [
+    "Fiction (ZMF One Block Universe)"
+   ]
+  },
+  {
+   "id": "advanced_automation",
+   "name": "Advanced Automation Age",
+   "region": "global",
+   "dates": {
+    "start": 2040,
+    "end": 2060,
+    "precision": "fictional",
+    "note": "Crafters and factories; the space programme is researched here (launch pads and propellant unlock)."
+   },
+   "tech": 29,
+   "labels": [
+    "fictional"
+   ],
+   "clothing": "future_civilian",
+   "currency": "decimal_currency",
+   "buildingStyles": [],
+   "transport": [
+    "walking",
+    "rocket"
+   ],
+   "food": [
+    "varied"
+   ],
+   "occupations": [
+    "engineer",
+    "astronaut"
+   ],
+   "milestones": [
+    {
+     "score": "zmf.landings",
+     "min": 1,
+     "label": "First crewed landing on the Moon (launch from a pad you built)"
+    }
+   ],
+   "events": [],
+   "sources": [
+    "Fiction (ZMF One Block Universe)"
+   ]
+  },
+  {
+   "id": "lunar_settlement",
+   "name": "Lunar Settlement Age",
+   "region": "global",
+   "dates": {
+    "start": 2060,
+    "end": 2080,
+    "precision": "fictional",
+    "note": "Habitats on the Moon. Fictional future."
+   },
+   "tech": 30,
+   "labels": [
+    "fictional"
+   ],
+   "clothing": "space_suits",
+   "currency": "decimal_currency",
+   "buildingStyles": [],
+   "transport": [
+    "walking",
+    "rocket"
+   ],
+   "food": [
+    "varied"
+   ],
+   "occupations": [
+    "engineer",
+    "astronaut"
+   ],
+   "milestones": [
+    {
+     "score": "zmf.mars_landings",
+     "min": 1,
+     "label": "First crewed landing on Mars (Mars is not available in V0.3.0)"
+    }
+   ],
+   "events": [],
+   "sources": [
+    "Fiction (ZMF One Block Universe)"
+   ]
+  },
+  {
+   "id": "martian_colony",
+   "name": "Martian Colony Age",
+   "region": "global",
+   "dates": {
+    "start": 2080,
+    "end": 2120,
+    "precision": "fictional",
+    "note": "Not reachable in V0.3.0: Mars is not implemented yet."
+   },
+   "tech": 31,
+   "labels": [
+    "fictional"
+   ],
+   "clothing": "space_suits",
+   "currency": "decimal_currency",
+   "buildingStyles": [],
+   "transport": [
+    "walking",
+    "rocket"
+   ],
+   "food": [
+    "varied"
+   ],
+   "occupations": [
+    "engineer",
+    "astronaut"
+   ],
+   "milestones": [],
+   "events": [],
+   "sources": [
+    "Fiction (ZMF One Block Universe)"
+   ]
+  },
+  {
+   "id": "interplanetary",
+   "name": "Interplanetary Age",
+   "region": "global",
+   "dates": {
+    "start": 2120,
+    "end": 2200,
+    "precision": "fictional",
+    "note": "Not reachable in V0.3.0."
+   },
+   "tech": 32,
+   "labels": [
+    "fictional"
+   ],
+   "clothing": "future_civilian",
+   "currency": "decimal_currency",
+   "buildingStyles": [],
+   "transport": [
+    "walking",
+    "rocket"
+   ],
+   "food": [
+    "varied"
+   ],
+   "occupations": [
+    "engineer",
+    "astronaut"
+   ],
+   "milestones": [],
+   "events": [],
+   "sources": [
+    "Fiction (ZMF One Block Universe)"
+   ]
+  },
+  {
+   "id": "asteroid_industrial",
+   "name": "Asteroid Industrial Age",
+   "region": "global",
+   "dates": {
+    "start": 2200,
+    "end": 2300,
+    "precision": "fictional",
+    "note": "Not reachable in V0.3.0."
+   },
+   "tech": 33,
+   "labels": [
+    "fictional"
+   ],
+   "clothing": "future_civilian",
+   "currency": "decimal_currency",
+   "buildingStyles": [],
+   "transport": [
+    "walking",
+    "rocket"
+   ],
+   "food": [
+    "varied"
+   ],
+   "occupations": [
+    "engineer",
+    "astronaut"
+   ],
+   "milestones": [],
+   "events": [],
+   "sources": [
+    "Fiction (ZMF One Block Universe)"
+   ]
+  },
+  {
+   "id": "outer_solar_system",
+   "name": "Outer Solar System Age",
+   "region": "global",
+   "dates": {
+    "start": 2300,
+    "end": 2500,
+    "precision": "fictional",
+    "note": "Not reachable in V0.3.0."
+   },
+   "tech": 34,
+   "labels": [
+    "fictional"
+   ],
+   "clothing": "future_civilian",
+   "currency": "decimal_currency",
+   "buildingStyles": [],
+   "transport": [
+    "walking",
+    "rocket"
+   ],
+   "food": [
+    "varied"
+   ],
+   "occupations": [
+    "engineer",
+    "astronaut"
+   ],
+   "milestones": [],
+   "events": [],
+   "sources": [
+    "Fiction (ZMF One Block Universe)"
+   ]
+  },
+  {
+   "id": "interstellar",
+   "name": "Interstellar Age",
+   "region": "global",
+   "dates": {
+    "start": 2500,
+    "end": 3000,
+    "precision": "fictional",
+    "note": "Not reachable in V0.3.0. Faster-than-light travel is fiction."
+   },
+   "tech": 35,
+   "labels": [
+    "fictional"
+   ],
+   "clothing": "future_civilian",
+   "currency": "decimal_currency",
+   "buildingStyles": [],
+   "transport": [
+    "walking",
+    "rocket"
+   ],
+   "food": [
+    "varied"
+   ],
+   "occupations": [
+    "engineer",
+    "astronaut"
+   ],
+   "milestones": [],
+   "events": [],
+   "sources": [
+    "Fiction (ZMF One Block Universe)"
+   ]
+  },
+  {
+   "id": "galactic",
+   "name": "Galactic Age",
+   "region": "global",
+   "dates": {
+    "start": 3000,
+    "end": 5000,
+    "precision": "fictional",
+    "note": "Not reachable in V0.3.0. Fiction."
+   },
+   "tech": 36,
+   "labels": [
+    "fictional"
+   ],
+   "clothing": "future_civilian",
+   "currency": "decimal_currency",
+   "buildingStyles": [],
+   "transport": [
+    "walking",
+    "rocket"
+   ],
+   "food": [
+    "varied"
+   ],
+   "occupations": [
+    "engineer",
+    "astronaut"
+   ],
+   "milestones": [],
+   "events": [],
+   "sources": [
+    "Fiction (ZMF One Block Universe)"
+   ]
+  },
+  {
+   "id": "universal_expansion",
+   "name": "Universal Expansion Age",
+   "region": "global",
+   "dates": {
+    "start": 5000,
+    "end": 10000,
+    "precision": "fictional",
+    "note": "Not reachable in V0.3.0. Fiction."
+   },
+   "tech": 37,
+   "labels": [
+    "fictional"
+   ],
+   "clothing": "future_civilian",
+   "currency": "decimal_currency",
+   "buildingStyles": [],
+   "transport": [
+    "walking",
+    "rocket"
+   ],
+   "food": [
+    "varied"
+   ],
+   "occupations": [
+    "engineer",
+    "astronaut"
+   ],
+   "milestones": [],
+   "events": [],
+   "sources": [
+    "Fiction (ZMF One Block Universe)"
+   ]
+  }
+ ]
+}

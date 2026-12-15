@@ -1,0 +1,47 @@
+{
+  "minecraft": "26.4",
+  "protocol": 778,
+  "when": "2026-12-15T19:51:17.569Z",
+  "results": [
+    {
+      "id": "U0.datapack",
+      "status": "passed",
+      "detail": "Datapack (dimension type, biome, noise settings, dimension zmf:moon, StarTravel functions) loaded with no errors or warnings."
+    },
+    {
+      "id": "U1.gating",
+      "status": "passed",
+      "detail": "Palaeolithic: the launch request was refused by the server (spaceflight unlocks in the Advanced Automation Age); Moon test access turned on with zmf:universe/enable_test_access."
+    },
+    {
+      "id": "15.startravel-launch",
+      "status": "passed",
+      "detail": "Asher built a launch pad (lodestone + 8 iron blocks, placed from inventory, server-confirmed), crafted a 4-piece space suit and 20 propellant, launched with /trigger zmf.launch; the server took 16 propellant and moved Asher to zmf:moon at 711778.5, 89.0, -20441.5."
+    },
+    {
+      "id": "14.coordinates",
+      "status": "passed",
+      "detail": "Landing at Mare Tranquillitatis (Apollo 11 landing site) (0.67416° N, 23.47314° E) maps to block 711784, -20443 with R = 1737.4 km (NASA Moon fact sheet) at 1 block = 1 m; the bot landed within 12 blocks of it. Checked against the source values in content/cosmos/moon.json, not against JPL Horizons (host not reachable here)."
+    },
+    {
+      "id": "13.lunar-region",
+      "status": "passed",
+      "detail": "Moon region generated on demand by the server (Class C modelled terrain): block sample {\"bedrock\":140,\"basalt\":1075,\"tuff\":2235,\"light_gray_concrete_powder\":200,\"air\":6718}; no structures or human-built blocks."
+    },
+    {
+      "id": "LS.gravity-oxygen",
+      "status": "passed",
+      "detail": "Gravity attribute 0.013200000000000003 (= 0.08 × 0.165); oxygen 597 → 593 in 4 s with the suit, 593 → 533 in ~3 s without the helmet (server scores)."
+    },
+    {
+      "id": "16.habitat",
+      "status": "passed",
+      "detail": "Asher built a habitat (26 blocks from inventory: copper-grate vent, stone-brick floor, glass pillars and roof; server-confirmed); standing on the vent without a helmet, oxygen rose 373 → 433."
+    },
+    {
+      "id": "15.startravel-return",
+      "status": "passed",
+      "detail": "Asher built a second pad on the Moon from carried materials and launched home with the last 4 propellant; the server moved Asher to the overworld One Block and restored normal gravity."
+    }
+  ]
+}
