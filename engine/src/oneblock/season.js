@@ -6,6 +6,9 @@
 import { readJSON, loadPhases, loadAges } from '../content/index.js'
 
 export const PRESET_ID = 'oneblock-earth-s1'
+export const UNIVERSE_PRESET_ID = 'oneblock-universe-s1'
+// Both presets run on the One Block datapack; Universe adds the Moon and StarTravel.
+export const isOneBlockPreset = p => p === PRESET_ID || p === UNIVERSE_PRESET_ID
 
 export const ROLES = {
   Asher: { profession: 'architect', role: 'Construction lead and architect: plans and builds shelters, landmarks and the Earth regions.' },
@@ -15,11 +18,11 @@ export const ROLES = {
   Jasper: { profession: 'economist', role: 'Economist, historian and tailor: the ledger, coins, trade, clothing and the Chronicle.' }
 }
 
-export function presetDefinition () {
+export function presetDefinition ({ universe = false } = {}) {
   const pop = readJSON('population/oneblock-earth.json')
-  return {
-    name: 'ONE BLOCK EARTH — SEASON 1',
-    preset: PRESET_ID,
+  const def = {
+    name: universe ? 'ONE BLOCK UNIVERSE — SEASON 1' : 'ONE BLOCK EARTH — SEASON 1',
+    preset: universe ? UNIVERSE_PRESET_ID : PRESET_ID,
     founders: pop.founders,
     humans: [pop.human],
     roles: ROLES,
@@ -31,6 +34,16 @@ export function presetDefinition () {
       note: 'Players start on one regenerating block in a void world. Everything is gathered and built in survival on the real server; no starter kits, no creative mode.'
     }
   }
+  if (universe) {
+    def.rules.universe = {
+      moon: { dimension: 'zmf:moon', class: 'C', note: 'Natural, undeveloped lunar terrain generated when explored (modelled, not mapped).' },
+      startravel: 'Launch from a player-built pad (lodestone + 8 iron blocks) wearing a 4-piece space suit with propellant from your own inventory: /trigger zmf.launch set 1 (Moon) or set 2 (Earth).',
+      unlock: 'Spaceflight unlocks in the Advanced Automation Age. Moon test access (zmf:universe/enable_test_access) makes the Moon test region available earlier and is labelled as test access.',
+      futureAges: 'Ages after December 2026 are fiction and advance only through server milestones.'
+    }
+    def.rules.note += ' One Block Universe adds the Moon as a natural test region and StarTravel launches between Earth and the Moon.'
+  }
+  return def
 }
 
 const PHASE_RE = /\[One Block\] Phase (\d+) of (\d+): ([^.]+)\./

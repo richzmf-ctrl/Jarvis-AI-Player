@@ -34,7 +34,7 @@ import { regions as earthRegions, loadBlueprint, tileLayout, tileCount, BuildLed
 import { ATTRIBUTION as GEO_ATTRIBUTION } from './earth/geo.js'
 import { makePlan } from './build/planner.js'
 import { PlanExecutor, verifyProduction } from './build/executor.js'
-import { OneBlockState, presetDefinition, PRESET_ID as ONEBLOCK_PRESET, ROLES as ONEBLOCK_ROLES } from './oneblock/season.js'
+import { OneBlockState, presetDefinition, PRESET_ID as ONEBLOCK_PRESET, UNIVERSE_PRESET_ID, isOneBlockPreset, ROLES as ONEBLOCK_ROLES } from './oneblock/season.js'
 import { garmentsFromItems } from './oneblock/items.js'
 import { loadCurrencies, loadAges, readJSON } from './content/index.js'
 import { POV_PROFILES } from './render/povProfiles.js'
@@ -167,7 +167,7 @@ export class Engine {
     return this.chronicles.get(seasonId)
   }
 
-  isOneBlock () { return this.season()?.preset === ONEBLOCK_PRESET }
+  isOneBlock () { return isOneBlockPreset(this.season()?.preset) }
 
   // Server broadcasts reach every connected client; each is handled once.
   // POV frames at settings.povHz; restarted when the rate or the POV profile changes.
@@ -355,7 +355,7 @@ export class Engine {
       permissions (playerId) {
         const srv = self.server(self.settings.activeServerId)
         const season = self.season()
-        return { pvp: !!srv?.permission?.pvpAllowed && (season ? season.rules?.pvp !== false : true), oneblock: season?.preset === ONEBLOCK_PRESET }
+        return { pvp: !!srv?.permission?.pvpAllowed && (season ? season.rules?.pvp !== false : true), oneblock: isOneBlockPreset(season?.preset) }
       },
       plans: () => self.plans,
       chatLimiter: this.chatLimiter,
@@ -382,7 +382,7 @@ export class Engine {
   _seasonContext (playerId) {
     const s = this.season()
     if (!s || s.status !== 'running') return ''
-    if (s.preset === ONEBLOCK_PRESET) {
+    if (isOneBlockPreset(s.preset)) {
       const name = this.player(playerId)?.characterName
       const open = this.jobs.list('open').slice(0, 5).map(j => `${j.id}: ${j.title}`)
       const el = this.civ.elections.find(x => x.status === 'open')
@@ -442,15 +442,17 @@ export class Engine {
     return s
   }
 
-  createOneBlockEarthSeason1 ({ serverId } = {}) {
-    const def = presetDefinition()
+  createOneBlockUniverseSeason1 (opts = {}) { return this.createOneBlockEarthSeason1({ ...opts, universe: true }) }
+
+  createOneBlockEarthSeason1 ({ serverId, universe = false } = {}) {
+    const def = presetDefinition({ universe })
     const roster = oneBlockRoster()
     for (const r of roster) if (!this.players.find(p => p.characterName === r.characterName)) this.players.push(r) // existing profiles are kept as the user edited them
     this.savePlayers()
     const ids = def.founders.map(n => this.players.find(p => p.characterName === n).id)
-    let s = this.seasons.find(x => x.preset === ONEBLOCK_PRESET)
+    let s = this.seasons.find(x => x.preset === def.preset)
     if (!s) {
-      s = { id: newId('season_'), name: def.name, preset: ONEBLOCK_PRESET, serverId: serverId || this.settings.activeServerId, status: 'draft', roster: ids, humans: def.humans, includeHuman: true, roles: def.roles, rules: def.rules, population: def.population, events: [], createdAt: Date.now(), launchLog: [] }
+      s = { id: newId('season_'), name: def.name, preset: def.preset, serverId: serverId || this.settings.activeServerId, status: 'draft', roster: ids, humans: def.humans, includeHuman: true, roles: def.roles, rules: def.rules, population: def.population, events: [], createdAt: Date.now(), launchLog: [] }
       this.seasons.push(s)
     }
     for (const n of def.founders) this.civ.addCitizen(n, { profession: def.roles[n]?.profession || 'laborer' })
@@ -513,12 +515,12 @@ export class Engine {
     for (const id of s.roster) {
       const p = this.player(id); const mem = this.memory(id)
       mem.setObjective('longTerm', p.ambitions || 'Win the season')
-      mem.setObjective('current', s.preset === ONEBLOCK_PRESET ? 'One Block day one: break the block carefully for wood, make tools, keep food, and help the team.' : 'Opening day: gather wood, make tools, find food and shelter before night.')
+      mem.setObjective('current', isOneBlockPreset(s.preset) ? 'One Block day one: break the block carefully for wood, make tools, keep food, and help the team.' : 'Opening day: gather wood, make tools, find food and shelter before night.')
       mem.data.seasons.push({ seasonId: s.id, joined: Date.now() }); mem.save()
     }
     this.journal(s.id).add({ type: 'openingEvent', text: 'Season 1 begins. Founders spawned and started their opening objectives.', players: spawned.map(r => this.player(r.playerId)?.characterName), source: 'engine' })
     s.status = 'running'; s.launchedAt = Date.now()
-    if (s.preset === ONEBLOCK_PRESET) { this.chronicle(s.id)?.add({ type: 'seasonLaunch', text: `${s.name} began with ${spawned.length} founders.`, source: 'engine' }); setTimeout(() => this.requestOneBlockStatus(), 3000) }
+    if (isOneBlockPreset(s.preset)) { this.chronicle(s.id)?.add({ type: 'seasonLaunch', text: `${s.name} began with ${spawned.length} founders.`, source: 'engine' }); setTimeout(() => this.requestOneBlockStatus(), 3000) }
     step('agents', true, 'Autonomous survival objectives active.')
     return this._launchDone(s, steps, true)
   }
@@ -802,6 +804,7 @@ export class Engine {
       'engine.migration': () => ({ ...e.migration, backups: listBackups(e.dataDir) }),
 
       'season.createOneBlockEarthS1': (p) => e.createOneBlockEarthSeason1(p || {}),
+      'season.createOneBlockUniverseS1': (p) => e.createOneBlockUniverseSeason1(p || {}),
       'oneblock.state': () => ({ state: e.oneblock.state, phases: e.oneblock.phases.map(p => ({ id: p.id, name: p.name, at: p.at, requires: (p.requires || []).map(r => r.why) })), roles: ONEBLOCK_ROLES }),
       'oneblock.refresh': () => e.requestOneBlockStatus(),
       'population.plan': () => {
