@@ -832,11 +832,11 @@ export class Engine {
       'jobs.assign': () => e.resources.assign(e.jobs.list('open'), e.clients.online().map(c => { const n = e.player(c.playerId)?.characterName; return { name: n, professions: e.civ.professions[n] || {}, position: c.bot?.entity?.position, busy: !!e.agents.get(c.playerId)?.current } })),
 
       'society.view': () => ({ ...e.civ.view(), professionsCatalog: PROFESSIONS, governments: GOVERNMENTS }),
-      'society.setGovernment': ({ id }) => { const tech = e.oneblock.state.age ? loadAges().ages.get(e.oneblock.state.age)?.tech ?? 0 : 0; const g = e.civ.setGovernment(id, tech); e.chronicle()?.add({ type: 'government', text: `Government changed to ${g.name}`, source: 'user' }); return g },
-      'society.callElection': (a) => { const el = e.civ.callElection({ ...a, calledBy: a.calledBy || 'Zachary' }); e.chronicle()?.add({ type: 'election', text: `Election called for ${el.office}: ${el.candidates.join(', ')}`, source: 'user' }); return el },
-      'society.vote': ({ electionId, choice, reason }) => e.civ.vote(electionId, (e.season()?.humans || e.settings.humans)[0], choice, reason),
+      'society.setGovernment': ({ id }) => { const tech = e.oneblock.state.age ? loadAges().ages.get(e.oneblock.state.age)?.tech ?? 0 : 0; const g = e.civ.setGovernment(id, tech); e.chronicle()?.add({ type: 'government', text: `Government changed to ${g.name}`, source: 'user' }); e.store.writeSoon('society', () => e.civ.toJSON()); return g },
+      'society.callElection': (a) => { const el = e.civ.callElection({ ...a, calledBy: a.calledBy || 'Zachary' }); e.chronicle()?.add({ type: 'election', text: `Election called for ${el.office}: ${el.candidates.join(', ')}`, source: 'user' }); e.store.writeSoon('society', () => e.civ.toJSON()); return el },
+      'society.vote': ({ electionId, choice, reason }) => { const r = e.civ.vote(electionId, (e.season()?.humans || e.settings.humans)[0], choice, reason); e.store.writeSoon('society', () => e.civ.toJSON()); return r },
       'society.closeElection': ({ electionId }) => { const el = e.civ.close(electionId); e.chronicle()?.add({ type: 'election', text: el.result.winner ? `${el.result.winner} elected ${el.office} (${el.result.ballots} ballots)` : `Election for ${el.office} ended without a winner`, source: 'engine', data: el.result }); e.store.writeSoon('society', () => e.civ.toJSON()); return el },
-      'society.proposeLaw': ({ text }) => e.civ.proposeLaw({ text, proposedBy: (e.season()?.humans || e.settings.humans)[0] }),
+      'society.proposeLaw': ({ text }) => { const r = e.civ.proposeLaw({ text, proposedBy: (e.season()?.humans || e.settings.humans)[0] }); e.store.writeSoon('society', () => e.civ.toJSON()); return r },
 
       'economy.view': () => e.economy.view(),
       'economy.checkpoint': () => e.economy.checkpoint(),
@@ -870,7 +870,7 @@ export class Engine {
         for (let j = 0; j < bp.size; j += k) for (let i = 0; i < bp.size; i += k) out.push(bp.heightsArr[j * bp.size + i], bp.surfaceArr[j * bp.size + i])
         return { id, name: bp.name, size: bp.size, step: k, origin: bp.origin, anchor: bp.anchor, elevation: bp.elevation, palette: bp.palette, samples: out, water: bp.water, attribution: bp.attribution, distortionAtCorner: bp.distortionAtCorner, landmarks: bp.landmarks }
       },
-      'earth.survey': ({ id }) => { e.buildLedger.survey(id, { by: (e.season()?.humans || e.settings.humans)[0] }); e.chronicle()?.add({ type: 'earth', text: `Region surveyed: ${id}`, source: 'user' }); return true },
+      'earth.survey': ({ id }) => { e.buildLedger.survey(id, { by: (e.season()?.humans || e.settings.humans)[0] }); e.store.writeSoon('earth', () => ({ placement: e.settings.earthPlacement, ledger: e.buildLedger.toJSON() })); e.chronicle()?.add({ type: 'earth', text: `Region surveyed: ${id}`, source: 'user' }); return true },
       'earth.planTile': ({ id, tx, tz, playerId }) => {
         const bp = loadBlueprint(id); if (!bp) throw new Error('no blueprint')
         const bot = e.clients.get(playerId)?.bot || e.clients.online()[0]?.bot
