@@ -1,3 +1,50 @@
+# Known limitations — V0.2.0 “One Block Earth”
+
+Everything in the V0.1.0 list below still applies. V0.2.0 adds these:
+
+## One Block Earth
+- **Real-server tests use an offline-mode test server** on 127.0.0.1 with bots that have no Microsoft
+  accounts, and some steps use labelled console fixtures (`give` for materials, `tp`, a glass work platform,
+  `scoreboard players set` to skip hours of block breaking). The app itself only supports signed-in accounts.
+- **No AI player has played a whole season.** The tests prove each mechanic on the official server, not
+  that the five AI players can rebuild a region on their own. Hours-long autonomous runs are untested.
+- **Engineering survival is not available.** Only strict survival is implemented (every block is placed
+  by a player from its own inventory). The mode is shown as unavailable in the app.
+- **Earth terrain is a coarse shell.** Each 1 m column is the surface block plus one block underneath.
+  Buildings, roads, trees and landmarks are not in the blueprints; only their sites are listed.
+- **Water is guessed from elevation** (at or below 0.5 m is treated as water). Rivers above sea level,
+  lakes and coastlines are approximate. The globe in the app draws no coastlines.
+- **True-position placement** puts most regions millions of blocks from spawn (beyond the world border for
+  many). The default is an atlas near spawn, where distances between regions are not true.
+- **InfiniteHarvest:** 125 of 1,686 items are unreachable in this preset and 176 are creative-only. The
+  list is in the app (Encyclopedia → Unreachable).
+- **Farms:** three designs are verified on the 26.4 server (cobblestone generator, tree farm, wheat farm).
+  The other catalogue entries are described only and labelled “not built in V0.2.0”. Output rates are
+  estimates until a farm is observed producing.
+- **Wardrobe:** 338 garment definitions (179 designs) exist, below the 500 target. Garments are dyed
+  leather armour with ZMF data; they have no custom 3D models.
+- **Economy:** balances come only from inventories and containers that AI players have observed. Coins in
+  unobserved chests or with other players are unknown, and conservation alerts can then be false alarms.
+- **History content** is a game. Dates carry precision labels; biblical-narrative ages are labelled as
+  scripture and tradition, not archaeology. Alternate history is off by default. Nothing is dated after
+  December 2026.
+- **Population above five** needs one separately signed-in Microsoft account per AI player and has never
+  run on a phone. Beyond five, expect heat and slower decisions.
+- **Fabric:** evaluated but not used. Fabric Loader 0.20.1 supports 26.4, but ZMF ships no mod: the datapack
+  does everything server-side, so vanilla clients and datapack-only hosts work.
+- **Hosts:** the server package is a datapack plus an optional resource pack. Hosts that block uploaded
+  datapacks (or custom jars) cannot run it; ZMF does not work around host rules and never starts or
+  keeps hosted servers awake.
+- **Installers** were tested on Linux (bash) and with PowerShell 7 on Linux. The Windows job in
+  `integration-tests.yml` runs them on a real Windows runner only when the repository owner accepts the
+  Minecraft EULA for CI.
+
+## App
+- The Earth tab, globe and region views are compiled and the simulator tests pass, but they have not
+  been used on a physical iPhone.
+- POV frame-rate profiles are targets. The FPS button in Live POV shows what the device actually reaches.
+- In-app clothing is not drawn in Live POV (entities are still boxes).
+
 # Known limitations — V0.1.0
 
 ## Platform

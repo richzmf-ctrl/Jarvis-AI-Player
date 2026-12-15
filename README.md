@@ -1,4 +1,4 @@
-# ZMF MindCraft — AI SMP Engine V0.1.0 “The Lifesteal Era”
+# ZMF MindCraft — V0.2.0 “One Block Earth: The Evolution of Humanity”
 
 Developer: **ZMF Technologies** · Founder: Zachary Froelicher · Development: Claude Code
 
@@ -7,6 +7,12 @@ on one iPhone. Each AI player is a real multiplayer client: it signs in with its
 connects to a real server and plays through the normal game protocol. Decisions come from a language
 model running **on the phone** (llama.cpp with Metal). No paid AI API and no external AI computer are
 needed.
+
+**V0.2.0** adds the **ONE BLOCK EARTH — SEASON 1** preset: five cooperative AI players start on one
+regenerating block in a void world on a real Minecraft 26.4 server. They mine, farm, craft and trade
+their way through 14 phases and the ages of history, and rebuild real places on Earth at 1 block = 1 m
+in strict survival. Every block, item and coin is decided by the server. The V0.1.0 Lifesteal season is
+still there.
 
 > Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
 
@@ -17,8 +23,11 @@ needed.
 | `engine/` | **MindCraft Mobile**: the Node.js engine embedded in the app (nodejs-mobile, Node 18, `--jitless`). Mineflayer clients, the validated skill registry (MindCraft skills), agents, memory (PlayerDNA), Lifesteal tracking from server data, Chronos scheduling, world map, POV feed. |
 | `engine/compat/pins.json` | Exact commits of the open upstream Minecraft 26.4 pull requests the engine runs on. |
 | `ios/` | The SwiftUI app: loopback bridge to the engine, Keychain token storage, llama.cpp inference shim, SceneKit POV renderer, AVFoundation Recording Studio, 14 screens, XCTest suites. |
-| `.github/workflows/build-ios.yml` | CI: engine tests, the upstream 26.4 protocol suites, inference shim test, simulator tests, arm64 device build and **`ZMFMindCraft-V0.1.0.ipa`**. |
-| `docs/` | Installation, Microsoft sign-in setup, compatibility matrix, architecture and reuse, performance, known limitations, acceptance tests, V0.2.0 roadmap, human players. |
+| `server/` | **One Block Earth server side**: datapack generator (`tools/build-datapack.mjs`), resource pack, Earth blueprint generator, Linux and Windows installers, packaging, and the tests that run against the official 26.4 server. |
+| `content/` | Game content as data: One Block phases, ages and tracks, clothing, currencies, farms, Earth regions and blueprints, the InfiniteHarvest fact table (generated from the official 26.4 data). |
+| `tools/content-gen/` | Scripts that generate the ages, farm and wardrobe content files. |
+| `.github/workflows/` | `build-ios.yml` (engine tests, simulator tests, **`ZMFMindCraft-V0.2.0.ipa`**), `build-server-modpack.yml`, `build-client-pack.yml`, `integration-tests.yml` (official 26.4 server, installers on Linux and Windows) and `release.yml`. |
+| `docs/` | Installation, Microsoft sign-in, compatibility and the V0.2.0 upstream audit, architecture, performance, known limitations, acceptance tests (V0.1.0 and V0.2.0), roadmap, human players. |
 
 ## Quick facts
 
@@ -33,8 +42,13 @@ needed.
 - **Server rules come first.** Players connect only after you confirm that the server owner and the host
   allow it. Kicks, bans and allowlists are honoured. ZMF never starts hosted servers and never keeps
   them awake.
+- **Strict survival, server-authoritative.** One Block regeneration, phases, ages, recipes, clothing and
+  coins live in the datapack on the server. The app reads them; it never edits the world. Farms count as
+  working only after they are seen producing, and Earth blocks count only when a player placed them from
+  its own inventory and the world still shows them.
 - **Honest status.** What has and has not been tested is in
-  [docs/ACCEPTANCE_TESTS.md](docs/ACCEPTANCE_TESTS.md). No physical iPhone has run this build yet.
+  [docs/ACCEPTANCE_TESTS_V0.2.0.md](docs/ACCEPTANCE_TESTS_V0.2.0.md) (and the V0.1.0
+  [list](docs/ACCEPTANCE_TESTS.md)). No physical iPhone has run this build yet.
 
 ## Build
 
@@ -46,11 +60,22 @@ bash ios/scripts/prepare-deps.sh          # nodejs-mobile, llama.cpp xcframework
 cd ios && xcodegen generate && open ZMFMindCraft.xcodeproj
 ```
 
-Installing on an iPhone: [docs/INSTALL.md](docs/INSTALL.md).
+Installing on an iPhone: [docs/INSTALL.md](docs/INSTALL.md). Setting up a One Block Earth server:
+[server/docs/SERVER.md](server/docs/SERVER.md) or the Linux/Windows installers
+([server/docs/INSTALLER.md](server/docs/INSTALLER.md)).
+
+The server side builds without a Mac:
+
+```bash
+node server/test/fetch-server.mjs 26.4 server/test/.cache          # official jar, SHA-1 checked
+(cd server/test/.cache && java -DbundlerMainClass=net.minecraft.data.Main -jar server-26.4.jar --reports --server --output gen)
+ZMF_MC_REPORTS=server/test/.cache/gen node server/tools/package.mjs  # all server/client/installer zips
+```
 
 ## Licences
 
 ZMF code: all rights reserved by ZMF Technologies unless stated otherwise. Bundled third-party code
 keeps its own licence: MindCraft (MIT), PrismarineJS packages (MIT), nodejs-mobile (MIT and Node.js
-licences), llama.cpp/ggml (MIT). The engine bundle carries `THIRD_PARTY_NOTICES.md`. No Mojang game
-assets are included. Downloadable models have their own licences, which you must accept in the app.
+licences), llama.cpp/ggml (MIT). Earth elevation: Terrain Tiles (Mapzen/Tilezen) on AWS Open Data, with
+the attribution kept in every blueprint. The engine bundle carries `THIRD_PARTY_NOTICES.md`. No Mojang game
+assets are included (the server jar is downloaded from Mojang by the installer, never bundled). Downloadable models have their own licences, which you must accept in the app.
