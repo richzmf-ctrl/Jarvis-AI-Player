@@ -59,7 +59,7 @@ export function defaultServerProfile (input = {}) {
   }
 }
 
-export const rconKeyFor = serverId => `rcon:${serverId}`
+export const rconKeyFor = serverId => `zmf.auth.rcon.${serverId}` // the iOS Keychain bridge only accepts zmf.auth.* keys
 
 export function permissionProblem (profile) {
   if (!profile.permission?.ownerApproved) return 'Confirm that the server owner allows autonomous AI players.'

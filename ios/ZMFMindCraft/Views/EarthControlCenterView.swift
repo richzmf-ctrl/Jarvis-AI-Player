@@ -48,6 +48,7 @@ struct EarthControlCenterView: View {
                 NavigationLink { ResourcesView() } label: { Label("ResourceIQ & jobs", systemImage: "shippingbox") }
                 NavigationLink { EconomyView() } label: { Label("Economy Earth", systemImage: "dollarsign.circle") }
                 NavigationLink { WardrobeView() } label: { Label("Wardrobe Through Time", systemImage: "tshirt") }
+                NavigationLink { TailorStudioView() } label: { Label("Tailor studio, outfits & shop", systemImage: "scissors") }
             }
         }
         .navigationTitle("Earth Control Center")
@@ -142,7 +143,7 @@ struct GlobeView: View {
                     HStack {
                         VStack(alignment: .leading) { Text(m["name"].text); Text(m["text"].text).font(.caption).foregroundStyle(.secondary) }
                         Spacer()
-                        if m["available"].bool != true { UnavailableBadge(text: "Not available in V0.2.0") }
+                        if m["available"].bool != true { UnavailableBadge(text: "Not available in V0.3.0") }
                     }
                 }
                 KeyValueRow(key: "Placement", value: data["placement"].string == "true" ? "True positions (1 block = 1 m from 0°, 0°)" : "Atlas near spawn (distances between regions not true)")
@@ -574,7 +575,7 @@ struct FarmsView: View {
                 }
             } header: { Text("Designs") } footer: { Text(designs["note"].text) }
             Section("Catalog (described only)") {
-                ForEach(designs["catalog"].array, id: \.self) { c in HStack { Text(c["name"].text); Spacer(); UnavailableBadge(text: "Not built in V0.2.0") } }
+                ForEach(designs["catalog"].array, id: \.self) { c in HStack { Text(c["name"].text); Spacer(); UnavailableBadge(text: "Not built in V0.3.0") } }
             }
         }
         .navigationTitle("Farms")

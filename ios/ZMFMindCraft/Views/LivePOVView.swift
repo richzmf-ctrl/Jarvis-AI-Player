@@ -136,7 +136,7 @@ struct LivePOVView: View {
                         .buttonStyle(.bordered).disabled(selected == nil || pov.meshOrigin == nil)
                 }
             }
-            Text("\(profile["name"].string ?? "Balanced") profile, target \(profile["targetFps"].text) fps (a target, not a guarantee; FPS shows the measured rate). Blocks use ZMF's flat colour palette; Mojang textures are not included. In-app resource-pack textures: not available in V0.2.0.")
+            Text("\(profile["name"].string ?? "Balanced") profile, target \(profile["targetFps"].text) fps (a target, not a guarantee; FPS shows the measured rate). Blocks use ZMF's flat colour palette; Mojang textures are not included. In-app resource-pack textures: not available in V0.3.0.")
                 .font(.caption2).foregroundStyle(.secondary)
         }.padding()
     }

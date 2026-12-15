@@ -9,10 +9,10 @@ struct RootView: View {
                 .tabItem { Label("Dashboard", systemImage: "gauge.with.dots.needle.67percent") }
             NavigationStack { LivePOVView() }
                 .tabItem { Label("Live POV", systemImage: "eye") }
-            NavigationStack { PlayersView() }
-                .tabItem { Label("AI Players", systemImage: "person.3") }
             NavigationStack { EarthControlCenterView() }
                 .tabItem { Label("Earth", systemImage: "globe.americas") }
+            NavigationStack { UniverseControlCenterView() }
+                .tabItem { Label("Universe", systemImage: "sparkles") }
             NavigationStack { MoreView() }
                 .tabItem { Label("More", systemImage: "ellipsis.circle") }
         }
@@ -24,7 +24,10 @@ struct RootView: View {
             Button("OK", role: .cancel) {}
         } message: { Text(model.errorMessage ?? "") }
         .overlay(alignment: .top) {
-            if model.engineState != .running {
+            if model.remoteConnected {
+                Text("Controlling the home runtime").font(.footnote.bold()).padding(8)
+                    .background(.ultraThinMaterial, in: Capsule()).padding(.top, 4)
+            } else if model.engineState != .running {
                 Text(model.engineState.label).font(.footnote.bold()).padding(8)
                     .background(.ultraThinMaterial, in: Capsule()).padding(.top, 4)
             }
@@ -36,10 +39,14 @@ struct MoreView: View {
     var body: some View {
         List {
             Section("Play") {
+                NavigationLink { PlayersView() } label: { Label("AI Players", systemImage: "person.3") }
                 NavigationLink { SeasonsView() } label: { Label("Seasons", systemImage: "flag.checkered") }
             }
             Section("Setup") {
                 NavigationLink { ServersView() } label: { Label("Servers", systemImage: "server.rack") }
+                NavigationLink { ServerToolsView() } label: { Label("Server tools (RCON)", systemImage: "terminal") }
+                NavigationLink { HomeRuntimeView() } label: { Label("Home runtime (Windows PC)", systemImage: "desktopcomputer") }
+                NavigationLink { BackupsView() } label: { Label("Backups", systemImage: "externaldrive.badge.timemachine") }
                 NavigationLink { AccountsView() } label: { Label("Microsoft Accounts", systemImage: "person.badge.key") }
                 NavigationLink { ModelManagerView() } label: { Label("Model Manager", systemImage: "cpu") }
                 NavigationLink { PluginsView() } label: { Label("Plugins & Mods", systemImage: "puzzlepiece.extension") }

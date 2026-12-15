@@ -66,6 +66,17 @@ final class AppModel: ObservableObject {
     /// One Block Earth: phase/age as last reported by the server's datapack.
     @Published var oneBlockState: JSONValue = .null
     @Published var economyAnomalies: [JSONValue] = []
+    /// V0.3.0 Universal Chronos state (pushed by the engine on every change).
+    @Published var speedState: JSONValue = .null
+    /// Latest Work Mode "Return Home" report.
+    @Published var workReport: JSONValue = .null
+    /// Home runtime (Windows, Mode B): when connected, every engine call goes over SecureLink.
+    @Published var remoteState: String = "Not connected"
+    @Published var remoteConnected = false
+    var remote: RemoteLink?
+    private var triedRemoteAutoConnect = false
+    var remoteHost: String { UserDefaults.standard.string(forKey: "zmf.remote.host") ?? "" }
+    var remotePort: Int { UserDefaults.standard.object(forKey: "zmf.remote.port") as? Int ?? 47615 }
     @Published var backgroundPolicy: BackgroundPolicy =
         BackgroundPolicy(rawValue: UserDefaults.standard.string(forKey: "zmf.backgroundPolicy") ?? "") ?? .disconnect {
         didSet { UserDefaults.standard.set(backgroundPolicy.rawValue, forKey: "zmf.backgroundPolicy") }
@@ -120,6 +131,7 @@ final class AppModel: ObservableObject {
         capabilities = (try? await bridge.call("engine.capabilities")) ?? .null
         await reportModel(models.loaded)
         await refreshAll()
+        if remote == nil, !triedRemoteAutoConnect { triedRemoteAutoConnect = true; await reconnectSavedRemote() }
         pollTimer?.invalidate()
         pollTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
             Task { @MainActor in await self?.refreshDashboard() }
@@ -206,6 +218,11 @@ final class AppModel: ObservableObject {
             if logs.count > 800 { logs.removeFirst(logs.count - 800) }
         case "engine.ready":
             engineInfo = engineInfo.merging(data.object)
+        case "speed.state": speedState = data
+        case "work.report": workReport = data
+        case "engine.restored":
+            appendLog(level: "info", "Backup restored: \(data["name"].text). The engine reloaded the restored civilization.")
+            Task { await refreshAll() }
         default:
             if name.hasPrefix("agent."), let id = data["playerId"].string {
                 var s = agentStatus[id] ?? [:]
@@ -236,16 +253,75 @@ final class AppModel: ObservableObject {
     /// Calls the engine; errors are shown to the user and nil is returned.
     @discardableResult
     func call(_ method: String, _ params: JSONValue = [:], timeout: TimeInterval = 60) async -> JSONValue? {
-        do { return try await bridge.call(method, params, timeout: timeout) }
+        do { return try await rpc(method, params, timeout: timeout) }
         catch { errorMessage = error.localizedDescription; return nil }
     }
 
+    /// Routes to the home runtime when paired and connected, otherwise to the on-device engine.
+    /// The two are never mixed for one call.
+    func rpc(_ method: String, _ params: JSONValue = [:], timeout: TimeInterval = 60) async throws -> JSONValue {
+        if remoteConnected, let r = remote { return try await r.call(method, params, timeout: timeout) }
+        return try await bridge.call(method, params, timeout: timeout)
+    }
+
+    var engineReachable: Bool { remoteConnected || bridge.isConnected }
+
+    // MARK: Home runtime (Mode B)
+
+    func connectRemote(code: String, host: String, port: Int) async {
+        let h = host.trimmingCharacters(in: .whitespaces)
+        do {
+            let psk = try RemoteLink.parse(code: code)
+            guard !h.isEmpty, (1...65535).contains(port) else { throw RemoteLink.LinkError.protocolError("enter the PC's address and port") }
+            remote?.close()
+            remoteState = "Connecting to \(h):\(port)…"
+            let link = RemoteLink(psk: psk)
+            link.onEvent = { [weak self] name, data in self?.handleEvent(name, data) }
+            link.onClose = { [weak self] in
+                guard let self else { return }
+                self.remoteConnected = false
+                self.remote = nil
+                self.remoteState = "Disconnected (using the on-device engine)"
+                Task { await self.refreshAll() }
+            }
+            try await link.connect(host: h, port: UInt16(port))
+            remote = link
+            remoteConnected = true
+            try keychain.set("zmf.auth.remote.pairing", code.trimmingCharacters(in: .whitespacesAndNewlines))
+            UserDefaults.standard.set(h, forKey: "zmf.remote.host")
+            UserDefaults.standard.set(port, forKey: "zmf.remote.port")
+            let info = try? await link.call("runtime.info", timeout: 10)
+            remoteState = "Connected to \(info?["host"].string ?? h) (\(info?["platform"].string ?? "home runtime"))"
+            await refreshAll()
+        } catch {
+            remoteConnected = false
+            remoteState = "Not connected: \(error.localizedDescription)"
+        }
+    }
+
+    func reconnectSavedRemote() async {
+        guard let code = try? keychain.get("zmf.auth.remote.pairing"), !remoteHost.isEmpty else { return }
+        await connectRemote(code: code, host: remoteHost, port: remotePort)
+    }
+
+    func disconnectRemote(forget: Bool) {
+        remote?.close()
+        remote = nil
+        remoteConnected = false
+        remoteState = forget ? "Pairing removed" : "Disconnected (using the on-device engine)"
+        if forget {
+            try? keychain.delete("zmf.auth.remote.pairing")
+            UserDefaults.standard.removeObject(forKey: "zmf.remote.host")
+        }
+        Task { await refreshAll() }
+    }
+
     func refreshAll() async {
-        async let s = bridge.call("settings.get")
-        async let sv = bridge.call("servers.list")
-        async let pl = bridge.call("players.list")
-        async let ac = bridge.call("accounts.list")
-        async let se = bridge.call("season.list")
+        async let s = rpc("settings.get")
+        async let sv = rpc("servers.list")
+        async let pl = rpc("players.list")
+        async let ac = rpc("accounts.list")
+        async let se = rpc("season.list")
         settings = (try? await s) ?? settings
         servers = (try? await sv)?.array ?? servers
         players = (try? await pl)?.array ?? players
@@ -255,13 +331,14 @@ final class AppModel: ObservableObject {
     }
 
     func refreshDashboard() async {
-        guard bridge.isConnected else { return }
-        if let d = try? await bridge.call("engine.dashboard", timeout: 10) {
+        guard engineReachable else { return }
+        if let d = try? await rpc("engine.dashboard", timeout: 10) {
             dashboard = d
             emergencyStopped = d["emergencyStop"].bool ?? false
             for a in d["activities"].array { if let id = a["playerId"].string { agentStatus[id] = (agentStatus[id] ?? [:]).merging(a.object) } }
         }
-        if let st = try? await bridge.call("season.standings", timeout: 10) { standings = st.array }
+        if let st = try? await rpc("season.standings", timeout: 10) { standings = st.array }
+        if let sp = try? await rpc("speed.state", timeout: 10) { speedState = sp }
     }
 
     var activeSeason: JSONValue? {

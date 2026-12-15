@@ -42,9 +42,14 @@ test('backup restore requires explicit approval, backs up the current save first
   const rpc = e.rpc()
   const b = rpc['backup.create']({ label: 'before-moon' })
   rpc['players.save']({ id: 'ply_a', characterName: 'Asher', personality: 'changed after the backup' })
+  let disconnects = 0
+  const realDisconnect = e.clients.disconnectAll.bind(e.clients)
+  e.clients.disconnectAll = async (...a) => { disconnects++; return realDisconnect(...a) }
   await assert.rejects(rpc['backup.restore']({ name: b.name }), /Approve it explicitly/)
+  await assert.rejects(rpc['backup.restore']({ name: 'nope', approve: true, confirmName: 'nope' }), /unknown backup/)
   await assert.rejects(rpc['backup.restore']({ name: b.name, approve: true, confirmName: 'other' }), /confirm the backup name/)
   assert.equal(e.players[0].personality, 'changed after the backup')
+  assert.equal(disconnects, 0, 'a refused restore must not disconnect anyone')
   const r = await rpc['backup.restore']({ name: b.name, approve: true, confirmName: b.name })
   assert.equal(r.reloaded, true)
   assert.equal(reloaded.players[0].personality, 'edited by me')

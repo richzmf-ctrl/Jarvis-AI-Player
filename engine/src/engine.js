@@ -871,6 +871,7 @@ export class Engine {
         e.saveLife(); return e.life.options
       },
       'life.propose': ({ name, members, home, by }) => { const pr = e.life.propose({ name, members, home, by: by || (e.season()?.humans || e.settings.humans)[0], day: e.gameDay() }); e.saveLife(); return pr },
+      'life.proposals': () => [...(e.life.proposals?.values() || [])].slice(-50).reverse(),
       'life.answer': ({ proposalId, name, accept }) => {
         if (e.playerByName(name)) throw new Error('AI players answer for themselves in game')
         const r = e.life.answer(proposalId, name, !!accept, e.gameDay()); e.saveLife(); return r
@@ -1024,9 +1025,10 @@ export class Engine {
       'backup.create': ({ label }) => { e.saveAll(); return createBackup(e.dataDir, label || 'manual') },
       // Explicit approval and the exact backup name are required; the current save is backed up first.
       'backup.restore': async ({ name, approve, confirmName }) => {
+        if (approve !== true || confirmName !== name) throw new Error('Restoring replaces the current civilisation. Approve it explicitly and confirm the backup name.')
+        if (!listBackups(e.dataDir).some(b => b.name === name)) throw new Error('unknown backup')
         for (const id of [...e.agents.keys()]) e.stopAgent(id)
         await e.clients.disconnectAll('restoring a backup').catch(() => {})
-        if (approve !== true || confirmName !== name) throw new Error('Restoring replaces the current civilisation. Approve it explicitly and confirm the backup name.')
         e.saveAll(); e.stopFeeds(); e.store.freeze()
         const r = restoreBackup(e.dataDir, { name, approve, confirmName })
         // The host starts a fresh engine on the restored files (main.js / the Windows runtime).
