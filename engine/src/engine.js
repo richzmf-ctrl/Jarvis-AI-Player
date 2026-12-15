@@ -6,7 +6,7 @@ import { JsonStore } from './util/store.js'
 import { logger, recentLogs, setLogSink } from './util/log.js'
 import { newId, sleep } from './util/ids.js'
 import { AccountManager, bridgeKeychain, memoryKeychain } from './accounts.js'
-import { defaultServerProfile, probeServer, permissionProblem, HOSTING_NOTES } from './servers.js'
+import { defaultServerProfile, probeServer, permissionProblem, HOSTING_NOTES, rconKeyFor } from './servers.js'
 import { LiveVerification, supportedVersions, PRIMARY_TARGET } from './compat.js'
 import { ClientManager } from './client/clientManager.js'
 import { maxHealthOf } from './client/virtualClient.js'
@@ -38,6 +38,8 @@ import { OneBlockState, presetDefinition, PRESET_ID as ONEBLOCK_PRESET, UNIVERSE
 import { garmentsFromItems } from './oneblock/items.js'
 import { loadCurrencies, loadAges, readJSON } from './content/index.js'
 import { POV_PROFILES } from './render/povProfiles.js'
+import { Rcon, engineCommandAllowed } from './server/rcon.js'
+import { ChronosSpeed, buildPauseMs, PACE_MS } from './server/speed.js'
 
 export const ENGINE_VERSION = '0.2.0'
 const log = logger('engine')
@@ -121,11 +123,50 @@ export class Engine {
     this.wardrobe = new WardrobeBook(); this.wardrobe.load(this.store.read('wardrobe', null))
     this.chronicles = new Map()
     this._seenServerMsgs = new Map()
+    // Universal Chronos speed controller: administrator-only, over RCON, started by the user.
+    this._rconConn = null; this._humans = ''
+    this.speed = new ChronosSpeed({
+      getRcon: () => this._rcon(),
+      humansOnline: () => this.humansOnline(),
+      record: ev => { this.chronicle()?.add(ev); this.store.writeSoon('speed', () => this.speed.toJSON()) },
+      state: this.store.read('speed', undefined)
+    })
+    this.speed.on('change', v => this.emit('speed.state', v))
     this._wireClients()
     if (bridge) setLogSink(e => { if (e.level !== 'debug') bridge.emitEvent('log', e) })
   }
 
   emit (name, data) { this.bridge?.emitEvent(name, data) }
+
+  // Human players currently seen on the server by any online AI player: everyone who is not one of
+  // this app's AI characters.
+  humansOnline () {
+    const names = new Set()
+    for (const c of this.clients.online()) for (const n of Object.keys(c.bot?.players || {})) if (!this.playerByName(n)) names.add(n)
+    return [...names].sort()
+  }
+
+  buildPause () { return buildPauseMs(this.settings.buildPace, this.speed.state.applied.construction) }
+
+  // RCON connection to the active server. Only for servers the user marked as administered by them;
+  // the password comes from the keychain. Never handed to agents.
+  async _rcon (serverId = this.settings.activeServerId) {
+    const s = this.server(serverId)
+    if (!s) throw new Error('no server selected')
+    if (s.hosting === 'aternos') throw new Error('Aternos does not provide RCON, so speed control is not available there. The world runs at normal speed.')
+    if (!s.rcon?.enabled) throw new Error('RCON is not enabled for this server profile. Enable it in Server Manager (enable-rcon=true in server.properties).')
+    if (!s.rcon.administrator) throw new Error('Speed control requires administrator access: confirm in Server Manager that you administer this server.')
+    const host = s.rcon.host || s.address
+    const key = `${serverId}|${host}|${s.rcon.port}`
+    if (this._rconConn?.key === key && this._rconConn.rcon.sock) return this._rconConn.rcon
+    this._rconConn?.rcon.close()
+    const password = await this.accounts.keychain.get(rconKeyFor(serverId))
+    if (!password) throw new Error('No RCON password saved for this server.')
+    const rcon = new Rcon({ host, port: s.rcon.port, password })
+    await rcon.connect()
+    this._rconConn = { key, rcon }
+    return rcon
+  }
 
   // ---------------- persistence ----------------
   saveSettings () { this.store.write('settings', this.settings) }
@@ -361,7 +402,8 @@ export class Engine {
       chatLimiter: this.chatLimiter,
       isHuman: (name) => (self.settings.humans || []).includes(name) || (self.season()?.humans || []).includes(name) || !self.playerByName(name),
       modelReady: () => self.model.ready,
-      reasoningScale: () => self.settings.reasoningScale * (self.scheduler.thermal === 'serious' ? 2 : self.scheduler.thermal === 'critical' ? 4 : 1),
+      aiPaused: () => self.speed.state.applied.ai === 0,
+      reasoningScale: () => self.settings.reasoningScale / Math.max(self.speed.state.applied.ai || 1, 0.25) * (self.scheduler.thermal === 'serious' ? 2 : self.scheduler.thermal === 'critical' ? 4 : 1),
       maxHealth: (playerId) => { const b = self.clients.get(playerId)?.bot; return b ? maxHealthOf(b) : 20 },
       lastDeathMessageFor: (name) => self.lifesteal.lastDeathMessageFor(name),
       isEliminated: (name) => self.lifesteal.isEliminated(name),
@@ -369,6 +411,7 @@ export class Engine {
       services: (playerId) => ({
         jobs: self.jobs,
         civ: self.civ,
+        buildPace: () => self.buildPause(),
         farms: self.farmsService(),
         era: () => self.oneblock.state.age,
         resourcesMissing: (name, items) => { for (const [item, n] of Object.entries(items)) self.jobs.post({ title: `Bring ${n} ${item.replace('minecraft:', '')} to ${name}`, kind: 'gather', item: item.replace('minecraft:', ''), count: n, postedBy: name, verify: { type: 'inventory', count: n } }) },
@@ -597,6 +640,8 @@ export class Engine {
           if (p.entity && !this.playerByName(p.username)) this.map.updatePosition(p.username, p.entity.position, c.bot.game?.dimension, { ai: false })
         }
       }
+      const humans = this.humansOnline().join(',')
+      if (humans !== this._humans) { this._humans = humans; this.speed.onHumans().catch(err => { this.speed.state.lastError = err.message }) }
       this.emit('clients.snapshot', snaps)
       const tiles = this.map.flushTiles()
       if (tiles.length) this.emit('map.tiles', tiles)
@@ -604,6 +649,10 @@ export class Engine {
     }, 1000 / this.settings.snapshotHz))
     this._startPovTimer()
     this.timers.push(setInterval(() => this.chronosTick().catch(() => {}), 30000))
+    this.timers.push(setInterval(() => {
+      if (this.speed.state.applied.world === 1 && !this.speed.state.throttledTo) return
+      this.speed.sample().then(m => this.emit('speed.sample', m)).catch(err => { this.speed.state.lastError = err.message })
+    }, 15000))
     this.timers.push(setInterval(() => { try { this._observeInventories() } catch {} }, 5000))
     this.timers.push(setInterval(() => {
       const r = this.economy.checkpoint()
@@ -665,6 +714,7 @@ export class Engine {
       'settings.set': (patch) => {
         const allowed = Object.keys(DEFAULT_SETTINGS)
         if ('povProfile' in patch && !POV_PROFILES[patch.povProfile]) throw new Error(`unknown POV profile ${patch.povProfile}`)
+        if ('buildPace' in patch && !(patch.buildPace in PACE_MS)) throw new Error(`buildPace must be one of ${Object.keys(PACE_MS).join(', ')}`)
         if ('earthPlacement' in patch && !['atlas', 'true'].includes(patch.earthPlacement)) throw new Error('earthPlacement must be atlas or true')
         if ('earthPlacement' in patch && patch.earthPlacement !== e.settings.earthPlacement && e.buildLedger.placed.size) throw new Error('Earth placement cannot change after blocks have been placed: the placed blocks would no longer match their regions.')
         const before = e.settings.povHz
@@ -685,6 +735,29 @@ export class Engine {
         if (!e.settings.activeServerId) { e.settings.activeServerId = prof.id; e.saveSettings() }
         e.saveServers(); return prof
       },
+      'rcon.configure': async ({ serverId, enabled, host, port, administrator, password }) => {
+        const s = e.server(serverId); if (!s) throw new Error('unknown server')
+        s.rcon = { enabled: !!enabled, host: host ? String(host).trim() : null, port: port ? Number(port) : 25575, administrator: !!administrator }
+        if (typeof password === 'string' && password) await e.accounts.keychain.set(rconKeyFor(serverId), password)
+        e._rconConn?.rcon.close(); e._rconConn = null
+        e.saveServers()
+        return { ...s.rcon, passwordSaved: !!(await e.accounts.keychain.get(rconKeyFor(serverId))) }
+      },
+      'rcon.forgetPassword': async ({ serverId }) => { await e.accounts.keychain.delete(rconKeyFor(serverId)); e._rconConn?.rcon.close(); e._rconConn = null; return true },
+      'rcon.test': async ({ serverId }) => { const r = await e._rcon(serverId); return { list: (await r.command('list')).trim(), tick: (await r.command('tick query')).trim() } },
+      // The administrator's own console (typed by the user in the app). Logged to the chronicle.
+      'rcon.command': async ({ serverId, command }) => {
+        const r = await e._rcon(serverId)
+        const out = await r.command(String(command))
+        e.chronicle()?.add({ type: 'console', text: `Administrator ran /${String(command).replace(/^\//, '').slice(0, 200)}`, source: 'user' })
+        return { output: out, engineCommand: engineCommandAllowed(String(command).replace(/^\//, '')) }
+      },
+
+      'speed.state': () => e.speed.view(),
+      'speed.set': async (p) => { const v = await e.speed.set(p || {}); e.store.writeSoon('speed', () => e.speed.toJSON()); return v },
+      'speed.sample': () => e.speed.sample(),
+      'speed.restore': async () => { const v = await e.speed.restoreNormal(); e.store.writeSoon('speed', () => e.speed.toJSON()); return v },
+
       'servers.remove': ({ id }) => { e.servers = e.servers.filter(s => s.id !== id); e.saveServers(); return true },
       'servers.select': ({ id }) => { if (!e.server(id)) throw new Error('unknown server'); e.settings.activeServerId = id; e.saveSettings(); return true },
       'servers.probe': async ({ id }) => {
@@ -897,7 +970,7 @@ export class Engine {
         e.agents.get(playerId)?.pause()
         try {
           const plan = makePlan(tileLayout(bp, tx, tz), { x: 0, y: 0, z: 0 }, { isSolidAt: (x, y, z) => bot.blockAt(new Vec3(x, y, z))?.boundingBox === 'block', existing: (x, y, z) => bot.blockAt(new Vec3(x, y, z))?.name })
-          const res = await new PlanExecutor(bot).run(plan)
+          const res = await new PlanExecutor(bot, { pace: () => e.buildPause() }).run(plan)
           const n = e.buildLedger.recordResults(id, res.results, e.player(playerId)?.characterName)
           e.buildLedger.verify((x, y, z) => bot.blockAt(new Vec3(x, y, z))?.name ?? null)
           e.store.writeSoon('earth', () => ({ placement: e.settings.earthPlacement, ledger: e.buildLedger.toJSON() }))

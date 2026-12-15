@@ -314,6 +314,7 @@ export class AgentRuntime extends EventEmitter {
   _plannerTick () {
     if (this.paused || !this.bot?.entity || !this.client.isOnline || this.client.state === 'dead') return
     if (this.current || this.state.mode === 'thinking') return
+    if (this.ctx.aiPaused?.()) return // Universal Chronos AI subsystem at 0×
     const interval = this.profile.reasoningIntervalSec * 1000 * this.ctx.reasoningScale()
     if (Date.now() - this.lastThinkAt < Math.min(interval, 8000) && this.state.lastResult) return
     this.lastThinkAt = Date.now()

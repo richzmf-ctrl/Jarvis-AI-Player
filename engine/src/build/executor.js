@@ -31,8 +31,10 @@ export function builderMovements (bot) {
 }
 
 export class PlanExecutor {
-  constructor (bot, { reach = 4.2, log = () => {} } = {}) {
-    this.bot = bot; this.reach = reach; this.log = log
+  // pace(): milliseconds to wait after each block placed so a build can be watched, or null while
+  // construction is paused (0×). Read before every action so speed changes apply mid-build.
+  constructor (bot, { reach = 4.2, log = () => {}, pace = () => 0 } = {}) {
+    this.bot = bot; this.reach = reach; this.log = log; this.pace = pace
     this.stats = { placed: 0, poured: 0, tilled: 0, planted: 0, consumed: {} }
     if (bot.pathfinder) bot.pathfinder.setMovements(builderMovements(bot))
   }
@@ -156,7 +158,10 @@ export class PlanExecutor {
     this.keepClear = plan.keepClear || []
     for (let i = 0; i < plan.actions.length; i++) {
       const a = plan.actions[i]
+      while (this.pace() === null) await sleep(500)
       const r = await this[a.kind](a)
+      const wait = r === 'ok' ? this.pace() : 0
+      if (wait) await sleep(wait)
       results.push({ ...a, result: r })
       onProgress({ index: i + 1, total: plan.actions.length, action: a, result: r })
       if (r.startsWith('missing:') && stopOnMissing) return { done: false, results, stopReason: r, stats: this.stats }

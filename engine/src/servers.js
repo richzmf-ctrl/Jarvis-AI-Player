@@ -46,10 +46,20 @@ export function defaultServerProfile (input = {}) {
       pvpAllowed: !!input.permission?.pvpAllowed,
       confirmedAt: input.permission?.confirmedAt || null
     },
+    // RCON is optional and only for servers the user administers. The password lives in the keychain
+    // under rconKeyFor(id), never in this profile.
+    rcon: {
+      enabled: !!input.rcon?.enabled,
+      host: input.rcon?.host ? String(input.rcon.host).trim() : null, // null = the server address
+      port: input.rcon?.port ? Number(input.rcon.port) : 25575,
+      administrator: !!input.rcon?.administrator // the user confirms they administer this server
+    },
     lastStatus: input.lastStatus || null,
     createdAt: input.createdAt || Date.now()
   }
 }
+
+export const rconKeyFor = serverId => `rcon:${serverId}`
 
 export function permissionProblem (profile) {
   if (!profile.permission?.ownerApproved) return 'Confirm that the server owner allows autonomous AI players.'

@@ -1,0 +1,89 @@
+{
+  "minecraft": "26.4",
+  "protocol": 778,
+  "when": "2026-12-15T20:04:21.550Z",
+  "results": [
+    {
+      "id": "S1",
+      "status": "passed",
+      "detail": {
+        "refusals": [
+          "rcon disabled",
+          "not administrator",
+          "wrong password",
+          "aternos"
+        ],
+        "list": "There are 1 of a max of 12 players online: Asher"
+      }
+    },
+    {
+      "id": "S2",
+      "status": "passed",
+      "detail": {
+        "strictCap": 3,
+        "engineeringTarget": 200,
+        "measuredTicksPerSecond": 200,
+        "serverMsPerTick": 0.4,
+        "achievedMultiplier": 9.98,
+        "clientPackets": [
+          {
+            "t": 1797365049741,
+            "rate": 200,
+            "frozen": false
+          },
+          {
+            "t": 1797365052378,
+            "rate": 200,
+            "frozen": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "S3",
+      "status": "passed",
+      "detail": {
+        "heldTo": 1,
+        "humanClientPackets": [
+          {
+            "ms": 0,
+            "rate": 200
+          },
+          {
+            "ms": 11,
+            "rate": 20
+          }
+        ],
+        "restoredTo": 10,
+        "note": "Zachary is a scripted stand-in for a human player."
+      }
+    },
+    {
+      "id": "S4",
+      "status": "passed",
+      "detail": {
+        "frozen": true,
+        "restored": 20
+      }
+    },
+    {
+      "id": "S5",
+      "status": "passed",
+      "detail": {
+        "requested": 100,
+        "measuredMultipliers": [
+          7.74,
+          10.14
+        ],
+        "msPerTick": [
+          4.6,
+          6.2,
+          5
+        ],
+        "throttledTo": 5,
+        "appliedAfter": 5,
+        "load": "test datapack: 30,000 scoreboard operations per tick (fixture)"
+      }
+    }
+  ]
+}

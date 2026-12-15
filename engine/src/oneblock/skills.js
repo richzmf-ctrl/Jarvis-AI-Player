@@ -71,7 +71,7 @@ export async function buildFarm (c, design, x, y, z, signal) {
     c.services?.resourcesMissing?.(c.name, Object.fromEntries(missing))
     return false
   }
-  const ex = new PlanExecutor(bot)
+  const ex = new PlanExecutor(bot, { pace: () => c.services?.buildPace?.() ?? 0 })
   const res = await ex.run(plan)
   const record = c.services?.farms?.record?.({ id: `${design}@${x},${y},${z}`, design, origin, builtBy: c.name, done: res.done, stats: res.stats })
   if (!res.done) { skills.log(bot, `${farm.name}: build stopped (${res.stopReason || res.failed?.[0]?.result}).`); return false }
