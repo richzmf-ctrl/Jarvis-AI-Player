@@ -1,0 +1,67 @@
+{
+  "minecraft": "26.4",
+  "protocol": 778,
+  "when": "2026-12-15T20:12:34.021Z",
+  "results": [
+    {
+      "id": "C1",
+      "status": "passed",
+      "detail": {
+        "household": "Riverside",
+        "members": [
+          "Asher",
+          "Kai"
+        ],
+        "bedsObserved": 3,
+        "reserve": "16 bread",
+        "citizen": "Wren",
+        "dna": {
+          "intelligence": 8,
+          "pvpSkill": 3,
+          "buildingSkill": 8,
+          "survivalSkill": 7,
+          "exploration": 5,
+          "sociability": 7,
+          "loyalty": 9,
+          "riskTolerance": 2,
+          "leadership": 5,
+          "negotiation": 5
+        }
+      }
+    },
+    {
+      "id": "C2",
+      "status": "passed",
+      "detail": {
+        "mannequin": "zmf.cit.3",
+        "invulnerable": true,
+        "scaleInfant": 0.45,
+        "scaleChild": 0.6,
+        "days": [
+          0,
+          2
+        ],
+        "dangerousWorkAllowed": false,
+        "census": {
+          "founders": {
+            "total": 5,
+            "online": 1,
+            "note": "AI players, each a separately authorised Minecraft account."
+          },
+          "humans": {
+            "known": 1,
+            "online": 0
+          },
+          "citizens": {
+            "tierA": 1,
+            "tierB": 0,
+            "tierC": 0,
+            "note": "Citizens have no accounts. Tier A are mannequins confirmed in the world; Tier B are saved records only; Tier C is a head count."
+          },
+          "households": 1,
+          "remembered": 0
+        }
+      }
+    }
+  ]
+}

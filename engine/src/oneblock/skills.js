@@ -169,4 +169,10 @@ export async function castVote (c, candidate, reason) {
   try { civ.vote(e.id, c.name, candidate, reason); skills.log(c.bot, `Voted for ${candidate}.`); return true } catch (err) { skills.log(c.bot, err.message); return false }
 }
 
+export async function answerHousehold (c, proposalId, accept) {
+  const life = c.services?.life
+  if (!life) { skills.log(c.bot, 'Households are not available.'); return false }
+  try { const pr = life.answer(proposalId, c.name, accept); skills.log(c.bot, accept ? (pr.status === 'formed' ? `We are now ${pr.name || 'a household'}.` : 'I accepted the household proposal.') : 'I declined the household proposal.'); return true } catch (err) { skills.log(c.bot, err.message); return false }
+}
+
 export function farmDesignIds () { return readJSON('farms/farms.json').farms.map(f => f.id) }

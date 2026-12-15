@@ -34,12 +34,13 @@ import { regions as earthRegions, loadBlueprint, tileLayout, tileCount, BuildLed
 import { ATTRIBUTION as GEO_ATTRIBUTION } from './earth/geo.js'
 import { makePlan } from './build/planner.js'
 import { PlanExecutor, verifyProduction } from './build/executor.js'
-import { OneBlockState, presetDefinition, PRESET_ID as ONEBLOCK_PRESET, UNIVERSE_PRESET_ID, isOneBlockPreset, ROLES as ONEBLOCK_ROLES } from './oneblock/season.js'
+import { OneBlockState, presetDefinition, isOneBlockPreset, ROLES as ONEBLOCK_ROLES } from './oneblock/season.js'
 import { garmentsFromItems } from './oneblock/items.js'
 import { loadCurrencies, loadAges, readJSON } from './content/index.js'
 import { POV_PROFILES } from './render/povProfiles.js'
 import { Rcon, engineCommandAllowed } from './server/rcon.js'
 import { ChronosSpeed, buildPauseMs, PACE_MS } from './server/speed.js'
+import { LifeDNA, MANNEQUIN_COMMAND } from './society/lifedna.js'
 
 export const ENGINE_VERSION = '0.2.0'
 const log = logger('engine')
@@ -123,6 +124,13 @@ export class Engine {
     this.wardrobe = new WardrobeBook(); this.wardrobe.load(this.store.read('wardrobe', null))
     this.chronicles = new Map()
     this._seenServerMsgs = new Map()
+    this.life = new LifeDNA(); this.life.load(this.store.read('lifedna', null))
+    this._day = this.store.read('gameday', 0) || 0
+    // Saves from before V0.3.0: register the founders and humans of existing One Block seasons.
+    for (const se of this.seasons.filter(x => isOneBlockPreset(x.preset))) {
+      for (const id of se.roster || []) { const pl = this.player(id); if (pl) this.life.addFounder(pl.characterName, pl.traits || {}, { day: this._day }) }
+      for (const h of se.humans || []) this.life.addHuman(h, { day: this._day })
+    }
     // Universal Chronos speed controller: administrator-only, over RCON, started by the user.
     this._rconConn = null; this._humans = ''
     this.speed = new ChronosSpeed({
@@ -145,6 +153,39 @@ export class Engine {
     for (const c of this.clients.online()) for (const n of Object.keys(c.bot?.players || {})) if (!this.playerByName(n)) names.add(n)
     return [...names].sort()
   }
+
+  // Current in-game day as an online AI player sees it (the last known day while nobody is online).
+  gameDay () {
+    const d = this.clients.online().map(c => c.bot?.time?.day).find(x => Number.isFinite(x))
+    if (Number.isFinite(d) && d !== this._day) { this._day = d; this.store.writeSoon('gameday', () => this._day) }
+    return this._day
+  }
+
+  saveLife () { this.store.writeSoon('lifedna', () => this.life.toJSON()) }
+
+  // Shows Tier A citizens as mannequins. Needs the administrator RCON connection; only the fixed,
+  // validated mannequin templates are sent. A citizen counts as rendered only after the server
+  // confirms the entity exists.
+  async renderCitizens () {
+    const rcon = await this._rcon()
+    const day = this.gameDay()
+    const want = this.life.wantRendered()
+    const out = []
+    for (const [i, p] of want.entries()) {
+      const h = this.life.households.get(p.householdId)
+      if (!h?.home) { out.push({ name: p.name, rendered: false, reason: 'household has no home' }); continue }
+      const pos = { x: h.home.x + 1 + (i % 3), y: h.home.y, z: h.home.z + 1 + Math.floor(i / 3) % 3 }
+      const cmds = [`forceload add ${Math.floor(pos.x)} ${Math.floor(pos.z)}`, ...this.life.mannequinCommands(p, pos, day)]
+      for (const c of cmds) { if (!MANNEQUIN_COMMAND.test(c)) throw new Error('refused citizen command'); await rcon.command(c) }
+      const found = /Count: 1\b/.test(await rcon.command(`execute if entity @e[type=minecraft:mannequin,tag=${p.entityTag}]`))
+      this.life.markRendered(p.name, found)
+      out.push({ name: p.name, rendered: found, at: pos })
+    }
+    this.saveLife()
+    return { citizens: out, census: this.census() }
+  }
+
+  census () { const ai = this.clients.online().map(c => this.player(c.playerId)?.characterName).filter(Boolean); return this.life.census({ humansOnline: this.humansOnline(), foundersOnline: ai }) }
 
   buildPause () { return buildPauseMs(this.settings.buildPace, this.speed.state.applied.construction) }
 
@@ -184,6 +225,9 @@ export class Engine {
     this.store.write('earth', { placement: this.settings.earthPlacement, ledger: this.buildLedger.toJSON() })
     this.store.write('farms', this.farms)
     this.store.write('wardrobe', this.wardrobe.toJSON())
+    this.store.write('lifedna', this.life.toJSON())
+    this.store.write('speed', this.speed.toJSON())
+    this.store.write('gameday', this._day)
     for (const m of this.memories.values()) m.flush()
   }
 
@@ -412,6 +456,7 @@ export class Engine {
         jobs: self.jobs,
         civ: self.civ,
         buildPace: () => self.buildPause(),
+        life: { answer: (id, name, accept) => { const r = self.life.answer(id, name, accept, self.gameDay()); self.saveLife(); self.chronicle()?.add({ type: 'family', text: `${name} ${accept ? 'accepted' : 'declined'} household proposal ${id}${r.status === 'formed' ? ' — household formed' : ''}`, source: 'engine', data: { via: 'answerHousehold action' } }); return r } },
         farms: self.farmsService(),
         era: () => self.oneblock.state.age,
         resourcesMissing: (name, items) => { for (const [item, n] of Object.entries(items)) self.jobs.post({ title: `Bring ${n} ${item.replace('minecraft:', '')} to ${name}`, kind: 'gather', item: item.replace('minecraft:', ''), count: n, postedBy: name, verify: { type: 'inventory', count: n } }) },
@@ -429,7 +474,8 @@ export class Engine {
       const name = this.player(playerId)?.characterName
       const open = this.jobs.list('open').slice(0, 5).map(j => `${j.id}: ${j.title}`)
       const el = this.civ.elections.find(x => x.status === 'open')
-      return [this.oneblock.context(name), open.length ? `Open jobs: ${open.join('; ')}.` : '', el ? `Election open for ${el.office}: candidates ${el.candidates.join(', ')}.` : ''].filter(Boolean).join(' ')
+      const hp = this.life.openProposalsFor(name).map(p => `${p.id} from ${p.by}: live together as ${p.name || 'a household'} with ${p.members.filter(m => m !== name).join(', ')} (answer with answerHousehold)`)
+      return [this.oneblock.context(name), hp.length ? `Household proposals: ${hp.join('; ')}.` : '', open.length ? `Open jobs: ${open.join('; ')}.` : '', el ? `Election open for ${el.office}: candidates ${el.candidates.join(', ')}.` : ''].filter(Boolean).join(' ')
     }
     const me = this.clients.get(playerId)?.bot?.username
     const standings = this.lifesteal.standings().slice(0, 8).map(p => `${p.name}${p.hearts != null && p.name === me ? ` ${p.hearts} hearts` : ''} K${p.kills}/D${p.deaths}${p.eliminated ? ' (eliminated)' : ''}`)
@@ -500,6 +546,9 @@ export class Engine {
     }
     for (const n of def.founders) this.civ.addCitizen(n, { profession: def.roles[n]?.profession || 'laborer' })
     for (const h of def.humans) this.civ.addCitizen(h, { human: true })
+    for (const n of def.founders) this.life.addFounder(n, this.players.find(p => p.characterName === n)?.traits || {}, { day: this.gameDay() })
+    for (const h of def.humans) this.life.addHuman(h, { day: this.gameDay() })
+    this.saveLife()
     this.saveSeasons(); this.saveAll()
     return s
   }
@@ -650,6 +699,11 @@ export class Engine {
     this._startPovTimer()
     this.timers.push(setInterval(() => this.chronosTick().catch(() => {}), 30000))
     this.timers.push(setInterval(() => {
+      const ch = this.life.advance(this.gameDay())
+      if (ch.length) { this.saveLife(); for (const c of ch) this.chronicle()?.add({ type: 'family', text: c.departed ? `${c.name} is remembered` : `${c.name} grew from ${c.from} to ${c.to}`, source: 'engine', data: { gameDay: this._day } }) }
+      if (ch.some(c => this.life.people.get(c.name)?.tier === 'A')) this.renderCitizens().catch(() => {})
+    }, 60000))
+    this.timers.push(setInterval(() => {
       if (this.speed.state.applied.world === 1 && !this.speed.state.throttledTo) return
       this.speed.sample().then(m => this.emit('speed.sample', m)).catch(err => { this.speed.state.lastError = err.message })
     }, 15000))
@@ -752,6 +806,43 @@ export class Engine {
         e.chronicle()?.add({ type: 'console', text: `Administrator ran /${String(command).replace(/^\//, '').slice(0, 200)}`, source: 'user' })
         return { output: out, engineCommand: engineCommandAllowed(String(command).replace(/^\//, '')) }
       },
+
+      'life.census': () => e.census(),
+      'life.tree': () => e.life.tree(),
+      'life.events': ({ limit }) => e.life.events.slice(-(limit || 200)),
+      'life.options': (o = {}) => {
+        if ('immortalFounders' in o) e.life.options.immortalFounders = !!o.immortalFounders
+        if ('naturalLifespanDays' in o) { const n = Number(o.naturalLifespanDays); if (!(n === 0 || (n >= 60 && n <= 100000))) throw new Error('lifespan must be 0 (off) or at least 60 game days'); e.life.options.naturalLifespanDays = n }
+        if ('tierALimit' in o) { const n = Number(o.tierALimit); if (!(n >= 0 && n <= 64)) throw new Error('tierALimit must be 0 to 64'); e.life.options.tierALimit = n }
+        e.saveLife(); return e.life.options
+      },
+      'life.propose': ({ name, members, home, by }) => { const pr = e.life.propose({ name, members, home, by: by || (e.season()?.humans || e.settings.humans)[0], day: e.gameDay() }); e.saveLife(); return pr },
+      'life.answer': ({ proposalId, name, accept }) => {
+        if (e.playerByName(name)) throw new Error('AI players answer for themselves in game')
+        const r = e.life.answer(proposalId, name, !!accept, e.gameDay()); e.saveLife(); return r
+      },
+      'life.setHome': ({ householdId, x, y, z }) => { const h = e.life.households.get(householdId); if (!h) throw new Error('unknown household'); h.home = { x: Math.floor(x), y: Math.floor(y), z: Math.floor(z) }; e.saveLife(); return h },
+      'life.welcome': ({ householdId, name, playerId }) => {
+        const h = e.life.households.get(householdId); if (!h?.home) throw new Error('the household needs a home first')
+        const bot = e.clients.get(playerId)?.bot || e.clients.online()[0]?.bot
+        if (!bot) throw new Error('an AI player must be online to check the home')
+        const { Vec3 } = e._vec3()
+        const bedIds = Object.values(bot.registry.blocksByName).filter(b => /_bed$/.test(b.name)).map(b => b.id)
+        const beds = bot.findBlocks({ matching: bedIds, point: new Vec3(h.home.x, h.home.y, h.home.z), maxDistance: 8, count: 64 }).filter(p => bot.blockAt(p)?.getProperties?.().part === 'head').length
+        const foods = [['bread', 16], ['baked_potato', 16], ['cooked_beef', 10], ['cooked_porkchop', 10], ['carrot', 24]]
+        let reservation = null
+        if (beds > h.adults.length + h.children.length) {
+          for (const [item, count] of foods) { const r = e.resources.reserve({ item, count, by: h.name, purpose: 'food reserve for a new citizen' }); if (r.ok) { reservation = r.reservation; break } }
+        }
+        try {
+          const c = e.life.welcomeChild({ householdId, name, day: e.gameDay(), checks: { beds, reservation } })
+          e.chronicle()?.add({ type: 'family', text: `${h.name} welcomed ${c.name} (${reservation.count} ${reservation.item} set aside)`, source: 'server data' })
+          e.saveLife(); e.store.writeSoon('resources', () => e.resources.toJSON())
+          return { citizen: c, beds, reservation }
+        } catch (err) { if (reservation) e.resources.release(reservation.id); throw err }
+      },
+      'life.render': () => e.renderCitizens(),
+      'life.advance': () => { const ch = e.life.advance(e.gameDay()); e.saveLife(); return ch },
 
       'speed.state': () => e.speed.view(),
       'speed.set': async (p) => { const v = await e.speed.set(p || {}); e.store.writeSoon('speed', () => e.speed.toJSON()); return v },

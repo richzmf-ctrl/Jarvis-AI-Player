@@ -8,7 +8,7 @@
 // Most actions are thin wrappers over MindCraft's skills.js (vendored unmodified, MIT). Actions
 // marked `source: 'zmf'` are ZMF compositions built from those skills.
 import { skills, world } from '../mindcraftBridge.js'
-import { mineOneBlock, buildFarm, dressFor, tailorGarment, mintCoins, claimJob, finishJob, castVote, farmDesignIds } from '../oneblock/skills.js'
+import { mineOneBlock, buildFarm, dressFor, tailorGarment, mintCoins, claimJob, finishJob, castVote, answerHousehold, farmDesignIds } from '../oneblock/skills.js'
 import { loadCurrencies } from '../content/index.js'
 import { buildShelter, gatherWood, craftWoodenTools, upgradeToStoneTools, getFood, cookFood, explore, mineOre, organizeStorage, buildWall, buildFromPlan } from './composite.js'
 
@@ -97,6 +97,7 @@ export const ACTIONS = [
   { name: 'claimJob', cat: 'cooperation', desc: 'Take a job from the job board.', params: [p.text('job', 'job id', 16)], requires: 'oneblock', source: 'zmf', run: (c, a) => claimJob(c, a.job) },
   { name: 'finishJob', cat: 'cooperation', desc: 'Report a claimed job as done (checked against your inventory or the world).', params: [p.text('job', 'job id', 16)], requires: 'oneblock', source: 'zmf', run: (c, a) => finishJob(c, a.job) },
   { name: 'castVote', cat: 'cooperation', desc: 'Vote in the open election.', params: [p.player('candidate', 'candidate'), p.text('reason', 'why', 100)], requires: 'oneblock', source: 'zmf', run: (c, a) => castVote(c, a.candidate, a.reason) },
+  { name: 'answerHousehold', cat: 'family', desc: 'Accept or decline a proposal to live together as a household.', params: [p.text('proposal', 'proposal id', 16), p.enumOf('answer', 'answer', ['accept', 'decline'])], requires: 'oneblock', source: 'zmf', run: (c, a) => answerHousehold(c, a.proposal, a.answer === 'accept') },
   { name: 'setGoal', cat: 'planning', desc: 'Set your long-term goal.', params: [p.text('goal', 'goal', 120)], run: (c, a) => c.setGoal(a.goal) },
   { name: 'idle', cat: 'planning', desc: 'Do nothing for now.', params: [], run: async () => true }
 ]
