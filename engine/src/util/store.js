@@ -29,7 +29,11 @@ export class JsonStore {
     }
   }
 
+  // After a backup restore the old engine must never write again (its memory is stale).
+  freeze () { this.frozen = true; for (const t of this._timers.values()) clearTimeout(t); this._timers.clear() }
+
   write (name, value) {
+    if (this.frozen) return
     const target = this.file(name)
     const tmp = target + '.tmp-' + process.pid
     const fd = fs.openSync(tmp, 'w')
@@ -42,7 +46,7 @@ export class JsonStore {
 
   // Coalesce frequent writes (agent memories change many times a second during combat).
   writeSoon (name, getValue, delayMs = 1500) {
-    if (this._timers.has(name)) return
+    if (this.frozen || this._timers.has(name)) return
     this._timers.set(name, setTimeout(() => {
       this._timers.delete(name)
       try { this.write(name, getValue()) } catch {}

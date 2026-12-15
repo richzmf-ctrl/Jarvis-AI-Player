@@ -26,9 +26,9 @@ test('V0.1.0 saves are backed up and migrated without losing SMP data', () => {
   const dir = v01DataDir()
   const before = fs.readFileSync(path.join(dir, 'state', 'players.json'), 'utf8')
   const e = new Engine({ dataDir: dir })
-  assert.equal(ENGINE_VERSION, '0.2.0')
+  assert.equal(ENGINE_VERSION, '0.3.0')
   assert.equal(e.migration.from, 1)
-  assert.equal(e.migration.to, 2)
+  assert.equal(e.migration.to, 3)
   assert.ok(fs.existsSync(path.join(e.migration.backup, 'state', 'players.json')))
   assert.equal(fs.readFileSync(path.join(e.migration.backup, 'state', 'players.json'), 'utf8'), before)
   assert.ok(fs.existsSync(path.join(e.migration.backup, 'journals', 'season_1.jsonl')))
@@ -109,7 +109,7 @@ test('RPC surface: harvest, earth, wardrobe, ages, economy, farms, POV profiles'
   const job = rpc['jobs.post']({ title: 'Bring 8 cobblestone', kind: 'gather', item: 'cobblestone', count: 8, verify: { type: 'inventory', count: 8 } })
   assert.equal(job.postedBy, 'Zachary')
   assert.equal(rpc['resources.resolve']({ item: 'cobblestone', count: 8, requester: 'Theo' }).steps[0].found, 0)
-  assert.equal(rpc['engine.migration']().to, 2)
+  assert.equal(rpc['engine.migration']().to, 3)
 })
 
 test('POV profile sets the POV rate; Earth placement is locked once blocks are placed', () => {

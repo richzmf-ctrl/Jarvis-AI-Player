@@ -21,7 +21,15 @@ async function main () {
     bridge = new Bridge()
     await bridge.connectTcp({ port: Number(args['bridge-port']), token: String(args['bridge-token'] || ''), engineVersion: ENGINE_VERSION })
   }
-  const engine = new Engine({ dataDir, bridge })
+  let engine
+  // After a backup restore the engine is rebuilt from the restored files on the same bridge.
+  const onRestart = async () => {
+    engine = new Engine({ dataDir, bridge, onRestart })
+    if (bridge) bridge.handleAll(engine.rpc())
+    engine.startFeeds()
+    log.info('engine reloaded from a restored backup')
+  }
+  engine = new Engine({ dataDir, bridge, onRestart })
   if (bridge) {
     bridge.handleAll(engine.rpc())
     // The socket can drop when iOS suspends the app and reclaims sockets. Inside nodejs-mobile

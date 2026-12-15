@@ -21,7 +21,7 @@ import { Journal } from './season/journal.js'
 import { evaluate as chronosEvaluate } from './chronos.js'
 import { WorldMap } from './world/worldMap.js'
 import { PovFeed } from './render/povFeed.js'
-import { migrate, listBackups } from './util/migrate.js'
+import { migrate, listBackups, createBackup, restoreBackup } from './util/migrate.js'
 import { InfiniteHarvest } from './harvest/infiniteHarvest.js'
 import { ResourceIQ } from './resources/resourceIQ.js'
 import { EconomyLedger } from './economy/ledger.js'
@@ -44,7 +44,7 @@ import { LifeDNA, MANNEQUIN_COMMAND } from './society/lifedna.js'
 import { WorkMode, WORK_GOALS } from './workmode/workmode.js'
 import { Colonies, COLONY_STAGES, atlas as cosmosAtlas, verifyHabitat } from './cosmos/colonies.js'
 
-export const ENGINE_VERSION = '0.2.0'
+export const ENGINE_VERSION = '0.3.0'
 const log = logger('engine')
 
 const DEFAULT_SETTINGS = {
@@ -75,8 +75,9 @@ class ChatLimiter {
 }
 
 export class Engine {
-  constructor ({ dataDir, bridge = null, keychain, createBot, inferenceBackend } = {}) {
+  constructor ({ dataDir, bridge = null, keychain, createBot, inferenceBackend, onRestart = null } = {}) {
     this.dataDir = dataDir
+    this.onRestart = onRestart
     this.bridge = bridge
     this.store = new JsonStore(path.join(dataDir, 'state'))
     // Back up and migrate older saves before anything is written (never overwrites SMP data).
@@ -1019,6 +1020,20 @@ export class Engine {
       },
 
       'engine.migration': () => ({ ...e.migration, backups: listBackups(e.dataDir) }),
+      'backup.list': () => listBackups(e.dataDir),
+      'backup.create': ({ label }) => { e.saveAll(); return createBackup(e.dataDir, label || 'manual') },
+      // Explicit approval and the exact backup name are required; the current save is backed up first.
+      'backup.restore': async ({ name, approve, confirmName }) => {
+        for (const id of [...e.agents.keys()]) e.stopAgent(id)
+        await e.clients.disconnectAll('restoring a backup').catch(() => {})
+        if (approve !== true || confirmName !== name) throw new Error('Restoring replaces the current civilisation. Approve it explicitly and confirm the backup name.')
+        e.saveAll(); e.stopFeeds(); e.store.freeze()
+        const r = restoreBackup(e.dataDir, { name, approve, confirmName })
+        // The host starts a fresh engine on the restored files (main.js / the Windows runtime).
+        r.reloaded = e.onRestart ? (await e.onRestart(), true) : false
+        e.emit('engine.restored', r)
+        return r
+      },
 
       'season.createOneBlockEarthS1': (p) => e.createOneBlockEarthSeason1(p || {}),
       'season.createOneBlockUniverseS1': (p) => e.createOneBlockUniverseSeason1(p || {}),

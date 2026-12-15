@@ -5,7 +5,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-export const SCHEMA = 2 // 1 = V0.1.0, 2 = V0.2.0
+export const SCHEMA = 3 // 1 = V0.1.0, 2 = V0.2.0, 3 = V0.3.0
 
 const MIGRATIONS = {
   // V0.1.0 → V0.2.0: new documents for One Block Earth; existing documents keep every field.
@@ -24,6 +24,13 @@ const MIGRATIONS = {
     if (changed) { store.write('seasons', seasons); added.push('seasons.preset') }
     const settings = store.read('settings', null)
     if (settings && !settings.povProfile) { settings.povProfile = 'BALANCED'; store.write('settings', settings); added.push('settings.povProfile') }
+    return added
+  },
+  // V0.2.0 → V0.3.0: One Block Universe documents (families, colonies, Work Mode, speed). Existing
+  // documents are untouched; server profiles gain RCON defaults when they are next read.
+  3: (store) => {
+    const added = []
+    for (const name of ['lifedna', 'colonies', 'workmode', 'speed']) if (!fs.existsSync(store.file(name))) { store.write(name, null); added.push(name) }
     return added
   }
 }
@@ -59,8 +66,38 @@ export function migrate ({ dataDir, store, engineVersion, now = () => new Date()
   return result
 }
 
+const SAVED = ['state', 'journals', 'replays', 'chronicle']
+
 export function listBackups (dataDir) {
   const dir = path.join(dataDir, 'backups')
   if (!fs.existsSync(dir)) return []
-  return fs.readdirSync(dir).sort().map(name => ({ name, path: path.join(dir, name) }))
+  return fs.readdirSync(dir).sort().map(name => {
+    const p = path.join(dir, name)
+    let bytes = 0; const walk = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const q = path.join(d, e.name); if (e.isDirectory()) walk(q); else bytes += fs.statSync(q).size } }
+    try { walk(p) } catch {}
+    return { name, path: p, bytes, parts: SAVED.filter(s => fs.existsSync(path.join(p, s))) }
+  })
+}
+
+// Copies the current save into backups/<time>-<label>/.
+export function createBackup (dataDir, label = 'manual', now = () => new Date()) {
+  const name = `${now().toISOString().replace(/[:.]/g, '-')}-${String(label).replace(/[^a-z0-9-]/gi, '').slice(0, 30) || 'manual'}`
+  const dst = path.join(dataDir, 'backups', name)
+  for (const sub of SAVED) { const src = path.join(dataDir, sub); if (fs.existsSync(src)) copyDir(src, path.join(dst, sub)) }
+  return { name, path: dst }
+}
+
+// Restores a backup. The current civilisation is first saved as its own backup, so a restore can
+// itself be undone. Requires the caller to pass approve: true and the backup's exact name.
+export function restoreBackup (dataDir, { name, approve, confirmName }, now = () => new Date()) {
+  if (approve !== true || confirmName !== name) throw new Error('Restoring replaces the current civilisation. Approve it explicitly and confirm the backup name.')
+  const src = path.join(dataDir, 'backups', path.basename(String(name)))
+  if (!fs.existsSync(src)) throw new Error('unknown backup')
+  const safety = createBackup(dataDir, 'before-restore', now)
+  for (const sub of SAVED) {
+    const cur = path.join(dataDir, sub); const from = path.join(src, sub)
+    if (!fs.existsSync(from)) continue
+    fs.rmSync(cur, { recursive: true, force: true }); copyDir(from, cur)
+  }
+  return { restored: name, safetyBackup: safety.name, restartRequired: true }
 }
