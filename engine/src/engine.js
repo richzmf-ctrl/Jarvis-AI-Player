@@ -772,7 +772,7 @@ export class Engine {
       'pov.mesh': ({ playerId, radius, up, down }) => {
         const bot = e.clients.get(playerId || e.povSelected)?.bot
         if (!bot?.entity) throw new Error('player not in game')
-        return e.pov.meshData(bot, { radius: Math.min(radius || 20, 40), up: up || 16, down: down || 12 })
+        return e.pov.meshDataAsync(bot, { radius: Math.min(radius || 20, 40), up: up || 16, down: down || 12 })
       },
       'pov.frame': ({ playerId }) => {
         const bot = e.clients.get(playerId || e.povSelected)?.bot

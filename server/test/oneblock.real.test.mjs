@@ -329,6 +329,7 @@ test('renewable farms: built from inventory by the bot, then verified by real ou
     const before = Object.fromEntries(Object.keys(plan.materials).map(i => [i, bot.inventory.count(bot.registry.itemsByName[i.slice(10)].id)]))
     const res = await new PlanExecutor(bot).run(plan)
     assert.ok(res.done, `${id}: ${res.stopReason || JSON.stringify(res.failed?.slice(0, 3))}`)
+    await sleep(1500) // let the server's last inventory updates arrive before comparing counts
     for (const [item, n] of Object.entries(plan.materials)) {
       if (/_bucket$/.test(item)) continue // buckets are emptied, not consumed
       const now = bot.inventory.count(bot.registry.itemsByName[item.slice(10)].id)

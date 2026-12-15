@@ -1,0 +1,140 @@
+{
+  "what": "Engine-side cost of AI clients on the official Minecraft 26.4 server, measured on a Linux host. Not an iPhone measurement.",
+  "host": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 4,
+    "memGB": 16,
+    "node": "v22.23.5",
+    "jitless": false
+  },
+  "when": "2026-12-15T18:16:31.725Z",
+  "baselineRssMB": 65.7,
+  "results": [
+    {
+      "clients": 1,
+      "rssMB": 148.9,
+      "rssAboveBaselineMB": 83.1,
+      "heapUsedMB": 54.7,
+      "eventLoopDelayMs": {
+        "p50": 10.13,
+        "p99": 11.14,
+        "max": 13.24
+      },
+      "chatRoundTripMs": {
+        "p50": 3.5,
+        "max": 14
+      },
+      "spawnMs": [
+        2828
+      ],
+      "povMesh": {
+        "ECO": {
+          "radius": 12,
+          "visibleBlocks": 960,
+          "medianMs": 1.4
+        },
+        "BALANCED": {
+          "radius": 20,
+          "visibleBlocks": 3121,
+          "medianMs": 5.7
+        },
+        "QUALITY": {
+          "radius": 32,
+          "visibleBlocks": 10064,
+          "medianMs": 10.8
+        },
+        "CINEMATIC": {
+          "radius": 40,
+          "visibleBlocks": 18038,
+          "medianMs": 16.8
+        }
+      }
+    },
+    {
+      "clients": 3,
+      "rssMB": 184.3,
+      "rssAboveBaselineMB": 118.6,
+      "heapUsedMB": 54.7,
+      "eventLoopDelayMs": {
+        "p50": 10.13,
+        "p99": 10.98,
+        "max": 12.86
+      },
+      "chatRoundTripMs": {
+        "p50": 3,
+        "max": 7
+      },
+      "spawnMs": [
+        2828,
+        180,
+        180
+      ],
+      "povMesh": {
+        "ECO": {
+          "radius": 12,
+          "visibleBlocks": 960,
+          "medianMs": 0.7
+        },
+        "BALANCED": {
+          "radius": 20,
+          "visibleBlocks": 3121,
+          "medianMs": 2.5
+        },
+        "QUALITY": {
+          "radius": 32,
+          "visibleBlocks": 10064,
+          "medianMs": 9.6
+        },
+        "CINEMATIC": {
+          "radius": 40,
+          "visibleBlocks": 18038,
+          "medianMs": 17.2
+        }
+      }
+    },
+    {
+      "clients": 5,
+      "rssMB": 220,
+      "rssAboveBaselineMB": 154.3,
+      "heapUsedMB": 68.1,
+      "eventLoopDelayMs": {
+        "p50": 10.14,
+        "p99": 11.17,
+        "max": 12.66
+      },
+      "chatRoundTripMs": {
+        "p50": 2.8,
+        "max": 8
+      },
+      "spawnMs": [
+        2828,
+        180,
+        180,
+        143,
+        150
+      ],
+      "povMesh": {
+        "ECO": {
+          "radius": 12,
+          "visibleBlocks": 960,
+          "medianMs": 0.6
+        },
+        "BALANCED": {
+          "radius": 20,
+          "visibleBlocks": 3121,
+          "medianMs": 2.4
+        },
+        "QUALITY": {
+          "radius": 32,
+          "visibleBlocks": 10064,
+          "medianMs": 9.3
+        },
+        "CINEMATIC": {
+          "radius": 40,
+          "visibleBlocks": 18038,
+          "medianMs": 16
+        }
+      }
+    }
+  ]
+}
