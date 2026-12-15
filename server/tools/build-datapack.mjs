@@ -276,6 +276,7 @@ for (const c of cur.currencies) {
       result: { id: u.item, count: 1, components: {
         'minecraft:item_name': u.name,
         'minecraft:lore': [`${c.name}`, `Worth ${u.value} ${c.minor}`, 'Fictional game currency'],
+        'minecraft:custom_model_data': { strings: [`zmf:coin/${c.id}/${u.id}`] },
         'minecraft:custom_data': { zmf: { coin: `${c.id}.${u.id}`, currency: c.id, unit: u.id, value: u.value } }
       } }
     })

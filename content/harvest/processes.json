@@ -1,0 +1,1412 @@
+{
+ "note": "Natural processes, growth, animal products and trades that are not crafting recipes or block/mob loot. Requirements are kept (not consumed): fluids, soils, tools and animals.",
+ "processes": [
+  {
+   "id": "water_source_from_ice",
+   "kind": "process",
+   "out": [
+    "water_bucket"
+   ],
+   "in": [
+    [
+     "ice"
+    ]
+   ],
+   "requires": [
+    "bucket"
+   ],
+   "keep": [
+    "bucket"
+   ],
+   "renewable": true,
+   "note": "Breaking ice (without silk touch) over a block leaves a water source; scoop it with a bucket."
+  },
+  {
+   "id": "infinite_water",
+   "kind": "process",
+   "out": [
+    "water_bucket"
+   ],
+   "in": [],
+   "requires": [
+    "water_bucket",
+    "bucket"
+   ],
+   "keep": [
+    "water_bucket",
+    "bucket"
+   ],
+   "renewable": true,
+   "note": "Two water sources diagonal in a 2x2 make an infinite source."
+  },
+  {
+   "id": "cobblestone_generator",
+   "kind": "process",
+   "out": [
+    "cobblestone"
+   ],
+   "in": [],
+   "requires": [
+    "water_bucket",
+    "lava_bucket",
+    "wooden_pickaxe"
+   ],
+   "keep": [
+    "water_bucket",
+    "lava_bucket"
+   ],
+   "renewable": true,
+   "note": "Lava flowing into water forms cobblestone (farms.json: cobblestone_generator)."
+  },
+  {
+   "id": "stone_generator",
+   "kind": "process",
+   "out": [
+    "stone"
+   ],
+   "in": [],
+   "requires": [
+    "water_bucket",
+    "lava_bucket",
+    "wooden_pickaxe"
+   ],
+   "keep": [],
+   "renewable": true,
+   "note": "Lava flowing onto water from above forms stone; mine it with silk touch or smelt the cobblestone."
+  },
+  {
+   "id": "obsidian_from_lava",
+   "kind": "process",
+   "out": [
+    "obsidian"
+   ],
+   "in": [
+    [
+     "lava_bucket"
+    ],
+    [
+     "water_bucket"
+    ]
+   ],
+   "requires": [
+    "diamond_pickaxe"
+   ],
+   "keep": [
+    "water_bucket"
+   ],
+   "renewable": false,
+   "note": "Water on a lava source forms obsidian; needs a diamond pickaxe."
+  },
+  {
+   "id": "basalt_generator",
+   "kind": "process",
+   "out": [
+    "basalt"
+   ],
+   "in": [],
+   "requires": [
+    "lava_bucket",
+    "blue_ice",
+    "soul_soil",
+    "wooden_pickaxe"
+   ],
+   "keep": [],
+   "renewable": true,
+   "note": "Lava flowing over soul soil next to blue ice forms basalt."
+  },
+  {
+   "id": "mud",
+   "kind": "process",
+   "out": [
+    "mud"
+   ],
+   "in": [
+    [
+     "dirt"
+    ],
+    [
+     "potion"
+    ]
+   ],
+   "requires": [],
+   "keep": [],
+   "renewable": true,
+   "note": "Using a water bottle on dirt makes mud."
+  },
+  {
+   "id": "concrete_hardening",
+   "kind": "process",
+   "out": [
+    "white_concrete"
+   ],
+   "in": [
+    [
+     "white_concrete_powder"
+    ]
+   ],
+   "requires": [
+    "water_bucket"
+   ],
+   "keep": [
+    "water_bucket"
+   ],
+   "renewable": true,
+   "note": "Concrete powder touching water turns into concrete (same for every colour)."
+  },
+  {
+   "id": "dripstone_lava",
+   "kind": "process",
+   "out": [
+    "lava_bucket"
+   ],
+   "in": [
+    [
+     "bucket"
+    ]
+   ],
+   "requires": [
+    "pointed_dripstone",
+    "cauldron",
+    "lava_bucket"
+   ],
+   "keep": [],
+   "renewable": true,
+   "note": "Pointed dripstone under a block below a lava source fills a cauldron with lava."
+  },
+  {
+   "id": "snow_golem",
+   "kind": "process",
+   "out": [
+    "snowball"
+   ],
+   "in": [
+    [
+     "snow_block"
+    ],
+    [
+     "snow_block"
+    ],
+    [
+     "carved_pumpkin"
+    ]
+   ],
+   "requires": [],
+   "keep": [],
+   "renewable": true,
+   "note": "A snow golem leaves snow layers; shovel them for snowballs."
+  },
+  {
+   "id": "grow_oak_sapling",
+   "kind": "growth",
+   "out": [
+    "oak_log",
+    "oak_leaves",
+    "oak_sapling",
+    "stick",
+    "apple"
+   ],
+   "in": [
+    [
+     "oak_sapling"
+    ]
+   ],
+   "requires": [
+    "dirt"
+   ],
+   "keep": [
+    "dirt"
+   ],
+   "renewable": true,
+   "note": "Plant and let it grow (bone meal speeds it up)."
+  },
+  {
+   "id": "grow_spruce_sapling",
+   "kind": "growth",
+   "out": [
+    "spruce_log",
+    "spruce_leaves",
+    "spruce_sapling",
+    "stick"
+   ],
+   "in": [
+    [
+     "spruce_sapling"
+    ]
+   ],
+   "requires": [
+    "dirt"
+   ],
+   "keep": [
+    "dirt"
+   ],
+   "renewable": true,
+   "note": "Plant and let it grow (bone meal speeds it up)."
+  },
+  {
+   "id": "grow_birch_sapling",
+   "kind": "growth",
+   "out": [
+    "birch_log",
+    "birch_leaves",
+    "birch_sapling",
+    "stick"
+   ],
+   "in": [
+    [
+     "birch_sapling"
+    ]
+   ],
+   "requires": [
+    "dirt"
+   ],
+   "keep": [
+    "dirt"
+   ],
+   "renewable": true,
+   "note": "Plant and let it grow (bone meal speeds it up)."
+  },
+  {
+   "id": "grow_jungle_sapling",
+   "kind": "growth",
+   "out": [
+    "jungle_log",
+    "jungle_leaves",
+    "jungle_sapling",
+    "stick",
+    "cocoa_beans"
+   ],
+   "in": [
+    [
+     "jungle_sapling"
+    ]
+   ],
+   "requires": [
+    "dirt"
+   ],
+   "keep": [
+    "dirt"
+   ],
+   "renewable": true,
+   "note": "Plant and let it grow (bone meal speeds it up)."
+  },
+  {
+   "id": "grow_acacia_sapling",
+   "kind": "growth",
+   "out": [
+    "acacia_log",
+    "acacia_leaves",
+    "acacia_sapling",
+    "stick"
+   ],
+   "in": [
+    [
+     "acacia_sapling"
+    ]
+   ],
+   "requires": [
+    "dirt"
+   ],
+   "keep": [
+    "dirt"
+   ],
+   "renewable": true,
+   "note": "Plant and let it grow (bone meal speeds it up)."
+  },
+  {
+   "id": "grow_dark_oak_sapling",
+   "kind": "growth",
+   "out": [
+    "dark_oak_log",
+    "dark_oak_leaves",
+    "dark_oak_sapling",
+    "stick",
+    "apple"
+   ],
+   "in": [
+    [
+     "dark_oak_sapling"
+    ]
+   ],
+   "requires": [
+    "dirt"
+   ],
+   "keep": [
+    "dirt"
+   ],
+   "renewable": true,
+   "note": "Plant and let it grow (bone meal speeds it up)."
+  },
+  {
+   "id": "grow_cherry_sapling",
+   "kind": "growth",
+   "out": [
+    "cherry_log",
+    "cherry_leaves",
+    "cherry_sapling",
+    "stick"
+   ],
+   "in": [
+    [
+     "cherry_sapling"
+    ]
+   ],
+   "requires": [
+    "dirt"
+   ],
+   "keep": [
+    "dirt"
+   ],
+   "renewable": true,
+   "note": "Plant and let it grow (bone meal speeds it up)."
+  },
+  {
+   "id": "grow_mangrove_propagule",
+   "kind": "growth",
+   "out": [
+    "mangrove_log",
+    "mangrove_roots",
+    "mangrove_leaves",
+    "mangrove_propagule"
+   ],
+   "in": [
+    [
+     "mangrove_propagule"
+    ]
+   ],
+   "requires": [
+    "dirt"
+   ],
+   "keep": [
+    "dirt"
+   ],
+   "renewable": true,
+   "note": "Plant and let it grow (bone meal speeds it up)."
+  },
+  {
+   "id": "grow_pale_oak_sapling",
+   "kind": "growth",
+   "out": [
+    "pale_oak_log",
+    "pale_oak_leaves",
+    "pale_oak_sapling",
+    "stick",
+    "pale_moss_block"
+   ],
+   "in": [
+    [
+     "pale_oak_sapling"
+    ]
+   ],
+   "requires": [
+    "dirt"
+   ],
+   "keep": [
+    "dirt"
+   ],
+   "renewable": true,
+   "note": "Plant and let it grow (bone meal speeds it up)."
+  },
+  {
+   "id": "grow_crimson_fungus",
+   "kind": "growth",
+   "out": [
+    "crimson_stem",
+    "nether_wart_block",
+    "shroomlight",
+    "weeping_vines"
+   ],
+   "in": [
+    [
+     "crimson_fungus"
+    ]
+   ],
+   "requires": [
+    "crimson_nylium"
+   ],
+   "keep": [
+    "crimson_nylium"
+   ],
+   "renewable": true,
+   "note": "Plant and let it grow (bone meal speeds it up)."
+  },
+  {
+   "id": "grow_warped_fungus",
+   "kind": "growth",
+   "out": [
+    "warped_stem",
+    "warped_wart_block",
+    "shroomlight",
+    "twisting_vines"
+   ],
+   "in": [
+    [
+     "warped_fungus"
+    ]
+   ],
+   "requires": [
+    "warped_nylium"
+   ],
+   "keep": [
+    "warped_nylium"
+   ],
+   "renewable": true,
+   "note": "Plant and let it grow (bone meal speeds it up)."
+  },
+  {
+   "id": "grow_wheat_seeds",
+   "kind": "growth",
+   "out": [
+    "wheat",
+    "wheat_seeds"
+   ],
+   "in": [
+    [
+     "wheat_seeds"
+    ]
+   ],
+   "requires": [
+    "wooden_hoe",
+    "dirt"
+   ],
+   "keep": [
+    "wooden_hoe",
+    "dirt"
+   ],
+   "renewable": true,
+   "note": "Renewable crop: till dirt with a hoe next to water and plant."
+  },
+  {
+   "id": "grow_carrot",
+   "kind": "growth",
+   "out": [
+    "carrot"
+   ],
+   "in": [
+    [
+     "carrot"
+    ]
+   ],
+   "requires": [
+    "wooden_hoe",
+    "dirt"
+   ],
+   "keep": [
+    "wooden_hoe",
+    "dirt"
+   ],
+   "renewable": true,
+   "note": "Renewable crop: till dirt with a hoe next to water and plant."
+  },
+  {
+   "id": "grow_potato",
+   "kind": "growth",
+   "out": [
+    "potato",
+    "poisonous_potato"
+   ],
+   "in": [
+    [
+     "potato"
+    ]
+   ],
+   "requires": [
+    "wooden_hoe",
+    "dirt"
+   ],
+   "keep": [
+    "wooden_hoe",
+    "dirt"
+   ],
+   "renewable": true,
+   "note": "Renewable crop: till dirt with a hoe next to water and plant."
+  },
+  {
+   "id": "grow_beetroot_seeds",
+   "kind": "growth",
+   "out": [
+    "beetroot",
+    "beetroot_seeds"
+   ],
+   "in": [
+    [
+     "beetroot_seeds"
+    ]
+   ],
+   "requires": [
+    "wooden_hoe",
+    "dirt"
+   ],
+   "keep": [
+    "wooden_hoe",
+    "dirt"
+   ],
+   "renewable": true,
+   "note": "Renewable crop: till dirt with a hoe next to water and plant."
+  },
+  {
+   "id": "grow_melon_seeds",
+   "kind": "growth",
+   "out": [
+    "melon_slice",
+    "melon"
+   ],
+   "in": [
+    [
+     "melon_seeds"
+    ]
+   ],
+   "requires": [
+    "wooden_hoe",
+    "dirt"
+   ],
+   "keep": [
+    "wooden_hoe",
+    "dirt"
+   ],
+   "renewable": true,
+   "note": "Renewable crop: till dirt with a hoe next to water and plant."
+  },
+  {
+   "id": "grow_pumpkin_seeds",
+   "kind": "growth",
+   "out": [
+    "pumpkin"
+   ],
+   "in": [
+    [
+     "pumpkin_seeds"
+    ]
+   ],
+   "requires": [
+    "wooden_hoe",
+    "dirt"
+   ],
+   "keep": [
+    "wooden_hoe",
+    "dirt"
+   ],
+   "renewable": true,
+   "note": "Renewable crop: till dirt with a hoe next to water and plant."
+  },
+  {
+   "id": "grow_torchflower_seeds",
+   "kind": "growth",
+   "out": [
+    "torchflower"
+   ],
+   "in": [
+    [
+     "torchflower_seeds"
+    ]
+   ],
+   "requires": [
+    "wooden_hoe",
+    "dirt"
+   ],
+   "keep": [
+    "wooden_hoe",
+    "dirt"
+   ],
+   "renewable": true,
+   "note": "Renewable crop: till dirt with a hoe next to water and plant."
+  },
+  {
+   "id": "grow_pitcher_pod",
+   "kind": "growth",
+   "out": [
+    "pitcher_plant"
+   ],
+   "in": [
+    [
+     "pitcher_pod"
+    ]
+   ],
+   "requires": [
+    "wooden_hoe",
+    "dirt"
+   ],
+   "keep": [
+    "wooden_hoe",
+    "dirt"
+   ],
+   "renewable": true,
+   "note": "Renewable crop: till dirt with a hoe next to water and plant."
+  },
+  {
+   "id": "grow_sugar_cane",
+   "kind": "growth",
+   "out": [
+    "sugar_cane"
+   ],
+   "in": [
+    [
+     "sugar_cane"
+    ]
+   ],
+   "requires": [
+    "sand",
+    "water_bucket"
+   ],
+   "keep": [
+    "sand",
+    "water_bucket"
+   ],
+   "renewable": true,
+   "note": "Renewable crop or plant."
+  },
+  {
+   "id": "grow_cactus",
+   "kind": "growth",
+   "out": [
+    "cactus"
+   ],
+   "in": [
+    [
+     "cactus"
+    ]
+   ],
+   "requires": [
+    "sand"
+   ],
+   "keep": [
+    "sand"
+   ],
+   "renewable": true,
+   "note": "Renewable crop or plant."
+  },
+  {
+   "id": "grow_bamboo",
+   "kind": "growth",
+   "out": [
+    "bamboo"
+   ],
+   "in": [
+    [
+     "bamboo"
+    ]
+   ],
+   "requires": [
+    "dirt"
+   ],
+   "keep": [
+    "dirt"
+   ],
+   "renewable": true,
+   "note": "Renewable crop or plant."
+  },
+  {
+   "id": "grow_cocoa_beans",
+   "kind": "growth",
+   "out": [
+    "cocoa_beans"
+   ],
+   "in": [
+    [
+     "cocoa_beans"
+    ]
+   ],
+   "requires": [
+    "jungle_log"
+   ],
+   "keep": [
+    "jungle_log"
+   ],
+   "renewable": true,
+   "note": "Renewable crop or plant."
+  },
+  {
+   "id": "grow_nether_wart",
+   "kind": "growth",
+   "out": [
+    "nether_wart"
+   ],
+   "in": [
+    [
+     "nether_wart"
+    ]
+   ],
+   "requires": [
+    "soul_sand"
+   ],
+   "keep": [
+    "soul_sand"
+   ],
+   "renewable": true,
+   "note": "Renewable crop or plant."
+  },
+  {
+   "id": "grow_sweet_berries",
+   "kind": "growth",
+   "out": [
+    "sweet_berries"
+   ],
+   "in": [
+    [
+     "sweet_berries"
+    ]
+   ],
+   "requires": [
+    "dirt"
+   ],
+   "keep": [
+    "dirt"
+   ],
+   "renewable": true,
+   "note": "Renewable crop or plant."
+  },
+  {
+   "id": "grow_glow_berries",
+   "kind": "growth",
+   "out": [
+    "glow_berries"
+   ],
+   "in": [
+    [
+     "glow_berries"
+    ]
+   ],
+   "requires": [
+    "moss_block"
+   ],
+   "keep": [
+    "moss_block"
+   ],
+   "renewable": true,
+   "note": "Renewable crop or plant."
+  },
+  {
+   "id": "grow_kelp",
+   "kind": "growth",
+   "out": [
+    "kelp"
+   ],
+   "in": [
+    [
+     "kelp"
+    ]
+   ],
+   "requires": [
+    "water_bucket"
+   ],
+   "keep": [
+    "water_bucket"
+   ],
+   "renewable": true,
+   "note": "Renewable crop or plant."
+  },
+  {
+   "id": "grow_sea_pickle",
+   "kind": "growth",
+   "out": [
+    "sea_pickle"
+   ],
+   "in": [
+    [
+     "sea_pickle"
+    ]
+   ],
+   "requires": [
+    "water_bucket"
+   ],
+   "keep": [
+    "water_bucket"
+   ],
+   "renewable": true,
+   "note": "Renewable crop or plant."
+  },
+  {
+   "id": "grow_chorus_flower",
+   "kind": "growth",
+   "out": [
+    "chorus_fruit",
+    "chorus_flower"
+   ],
+   "in": [
+    [
+     "chorus_flower"
+    ]
+   ],
+   "requires": [
+    "end_stone"
+   ],
+   "keep": [
+    "end_stone"
+   ],
+   "renewable": true,
+   "note": "Renewable crop or plant."
+  },
+  {
+   "id": "grow_brown_mushroom",
+   "kind": "growth",
+   "out": [
+    "brown_mushroom",
+    "mushroom_stem",
+    "brown_mushroom_block"
+   ],
+   "in": [
+    [
+     "brown_mushroom"
+    ]
+   ],
+   "requires": [
+    "dirt"
+   ],
+   "keep": [
+    "dirt"
+   ],
+   "renewable": true,
+   "note": "Renewable crop or plant."
+  },
+  {
+   "id": "grow_red_mushroom",
+   "kind": "growth",
+   "out": [
+    "red_mushroom",
+    "mushroom_stem",
+    "red_mushroom_block"
+   ],
+   "in": [
+    [
+     "red_mushroom"
+    ]
+   ],
+   "requires": [
+    "dirt"
+   ],
+   "keep": [
+    "dirt"
+   ],
+   "renewable": true,
+   "note": "Renewable crop or plant."
+  },
+  {
+   "id": "grow_vine",
+   "kind": "growth",
+   "out": [
+    "vine"
+   ],
+   "in": [
+    [
+     "vine"
+    ]
+   ],
+   "requires": [],
+   "keep": [],
+   "renewable": true,
+   "note": "Renewable crop or plant."
+  },
+  {
+   "id": "grow_lily_pad",
+   "kind": "growth",
+   "out": [
+    "lily_pad"
+   ],
+   "in": [
+    [
+     "lily_pad"
+    ]
+   ],
+   "requires": [
+    "water_bucket"
+   ],
+   "keep": [
+    "water_bucket"
+   ],
+   "renewable": true,
+   "note": "Renewable crop or plant."
+  },
+  {
+   "id": "bone_meal_on_grass",
+   "kind": "growth",
+   "out": [
+    "short_grass",
+    "tall_grass"
+   ],
+   "in": [
+    [
+     "bone_meal"
+    ]
+   ],
+   "requires": [
+    "grass_block"
+   ],
+   "keep": [
+    "grass_block"
+   ],
+   "renewable": true,
+   "note": "Bone meal on grass grows short and tall grass. Flowers come from the biome, and the One Block world uses the_void biome, which has none: flowers arrive in Agriculture chests instead. Breaking grass can drop wheat seeds."
+  },
+  {
+   "id": "moss_spread",
+   "kind": "growth",
+   "out": [
+    "moss_block",
+    "moss_carpet",
+    "azalea"
+   ],
+   "in": [
+    [
+     "bone_meal"
+    ]
+   ],
+   "requires": [
+    "moss_block",
+    "stone"
+   ],
+   "keep": [
+    "moss_block"
+   ],
+   "renewable": true,
+   "note": "Bone meal on moss spreads moss onto stone/dirt (farms.json: moss_farm)."
+  },
+  {
+   "id": "grass_spread",
+   "kind": "growth",
+   "out": [
+    "grass_block"
+   ],
+   "in": [
+    [
+     "dirt"
+    ]
+   ],
+   "requires": [
+    "grass_block"
+   ],
+   "keep": [],
+   "renewable": true,
+   "note": "Grass spreads to lit dirt next to it (mine with silk touch to collect)."
+  },
+  {
+   "id": "breed_cow",
+   "kind": "animal",
+   "out": [
+    "leather",
+    "beef",
+    "milk_bucket"
+   ],
+   "in": [
+    [
+     "wheat"
+    ]
+   ],
+   "requires": [
+    "cow"
+   ],
+   "keep": [
+    "cow"
+   ],
+   "renewable": true,
+   "note": "Two cows bred with wheat; products from shearing, milking, laying or slaughter."
+  },
+  {
+   "id": "breed_sheep",
+   "kind": "animal",
+   "out": [
+    "white_wool",
+    "mutton"
+   ],
+   "in": [
+    [
+     "wheat"
+    ]
+   ],
+   "requires": [
+    "sheep",
+    "shears"
+   ],
+   "keep": [
+    "sheep"
+   ],
+   "renewable": true,
+   "note": "Two sheeps bred with wheat; products from shearing, milking, laying or slaughter."
+  },
+  {
+   "id": "breed_pig",
+   "kind": "animal",
+   "out": [
+    "porkchop"
+   ],
+   "in": [
+    [
+     "carrot"
+    ]
+   ],
+   "requires": [
+    "pig"
+   ],
+   "keep": [
+    "pig"
+   ],
+   "renewable": true,
+   "note": "Two pigs bred with carrot; products from shearing, milking, laying or slaughter."
+  },
+  {
+   "id": "breed_chicken",
+   "kind": "animal",
+   "out": [
+    "feather",
+    "chicken",
+    "egg"
+   ],
+   "in": [
+    [
+     "wheat_seeds"
+    ]
+   ],
+   "requires": [
+    "chicken"
+   ],
+   "keep": [
+    "chicken"
+   ],
+   "renewable": true,
+   "note": "Two chickens bred with wheat_seeds; products from shearing, milking, laying or slaughter."
+  },
+  {
+   "id": "breed_rabbit",
+   "kind": "animal",
+   "out": [
+    "rabbit_hide",
+    "rabbit",
+    "rabbit_foot"
+   ],
+   "in": [
+    [
+     "carrot"
+    ]
+   ],
+   "requires": [
+    "rabbit"
+   ],
+   "keep": [
+    "rabbit"
+   ],
+   "renewable": true,
+   "note": "Two rabbits bred with carrot; products from shearing, milking, laying or slaughter."
+  },
+  {
+   "id": "breed_bee",
+   "kind": "animal",
+   "out": [
+    "honeycomb",
+    "honey_bottle"
+   ],
+   "in": [
+    [
+     "dandelion"
+    ]
+   ],
+   "requires": [
+    "bee",
+    "shears"
+   ],
+   "keep": [
+    "bee"
+   ],
+   "renewable": true,
+   "note": "Two bees bred with dandelion; products from shearing, milking, laying or slaughter."
+  },
+  {
+   "id": "breed_turtle",
+   "kind": "animal",
+   "out": [
+    "turtle_scute",
+    "turtle_egg"
+   ],
+   "in": [
+    [
+     "seagrass"
+    ]
+   ],
+   "requires": [
+    "turtle"
+   ],
+   "keep": [
+    "turtle"
+   ],
+   "renewable": true,
+   "note": "Two turtles bred with seagrass; products from shearing, milking, laying or slaughter."
+  },
+  {
+   "id": "breed_goat",
+   "kind": "animal",
+   "out": [
+    "goat_horn",
+    "milk_bucket"
+   ],
+   "in": [
+    [
+     "wheat"
+    ]
+   ],
+   "requires": [
+    "goat"
+   ],
+   "keep": [
+    "goat"
+   ],
+   "renewable": true,
+   "note": "Two goats bred with wheat; products from shearing, milking, laying or slaughter."
+  },
+  {
+   "id": "breed_armadillo",
+   "kind": "animal",
+   "out": [
+    "armadillo_scute"
+   ],
+   "in": [
+    [
+     "spider_eye"
+    ]
+   ],
+   "requires": [
+    "armadillo"
+   ],
+   "keep": [
+    "armadillo"
+   ],
+   "renewable": true,
+   "note": "Two armadillos bred with spider_eye; products from shearing, milking, laying or slaughter."
+  },
+  {
+   "id": "breed_frog",
+   "kind": "animal",
+   "out": [
+    "ochre_froglight",
+    "verdant_froglight",
+    "pearlescent_froglight"
+   ],
+   "in": [
+    [
+     "slime_ball"
+    ]
+   ],
+   "requires": [
+    "frog"
+   ],
+   "keep": [
+    "frog"
+   ],
+   "renewable": true,
+   "note": "Two frogs bred with slime_ball; products from shearing, milking, laying or slaughter."
+  },
+  {
+   "id": "piglin_bartering",
+   "kind": "barter",
+   "out": [
+    "ender_pearl",
+    "obsidian",
+    "crying_obsidian",
+    "string",
+    "quartz",
+    "soul_sand",
+    "gravel",
+    "blackstone",
+    "leather",
+    "fire_charge",
+    "iron_nugget",
+    "nether_brick",
+    "spectral_arrow"
+   ],
+   "in": [
+    [
+     "gold_ingot"
+    ]
+   ],
+   "requires": [
+    "piglin"
+   ],
+   "keep": [],
+   "renewable": true,
+   "note": "Piglins barter for gold ingots (loot table gameplay/piglin_bartering)."
+  },
+  {
+   "id": "villager_trading",
+   "kind": "trade",
+   "out": [
+    "emerald",
+    "enchanted_book",
+    "name_tag",
+    "bell",
+    "glass",
+    "book"
+   ],
+   "in": [
+    [
+     "emerald"
+    ]
+   ],
+   "requires": [
+    "villager"
+   ],
+   "keep": [],
+   "renewable": true,
+   "note": "Villager trades need a villager (zombie villager cure or breeding); not in the default One Block phases."
+  },
+  {
+   "id": "bucket_fish",
+   "kind": "animal",
+   "out": [
+    "cod_bucket",
+    "salmon_bucket",
+    "pufferfish_bucket",
+    "tropical_fish_bucket",
+    "tadpole_bucket",
+    "axolotl_bucket"
+   ],
+   "in": [
+    [
+     "water_bucket"
+    ]
+   ],
+   "requires": [
+    "drowned"
+   ],
+   "keep": [],
+   "renewable": true,
+   "note": "A water bucket used on a fish or other small water mob catches it. Only mobs the phases spawn count; tadpoles hatch from frogspawn."
+  },
+  {
+   "id": "enchant_book",
+   "kind": "process",
+   "out": [
+    "enchanted_book"
+   ],
+   "in": [
+    [
+     "book"
+    ],
+    [
+     "lapis_lazuli"
+    ]
+   ],
+   "requires": [
+    "enchanting_table"
+   ],
+   "keep": [
+    "enchanting_table"
+   ],
+   "renewable": true,
+   "note": "Enchant a book at an enchanting table (needs experience levels)."
+  },
+  {
+   "id": "write_book",
+   "kind": "process",
+   "out": [
+    "written_book"
+   ],
+   "in": [
+    [
+     "writable_book"
+    ]
+   ],
+   "requires": [],
+   "keep": [],
+   "renewable": true,
+   "note": "Sign a book and quill."
+  },
+  {
+   "id": "fill_map",
+   "kind": "process",
+   "out": [
+    "filled_map"
+   ],
+   "in": [
+    [
+     "map"
+    ]
+   ],
+   "requires": [],
+   "keep": [],
+   "renewable": true,
+   "note": "Use an empty map."
+  },
+  {
+   "id": "anvil_wear",
+   "kind": "process",
+   "out": [
+    "chipped_anvil",
+    "damaged_anvil"
+   ],
+   "in": [
+    [
+     "anvil"
+    ]
+   ],
+   "requires": [],
+   "keep": [],
+   "renewable": true,
+   "note": "Anvils wear down with use."
+  },
+  {
+   "id": "carve_pumpkin",
+   "kind": "process",
+   "out": [
+    "carved_pumpkin",
+    "pumpkin_seeds"
+   ],
+   "in": [
+    [
+     "pumpkin"
+    ]
+   ],
+   "requires": [
+    "shears"
+   ],
+   "keep": [
+    "shears"
+   ],
+   "renewable": true,
+   "note": "Shears on a placed pumpkin."
+  },
+  {
+   "id": "villager_xp_bottles",
+   "kind": "trade",
+   "out": [
+    "experience_bottle",
+    "chainmail_helmet",
+    "chainmail_chestplate",
+    "chainmail_leggings",
+    "chainmail_boots",
+    "glow_item_frame",
+    "spyglass"
+   ],
+   "in": [
+    [
+     "emerald"
+    ]
+   ],
+   "requires": [
+    "villager"
+   ],
+   "keep": [],
+   "renewable": true,
+   "note": "Cleric and armorer trades (villagers spawn in the Historical phase)."
+  },
+  {
+   "id": "brew_splash",
+   "kind": "process",
+   "out": [
+    "splash_potion"
+   ],
+   "in": [
+    [
+     "potion"
+    ],
+    [
+     "gunpowder"
+    ]
+   ],
+   "requires": [
+    "brewing_stand",
+    "blaze_powder"
+   ],
+   "keep": [
+    "brewing_stand"
+   ],
+   "renewable": true,
+   "note": "Brewing: add gunpowder to a potion. Other brewing steps (effects) are not modelled by InfiniteHarvest."
+  }
+ ]
+}

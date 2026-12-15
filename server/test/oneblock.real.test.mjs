@@ -17,9 +17,13 @@ import { createRequire } from 'node:module'
 import { TestServer, freePort, ROOT } from './harness.mjs'
 import { loadGarments, loadCurrencies, loadPhases } from '../../engine/src/content/index.js'
 import { zmfData, walletFromInventory, craftCustom } from '../../engine/src/oneblock/items.js'
+import { makePlan } from '../../engine/src/build/planner.js'
+import { PlanExecutor, verifyProduction } from '../../engine/src/build/executor.js'
+import { readJSON } from '../../engine/src/content/index.js'
 
 const require = createRequire(path.join(ROOT, 'engine/package.json'))
 const mineflayer = require('mineflayer')
+const { pathfinder } = require('mineflayer-pathfinder')
 const { Vec3 } = require('vec3')
 
 const JAR = process.env.ZMF_MC_SERVER_JAR
@@ -41,12 +45,23 @@ function join (name) {
   return new Promise((resolve, reject) => {
     const bot = mineflayer.createBot({ host: '127.0.0.1', port: server.port, username: name, version: '26.4', auth: 'offline', viewDistance: 'tiny' })
     const t = setTimeout(() => reject(new Error(name + ' did not spawn')), 60000)
+    bot.loadPlugin(pathfinder)
     bot.once('spawn', () => { clearTimeout(t); resolve(bot) })
     bot.once('kicked', r => { clearTimeout(t); reject(new Error(name + ' kicked: ' + JSON.stringify(r))) })
     bot.on('error', e => { if (!bot.entity) { clearTimeout(t); reject(e) } })
   })
 }
 const sourcePos = () => new Vec3(S.x, S.y, S.z)
+// Uses the crafting table east of the source block; places one there (fixture item) if missing.
+async function ensureTable (bot) {
+  const at = sourcePos().offset(1, 0, 0)
+  if (bot.blockAt(at)?.name === 'crafting_table') return bot.blockAt(at)
+  await server.cmd(`give ${bot.username} minecraft:crafting_table 1`, /Gave/)
+  await until(() => bot.inventory.count(bot.registry.itemsByName.crafting_table.id) >= 1, 5000, 'table item')
+  await bot.equip(bot.registry.itemsByName.crafting_table.id, 'hand')
+  await bot.placeBlock(bot.blockAt(sourcePos()), new Vec3(1, 0, 0))
+  return until(() => { const b = bot.blockAt(at); return b?.name === 'crafting_table' && b }, 5000, 'table placed')
+}
 const countCmd = async (cmd) => Number((await server.query(cmd, /Found (\d+) matching item|No items were found|did not match/)).at(1) || 0)
 
 before(async () => {
@@ -120,8 +135,7 @@ test('survival crafting works under limited_crafting (vanilla recipes unlock nor
   const bot = bots.Asher
   const id = n => bot.registry.itemsByName[n].id
   const craftItem = async (name, table = null) => {
-    const r = bot.recipesFor(id(name), null, 1, table)[0]
-    assert.ok(r, `no usable recipe for ${name}`)
+    const r = await until(() => bot.recipesFor(id(name), null, 1, table)[0], 4000, `a usable recipe for ${name}`)
     const before = bot.inventory.count(id(name))
     for (let attempt = 1; ; attempt++) {
       // mineflayer's craft() predicts the result locally; the inventory count is the server's answer.
@@ -141,14 +155,20 @@ test('survival crafting works under limited_crafting (vanilla recipes unlock nor
   await bot.placeBlock(bot.blockAt(sourcePos()), new Vec3(1, 0, 0))
   const tableBlock = await until(() => { const b = bot.blockAt(sourcePos().offset(1, 0, 0)); return b?.name === 'crafting_table' && b }, 5000, 'table placed')
   await craftItem('wooden_pickaxe', tableBlock)
-  // Tool durability is consumed by the server when mining.
+  // Tool durability is consumed by the server when mining (leaves, then a log, from the regenerating block).
   await bot.equip(id('wooden_pickaxe'), 'hand')
-  await bot.dig(bot.blockAt(sourcePos()), true)
-  await sleep(800)
-  const tool = bot.inventory.items().find(i => i.name === 'wooden_pickaxe')
-  const used = tool?.componentMap?.get('damage')?.data ?? tool?.durabilityUsed ?? 0
-  assert.ok(used >= 1, 'pickaxe durability unchanged')
-  record('D.craft-tools', 'passed', `Crafted planks, a crafting table, sticks and a wooden pickaxe under limited_crafting; the server consumed ${used} durability when mining.`)
+  const mined = []
+  for (let i = 0; i < 2; i++) {
+    const blk = bot.blockAt(sourcePos()); mined.push(blk.name)
+    await bot.dig(blk, true)
+    await until(() => { const b = bot.blockAt(sourcePos()); return b && b.name !== 'air' }, 5000, 'block regenerated')
+  }
+  await sleep(500)
+  // The server's own view of the held item: damage component of at least 1.
+  const dmg = await server.query('execute if items entity Asher weapon.mainhand minecraft:wooden_pickaxe[minecraft:damage~{damage:{min:1}}]', /Test passed|Test failed|Unknown|Incorrect/)
+  const used = bot.heldItem?.durabilityUsed ?? 0
+  assert.match(dmg[0], /Test passed/, `server reports an undamaged pickaxe after mining ${mined.join(', ')} (client sees ${used})`)
+  record('D.craft-tools', 'passed', `Crafted planks, a crafting table, sticks and a wooden pickaxe under limited_crafting; mining ${mined.join(' and ')} with it damaged the pickaxe on the server (client view: ${used} used).`)
 })
 
 test('void rescue returns a falling player to the source block', { skip, timeout: 60000 }, async () => {
@@ -184,11 +204,8 @@ test('clothing: era-gated recipe, real crafting, wearing, and sync to other clie
   // Fixture materials (stand-ins for wool from the sheep farm and a feather from chickens).
   await server.cmd(`give Kai ${g.recipe.key.A} 16`, /Gave/)
   await server.cmd(`give Kai ${g.recipe.key.M} 2`, /Gave/)
-  await server.cmd('give Kai minecraft:crafting_table 1', /Gave/)
-  await until(() => bot.inventory.count(bot.registry.itemsByName[g.recipe.key.A.slice(10)].id) >= 16 && bot.inventory.count(bot.registry.itemsByName.crafting_table.id) >= 1, 5000, 'materials')
-  await bot.equip(bot.registry.itemsByName.crafting_table.id, 'hand')
-  await bot.placeBlock(bot.blockAt(sourcePos()), new Vec3(-1, 0, 0))
-  const tableBlock = await until(() => { const b = bot.blockAt(sourcePos().offset(-1, 0, 0)); return b?.name === 'crafting_table' && b }, 5000, 'table')
+  await until(() => bot.inventory.count(bot.registry.itemsByName[g.recipe.key.A.slice(10)].id) >= 16, 5000, 'materials')
+  const tableBlock = await ensureTable(bot)
   // Paleolithic: the Regency recipe is locked, so the server produces nothing.
   const locked = await craftCustom(bot, g.recipe, tableBlock).then(() => false, e => /server to produce/.test(e.message))
   assert.equal(locked, true, 'crafted a Regency garment in the Paleolithic')
@@ -214,11 +231,8 @@ test('economy: coins are minted from real metal and transfers conserve currency'
   const rome = cur.byId.get('denarius')
   await server.cmd('give Theo minecraft:copper_nugget 6', /Gave/) // fixture: copper from the stone phase
   await server.cmd(`give Theo ${rome.stamp} 3`, /Gave/) // fixture: the currency's stamp item
-  await server.cmd('give Theo minecraft:crafting_table 1', /Gave/)
-  await until(() => theo.inventory.count(theo.registry.itemsByName.copper_nugget.id) >= 6 && theo.inventory.count(theo.registry.itemsByName.crafting_table.id) >= 1, 5000, 'nuggets')
-  await theo.equip(theo.registry.itemsByName.crafting_table.id, 'hand')
-  await theo.placeBlock(theo.blockAt(sourcePos()), new Vec3(0, 0, 1))
-  const table = await until(() => { const b = theo.blockAt(sourcePos().offset(0, 0, 1)); return b?.name === 'crafting_table' && b }, 5000, 'table')
+  await until(() => theo.inventory.count(theo.registry.itemsByName.copper_nugget.id) >= 6, 5000, 'nuggets')
+  const table = await ensureTable(theo)
   const mint = u => ({ shape: cur.mintShapes.byCount[String(u.nuggets)], key: { S: rome.stamp, N: u.item } })
   const as = rome.units.find(u => u.id === 'as'); const sest = rome.units.find(u => u.id === 'sestertius')
   await craftCustom(theo, mint(as), table); await craftCustom(theo, mint(as), table); await craftCustom(theo, mint(sest), table)
@@ -249,6 +263,85 @@ test('economy: coins are minted from real metal and transfers conserve currency'
   const jasperAfter = await countCmd(`clear Jasper minecraft:copper_nugget${sel} 0`)
   assert.equal(theoAfter, 0); assert.equal(jasperAfter, 3)
   record('J.economy', 'passed', `Minted ${w.minor} as of Roman coin from 6 copper nuggets and 3 stamps; a further coin was refused for lack of metal; paid to another player through a chest; server counts ${total0} → 0 and ${jasperAfter} (conserved).`)
+})
+
+test('renewable farms: built from inventory by the bot, then verified by real output', { skip, timeout: 400000 }, async () => {
+  const bot = bots.Rowan
+  const farms = Object.fromEntries(readJSON('farms/farms.json').farms.map(f => [f.id, f]))
+  const solidAt = (x, y, z) => { const b = bot.blockAt(new Vec3(x, y, z)); return !!b && b.boundingBox === 'block' }
+  const existing = (x, y, z) => bot.blockAt(new Vec3(x, y, z))?.name
+  const give = async (item, n) => { await server.cmd(`give Rowan ${item} ${n}`, /Gave/) }
+  const summary = []
+  // Fixture materials: what the gathering stage would have collected (counts = the plan's bill).
+  async function build (id, origin, extra = []) {
+    const plan = makePlan(farms[id].layout, origin, { isSolidAt: solidAt, existing })
+    assert.equal(plan.unsupported.length, 0, `${id}: unsupported blocks`)
+    for (const [item, n] of [...Object.entries(plan.materials), ...extra]) await give(item, n)
+    await sleep(800)
+    const before = Object.fromEntries(Object.keys(plan.materials).map(i => [i, bot.inventory.count(bot.registry.itemsByName[i.slice(10)].id)]))
+    const res = await new PlanExecutor(bot).run(plan)
+    assert.ok(res.done, `${id}: ${res.stopReason || JSON.stringify(res.failed?.slice(0, 3))}`)
+    for (const [item, n] of Object.entries(plan.materials)) {
+      if (/_bucket$/.test(item)) continue // buckets are emptied, not consumed
+      const now = bot.inventory.count(bot.registry.itemsByName[item.slice(10)].id)
+      assert.equal(before[item] - now, n, `${id}: ${item} consumed`)
+    }
+    return { plan, res }
+  }
+  await ensureTable(bot) // the east table is the support the generator's floor is built against
+  // 1. Cobblestone generator east of the source block.
+  const cg = { x: S.x + 3, y: S.y + 1, z: S.z }
+  await build('cobblestone_generator', cg)
+  const out = farms.cobblestone_generator.output.cell
+  const cell = { x: cg.x + out[0], y: cg.y + out[1], z: cg.z + out[2] }
+  const v1 = await verifyProduction(bot, { cell, block: 'minecraft:cobblestone' })
+  assert.ok(v1.operational, 'cobblestone generator produced nothing')
+  // Mine it twice: it must reform (renewable), and the cobblestone ends up in the inventory.
+  await server.cmd('give Rowan minecraft:stone_pickaxe 1', /Gave/); await sleep(500)
+  await bot.equip(bot.registry.itemsByName.stone_pickaxe.id, 'hand')
+  const c0 = bot.inventory.count(bot.registry.itemsByName.cobblestone.id)
+  for (let i = 0; i < 2; i++) {
+    await bot.dig(bot.blockAt(new Vec3(cell.x, cell.y, cell.z)), true)
+    assert.ok((await verifyProduction(bot, { cell, block: 'minecraft:cobblestone', timeoutMs: 5000 })).operational, 'did not reform')
+  }
+  await sleep(1000)
+  const mined = bot.inventory.count(bot.registry.itemsByName.cobblestone.id) - c0
+  summary.push(`cobblestone generator (reformed twice, ${mined} cobblestone collected)`)
+  // 2. Tree farm west of the source block, grown with bone meal.
+  const tf = { x: S.x - 3, y: S.y + 1, z: S.z }
+  await build('tree_farm', tf, [['minecraft:bone_meal', 16]])
+  await bot.equip(bot.registry.itemsByName.bone_meal.id, 'hand')
+  let grew = false
+  for (let i = 0; i < 16 && !grew; i++) {
+    const sap = bot.blockAt(new Vec3(tf.x, tf.y, tf.z))
+    if (sap?.name === 'oak_log') { grew = true; break }
+    try { await bot.activateBlock(sap) } catch {}
+    await sleep(400)
+    grew = bot.blockAt(new Vec3(tf.x, tf.y, tf.z))?.name === 'oak_log'
+  }
+  assert.ok(grew, 'tree did not grow')
+  summary.push('tree farm (sapling grew into an oak tree)')
+  // 3. Wheat farm north of the source block: tilled, planted, grown with bone meal.
+  const wf = { x: S.x + 2, y: S.y + 1, z: S.z - 4 }
+  await build('crop_farm_wheat', wf, [['minecraft:wooden_hoe', 1], ['minecraft:bone_meal', 24]])
+  const plot = new Vec3(wf.x + 1, wf.y, wf.z)
+  await bot.equip(bot.registry.itemsByName.bone_meal.id, 'hand')
+  let ripe = false
+  const seen = []
+  for (let i = 0; i < 20 && !ripe; i++) {
+    const crop = bot.blockAt(plot)
+    try { await bot.activateBlock(crop, new Vec3(0, 1, 0)) } catch (e) { seen.push('err:' + e.message) }
+    await sleep(300)
+    const age = Number(bot.blockAt(plot)?.getProperties?.().age)
+    seen.push(`${bot.blockAt(plot)?.name}:${age}`)
+    ripe = age === 7
+  }
+  assert.ok(ripe, `wheat did not ripen: ${seen.join(' ')}; holding ${bot.heldItem?.name}x${bot.heldItem?.count}; distance ${bot.entity.position.offset(0, 1.62, 0).distanceTo(plot.offset(0.5, 0.5, 0.5)).toFixed(1)}`)
+  const w0 = bot.inventory.count(bot.registry.itemsByName.wheat.id)
+  await bot.dig(bot.blockAt(plot), true)
+  await until(() => bot.inventory.count(bot.registry.itemsByName.wheat.id) > w0, 8000, 'wheat harvested')
+  summary.push('wheat farm (24 plots tilled and planted, a plot ripened and was harvested)')
+  record('E.renewable-farms', 'passed', `Built from the bot's inventory and verified by real output: ${summary.join('; ')}. Materials were given by console as a fixture; block-by-block consumption was checked.`)
 })
 
 test('persistence: world, counters, age, clothing and coins survive a server restart', { skip, timeout: 300000 }, async () => {

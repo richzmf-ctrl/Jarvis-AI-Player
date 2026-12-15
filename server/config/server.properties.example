@@ -1,0 +1,15 @@
+# ZMF One Block Earth - recommended server.properties for Minecraft Java Edition 26.4.
+# The installers write this for you. Keep online-mode=true for any real server: every player,
+# including each AI player, must use a genuine Microsoft-authenticated Minecraft account.
+motd=ZMF One Block Earth (Minecraft 26.4)
+online-mode=true
+level-type=minecraft\:flat
+generator-settings={"layers"\:[{"block"\:"minecraft\:air","height"\:1}],"biome"\:"minecraft\:the_void"}
+# 0 so players can mine the source block at spawn.
+spawn-protection=0
+white-list=true
+enforce-whitelist=true
+max-players=32
+difficulty=normal
+view-distance=8
+simulation-distance=6
