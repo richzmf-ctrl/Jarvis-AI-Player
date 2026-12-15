@@ -65,18 +65,22 @@ async function ensureTable (bot) {
   return until(() => { const b = bot.blockAt(at); return b?.name === 'crafting_table' && b }, 5000, 'table placed')
 }
 // Crafts a vanilla item and waits for the server to put it in the inventory (retries once).
-async function craftVanilla (bot, name, table = null) {
+// mineflayer predicts a craft's result locally; a server resync can roll it back a moment later. A
+// craft counts only when the count is still higher after the server has had time to answer.
+async function serverCraft (bot, name, table = null) {
   const id = bot.registry.itemsByName[name].id
   const inv = () => bot.inventory.items().map(i => `${i.name}x${i.count}`).join(' ')
-  const r = await until(() => bot.recipesFor(id, null, 1, table)[0], 4000, `a usable recipe for ${name}`).catch(e => { throw new Error(`${e.message}; inventory: ${inv()}`) })
   const before = bot.inventory.count(id)
   for (let attempt = 1; ; attempt++) {
-    await bot.craft(r, 1, table).catch(e => { if (attempt >= 2) throw e })
-    if (await until(() => bot.inventory.count(id) > before, 4000, name).then(() => true, () => false)) return
-    if (attempt >= 2) throw new Error(`crafting ${name} produced nothing`)
+    const r = await until(() => bot.recipesFor(id, null, 1, table)[0], 4000, `a usable recipe for ${name}`).catch(e => { throw new Error(`${e.message}; inventory: ${inv()}`) })
+    await bot.craft(r, 1, table).catch(e => { if (attempt >= 3) throw e })
+    const grew = await until(() => bot.inventory.count(id) > before, 4000, name).then(() => true, () => false)
+    if (grew) { await sleep(700); if (bot.inventory.count(id) > before) return }
+    if (attempt >= 3) throw new Error(`crafting ${name} was not kept by the server; inventory: ${inv()}`)
     await sleep(500)
   }
 }
+const craftVanilla = serverCraft
 const countCmd = async (cmd) => Number((await server.query(cmd, /Found (\d+) matching item|No items were found|did not match/)).at(1) || 0)
 
 before(async () => {
@@ -149,18 +153,7 @@ test('the source block regenerates server-side; drops and phase counter are real
 test('survival crafting works under limited_crafting (vanilla recipes unlock normally)', { skip, timeout: 120000 }, async () => {
   const bot = bots.Asher
   const id = n => bot.registry.itemsByName[n].id
-  const craftItem = async (name, table = null) => {
-    const r = await until(() => bot.recipesFor(id(name), null, 1, table)[0], 4000, `a usable recipe for ${name}`)
-    const before = bot.inventory.count(id(name))
-    for (let attempt = 1; ; attempt++) {
-      // mineflayer's craft() predicts the result locally; the inventory count is the server's answer.
-      await bot.craft(r, 1, table).catch(e => { if (attempt >= 2) throw e })
-      const ok = await until(() => bot.inventory.count(id(name)) > before, 4000, name).then(() => true, () => false)
-      if (ok) break
-      if (attempt >= 2) throw new Error(`crafting ${name} produced nothing; inventory: ${bot.inventory.items().map(i => i.name + 'x' + i.count).join(' ')}`)
-      await sleep(500)
-    }
-  }
+  const craftItem = (name, table = null) => serverCraft(bot, name, table)
   const plankName = bot.inventory.items().find(i => /_log$/.test(i.name)).name.replace('_log', '_planks')
   await craftItem(plankName); await craftItem(plankName); await craftItem(plankName) // 12 planks: table 4, sticks 2, pickaxe 3
   await craftItem('crafting_table')

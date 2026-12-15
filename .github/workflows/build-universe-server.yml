@@ -62,7 +62,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: ZMF-OneBlockEarth-server-artifacts
+          name: ZMF-OneBlockUniverse-server-artifacts
           path: |
             server/dist/release/ZMF-OneBlockEarth-26.4-Server.zip
             server/dist/release/ZMF-OneBlockEarth-Windows-Installer.zip
@@ -101,7 +101,7 @@ jobs:
           java-version: "25"
       - uses: actions/download-artifact@v4
         with:
-          name: ZMF-OneBlockEarth-server-artifacts
+          name: ZMF-OneBlockUniverse-server-artifacts
           path: artifacts
       - name: Gate on the Minecraft EULA decision
         id: eula

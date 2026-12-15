@@ -1,4 +1,4 @@
-# ZMF MindCraft — V0.2.0 “One Block Earth: The Evolution of Humanity”
+# ZMF MindCraft — V0.3.0 “One Block Universe: The Evolution of Existence”
 
 Developer: **ZMF Technologies** · Founder: Zachary Froelicher · Development: Claude Code
 
@@ -14,6 +14,26 @@ their way through 14 phases and the ages of history, and rebuild real places on 
 in strict survival. Every block, item and coin is decided by the server. The V0.1.0 Lifesteal season is
 still there.
 
+**V0.3.0** adds **ONE BLOCK UNIVERSE — SEASON 1** next to the two earlier presets (both kept, saves
+migrated with a backup first):
+
+- **Universal Chronos**: requested speeds per subsystem (world, construction, AI, citizens) from 0× to
+  100×, applied with vanilla `/tick` over RCON on a server you administer, with the achieved rate
+  measured and shown next to the request. Held at 1× while a human is online; auto-throttled when the
+  server can't keep up; re-applied after a server crash. Faster never means free: every block still
+  comes from an inventory.
+- **LifeDNA families and Civilization Citizens**: households by consent, child citizens welcomed only
+  with a free bed and a real food reserve, life stages on server days, a multi-generation family tree,
+  citizens shown as vanilla mannequins (Tier A) or kept as records (Tier B/C), counted separately from
+  the AI accounts.
+- **The Moon test region** (Class C modelled terrain at 1 block = 1 m from NASA values), StarTravel
+  launches, space suits and oxygen, habitat verification and colony stages that advance only on server
+  evidence. Every other body is a catalog entry in the Cosmos atlas (classes A–D, sources listed).
+- **Build While I'm at Work** with a Return Home report that lists gaps instead of inventing activity.
+- **ZMF Civilization Runtime** for Windows (`ZMF-CivilizationRuntime.exe`): the same engine on a PC that
+  stays on, controlled from the iPhone over an encrypted, paired link.
+- iOS: a Universe tab, tailor studio and outfit sync, RCON tools, backups with confirmed restore.
+
 > Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
 
 ## What is in this repository
@@ -26,8 +46,8 @@ still there.
 | `server/` | **One Block Earth server side**: datapack generator (`tools/build-datapack.mjs`), resource pack, Earth blueprint generator, Linux and Windows installers, packaging, and the tests that run against the official 26.4 server. |
 | `content/` | Game content as data: One Block phases, ages and tracks, clothing, currencies, farms, Earth regions and blueprints, the InfiniteHarvest fact table (generated from the official 26.4 data). |
 | `tools/content-gen/` | Scripts that generate the ages, farm and wardrobe content files. |
-| `.github/workflows/` | `build-ios.yml` (engine tests, simulator tests, **`ZMFMindCraft-V0.2.0.ipa`**), `build-server-modpack.yml`, `build-client-pack.yml`, `integration-tests.yml` (official 26.4 server, installers on Linux and Windows) and `release.yml`. |
-| `docs/` | Installation, Microsoft sign-in, compatibility and the V0.2.0 upstream audit, architecture, performance, known limitations, acceptance tests (V0.1.0 and V0.2.0), roadmap, human players. |
+| `.github/workflows/` | `build-ios.yml` (engine tests, simulator tests, **`ZMFMindCraft-V0.3.0.ipa`**), `build-universe-server.yml` (datapack, packages, MegaMod jar, Fabric boot), `build-universe-client.yml`, `build-windows-runtime.yml` (`ZMF-CivilizationRuntime.exe`, self-tested on Windows), `integration-tests.yml` (official 26.4 server) and `release.yml`. |
+| `docs/` | Installation, Microsoft sign-in, compatibility and the V0.2.0 upstream audit, architecture, performance, known limitations, acceptance tests (V0.1.0, V0.2.0 and V0.3.0), release notes, roadmap, human players. |
 
 ## Quick facts
 
@@ -47,8 +67,9 @@ still there.
   working only after they are seen producing, and Earth blocks count only when a player placed them from
   its own inventory and the world still shows them.
 - **Honest status.** What has and has not been tested is in
-  [docs/ACCEPTANCE_TESTS_V0.2.0.md](docs/ACCEPTANCE_TESTS_V0.2.0.md) (and the V0.1.0
-  [list](docs/ACCEPTANCE_TESTS.md)). No physical iPhone has run this build yet.
+  [docs/ACCEPTANCE_TESTS_V0.3.0.md](docs/ACCEPTANCE_TESTS_V0.3.0.md) (earlier:
+  [V0.2.0](docs/ACCEPTANCE_TESTS_V0.2.0.md), [V0.1.0](docs/ACCEPTANCE_TESTS.md)). No physical iPhone
+  has run this build yet, and no real Microsoft account has been used in testing.
 
 ## Build
 

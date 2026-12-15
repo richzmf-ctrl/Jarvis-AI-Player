@@ -1,3 +1,48 @@
+# Known limitations — V0.3.0 “One Block Universe”
+
+## Universe and speed
+
+- **Regional test only.** The Moon is the only playable body. Every other body in the atlas is a catalog
+  entry; nothing is drawn as built that the server has not recorded. Moon terrain is Class C (modelled
+  gameplay terrain using NASA's radius at 1 block = 1 m), not a lunar elevation map.
+- **Gravity and oxygen are simplified game mechanics** (an attribute scale and a scoreboard), not a
+  physics simulator. Spaceflight is a teleport after the server checks pad, suit and propellant;
+  transit time is not simulated.
+- **Speed needs RCON on a server you administer.** No speed control on Aternos or any host without
+  RCON. 100× is a request: the measured rate depends on the server's hardware and load (an idle test
+  server reached about 10×; under the test load it was throttled to 5×). The human hold means no
+  acceleration while any human player is online.
+- **Blocks placed after the server's last save are lost in a crash**, as in any Minecraft server. ZMF
+  re-applies the speed after a restart; it cannot recover unsaved world data.
+
+## Citizens and families
+
+- **Citizens do not play.** Tier A citizens are vanilla mannequins (static, invulnerable, default skins).
+  Professions are records: only the five AI accounts gather, build and craft. "Thousands of citizens"
+  would be records (Tier B/C), never thousands of rendered or active agents.
+- A citizen's answer to a household proposal is derived from their traits and labelled as simulated.
+- Life stages follow server days; skipping days with `/time add` skips life time too.
+- Mannequins need their chunk loaded; ZMF force-loads the chunk of each Tier A citizen's home.
+
+## Runtimes
+
+- **iPhone (Mode A)**: AI players act only while ZMF is open in the foreground, plus brief background
+  time. iOS does not allow unrestricted background operation; Work Mode on iPhone says so and records
+  the gaps.
+- **Windows (Mode B)**: runs while the PC is awake and the runtime is open. It is not installed as a
+  Windows service. The pairing link is for your home network or a VPN; do not forward the port to the
+  internet. `llama-server` is bundled only when the official llama.cpp Windows build was available to
+  the build; otherwise the README says where to get it.
+- The Minecraft Java server cannot run on iPhone. Server tools on the phone manage a server running
+  elsewhere (RCON).
+
+## Untested in V0.3.0
+
+- No physical iPhone, no signed IPA, no real Microsoft account.
+- The Fabric MegaMod boot test runs in CI only when the repository variable that accepts the Minecraft
+  EULA is set; it was validated here with console checks on the vanilla server only.
+- POV through a citizen's eyes, clothing in the POV renderer, recording export on a device.
+
 # Known limitations — V0.2.0 “One Block Earth”
 
 Everything in the V0.1.0 list below still applies. V0.2.0 adds these:

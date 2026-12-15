@@ -57,7 +57,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: ZMF-OneBlockEarth-client-artifacts
+          name: ZMF-OneBlockUniverse-client-artifacts
           path: |
             server/dist/release/ZMF-OneBlockEarth-26.4-Client.zip
             server/dist/release/ZMF-OneBlockEarth-ResourcePack.zip

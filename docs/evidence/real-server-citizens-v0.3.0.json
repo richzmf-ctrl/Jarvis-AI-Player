@@ -1,7 +1,7 @@
 {
   "minecraft": "26.4",
   "protocol": 778,
-  "when": "2026-12-15T20:12:34.021Z",
+  "when": "2026-12-15T22:59:21.847Z",
   "results": [
     {
       "id": "C1",
@@ -61,6 +61,41 @@
           "households": 1,
           "remembered": 0
         }
+      }
+    },
+    {
+      "id": "C3",
+      "status": "passed",
+      "detail": {
+        "days": [
+          0,
+          10
+        ],
+        "wren": {
+          "stage": "adult",
+          "profession": "laborer",
+          "scale": 1
+        },
+        "household": "Wren house",
+        "simulatedAnswer": [
+          {
+            "name": "Wren",
+            "accept": true,
+            "basis": "traits: sociability 7, loyalty 9"
+          }
+        ],
+        "grandchild": {
+          "name": "Ivy",
+          "generation": 2,
+          "guardians": [
+            "Wren"
+          ],
+          "beds": 2,
+          "reserve": "16 bread"
+        },
+        "renderedOnServer": 2,
+        "reload": "generations, guardian links, traits and entity tags identical",
+        "fixtures": "time add by console; beds by setblock; bread by give"
       }
     }
   ]

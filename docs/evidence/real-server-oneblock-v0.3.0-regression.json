@@ -1,0 +1,72 @@
+{
+  "minecraft": "26.4",
+  "protocol": 778,
+  "when": "2026-12-15T22:58:40.923Z",
+  "results": [
+    {
+      "id": "B.void-world",
+      "status": "passed",
+      "detail": "Void world with only the source block; datapack loaded with no errors."
+    },
+    {
+      "id": "C.five-clients",
+      "status": "passed",
+      "detail": "Five clients joined (offline-mode test server), spawned at the source block, chat relayed."
+    },
+    {
+      "id": "B.regenerating-block",
+      "status": "passed",
+      "detail": "12 breaks, block regenerated each time, 6 logs collected; server counter = 12."
+    },
+    {
+      "id": "D.craft-tools",
+      "status": "passed",
+      "detail": "Crafted planks, a crafting table, sticks and a wooden pickaxe under limited_crafting; mining oak_leaves and oak_log with it damaged the pickaxe on the server (client view: 2 used)."
+    },
+    {
+      "id": "B.void-rescue",
+      "status": "passed",
+      "detail": "A falling player was returned to the source block by the server."
+    },
+    {
+      "id": "B.phases",
+      "status": "passed",
+      "detail": "Phase 1→2 by block count; phase 3 held back until its crafting requirement (wooden hoe) is met."
+    },
+    {
+      "id": "H.historical-progression",
+      "status": "passed",
+      "detail": "Paleolithic → Mesolithic happened on the server only after the milestone statistics were real (wooden pickaxe crafted in test D, campfire crafted here); the Mesolithic hide cloak crafted, the Regency tailcoat was refused. Fixture: campfire and garment materials given by console."
+    },
+    {
+      "id": "I.clothing",
+      "status": "passed",
+      "detail": "\"Tailcoat (blue)\" could not be crafted while its age was locked, was crafted after the Regency age unlocked it, was worn (server confirmed) and another client saw it as leather_chestplate."
+    },
+    {
+      "id": "J.economy",
+      "status": "passed",
+      "detail": "Minted 6 as of Roman coin from 6 copper nuggets and 3 stamps; a further coin was refused for lack of metal; paid to another player through a chest; server counts 3 → 0 and 3 (conserved)."
+    },
+    {
+      "id": "E.renewable-farms",
+      "status": "passed",
+      "detail": "Built from the bot's inventory and verified by real output: cobblestone generator (reformed twice, 0 cobblestone collected); tree farm (sapling grew into an oak tree); wheat farm (24 plots tilled and planted, a plot ripened and was harvested). Materials were given by console as a fixture; block-by-block consumption was checked."
+    },
+    {
+      "id": "F.resource-intelligence",
+      "status": "passed",
+      "detail": "From the five players' server inventories ResourceIQ found 3 shortages for the patch; a dirt job went to Asher, who mined the One Block 37 times until the server had given 3 dirt; the job was verified from that inventory."
+    },
+    {
+      "id": "G.earth-construction",
+      "status": "passed",
+      "detail": "New York City: Lower Manhattan (anchor 40.7033, -74.017): a 3 x 3 column patch (18 blocks, true heights, 1 block = 1 m) placed by Theo from inventory; every material count dropped by exactly the plan's bill; the server confirmed all 18 blocks; build ledger: 18 verified. Fixtures: glass work platform, console-given blocks, teleport to the site."
+    },
+    {
+      "id": "M.persistence",
+      "status": "passed",
+      "detail": "After a server restart: block counter, current age, coins and worn clothing were all intact."
+    }
+  ]
+}

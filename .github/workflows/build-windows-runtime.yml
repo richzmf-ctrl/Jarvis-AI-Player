@@ -102,10 +102,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="$LLAMA_TAG"
-          if [ -z "$tag" ]; then tag=$(gh release view -R ggml-org/llama.cpp --json tagName --jq .tagName || true); fi
+          # Newest release that actually carries a Windows x64 CPU build (not every release does).
+          pat='bin-win-(cpu|avx2)-x64[.]zip$'
+          if [ -z "$tag" ]; then
+            tag=$(gh api "repos/ggml-org/llama.cpp/releases?per_page=30" --jq "[.[] | select(any(.assets[]; .name | test(\"$pat\")))][0].tag_name // empty" || true)
+          fi
           asset=""
           if [ -n "$tag" ]; then
-            asset=$(gh release view "$tag" -R ggml-org/llama.cpp --json assets --jq '.assets[].name' | grep -E 'bin-win-cpu-x64\.zip$' | head -1 || true)
+            asset=$(gh release view "$tag" -R ggml-org/llama.cpp --json assets --jq '.assets[].name' | grep -E "$pat" | head -1 || true)
           fi
           if [ -n "$asset" ]; then
             gh release download "$tag" -R ggml-org/llama.cpp -p "$asset" -D "$RUNNER_TEMP"
