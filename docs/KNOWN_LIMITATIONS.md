@@ -31,8 +31,8 @@
   the gaps.
 - **Windows (Mode B)**: runs while the PC is awake and the runtime is open. It is not installed as a
   Windows service. The pairing link is for your home network or a VPN; do not forward the port to the
-  internet. `llama-server` is bundled only when the official llama.cpp Windows build was available to
-  the build; otherwise the README says where to get it.
+  internet. The Windows zip bundles the official llama.cpp `llama-server.exe` (CPU build); you still
+  download a GGUF model yourself, and GPU builds are not bundled.
 - The Minecraft Java server cannot run on iPhone. Server tools on the phone manage a server running
   elsewhere (RCON).
 

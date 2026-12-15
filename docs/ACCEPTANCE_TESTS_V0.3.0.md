@@ -165,7 +165,7 @@ with growing citizen populations.
 | `ZMFMindCraft-V0.3.0.ipa` (unsigned, 26 MB, SHA-256 `9ec19daf7479c2682e11b45ba536bc4477c17113b8170b5ea183d53b9aba9b42`) | `build-ios.yml`, commit 8f3811b | passed; XCTest suites passed in the Simulator; **not signed**, so not installable as is |
 | `ZMF-OneBlockUniverse-26.4-Server.zip`, `ZMF-OneBlockUniverse-MegaMod.jar`, `ZMF-EarthGeo-StarterData.zip`, `ZMF-Cosmos-StarterCatalog.zip`, `ZMF-Universe-Documentation.zip` | `build-universe-server.yml` | passed |
 | `ZMF-OneBlockUniverse-26.4-Client.zip`, `ZMF-UniverseResourcePack.zip` | `build-universe-client.yml` | passed |
-| `ZMF-CivilizationRuntime.exe` (+ Windows zip) | `build-windows-runtime.yml` | passed, self-test passed on Windows; llama.cpp not yet bundled (release lookup fixed after this run) |
+| `ZMF-CivilizationRuntime.exe` (+ Windows zip) | `build-windows-runtime.yml` | passed, self-test passed on Windows; the zip bundles `llama-server.exe` from the official llama.cpp release b13357 (win-cpu-x64) |
 | MegaMod boot on a real Fabric 26.4 server | `build-universe-server.yml` | **untested in CI**: the job needs the repository owner to accept the Minecraft EULA through a repository variable |
 | GitHub release | `release.yml` | not run: publishing a release is the repository owner's decision (push a `v0.3.0` tag) |
 
