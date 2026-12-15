@@ -2,5 +2,5 @@ node_modules/
 .vendor-src/
 vendor/*.tgz
 vendor/*.sha
-build/
+/build/
 .data/
