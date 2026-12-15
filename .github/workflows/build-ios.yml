@@ -119,7 +119,7 @@ jobs:
             -destination "id=$SIM" -derivedDataPath build/dd-sim -resultBundlePath "$GITHUB_WORKSPACE/reports/ios-tests.xcresult" \
             CODE_SIGN_IDENTITY=- > "$GITHUB_WORKSPACE/reports/ios-tests.log" 2>&1
           code=$?
-          grep -E "Test Case|error:|\*\* " "$GITHUB_WORKSPACE/reports/ios-tests.log" | tail -n 200
+          grep -E "Test Case|error:|\*\* |\[bridge\]| INFO | WARN " "$GITHUB_WORKSPACE/reports/ios-tests.log" | grep -v "socket error" | tail -n 250
           exit $code
       - name: Build arm64 device app (unsigned)
         run: |

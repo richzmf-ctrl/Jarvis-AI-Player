@@ -55,8 +55,9 @@ final class EngineBridge: @unchecked Sendable {
 
     /// Starts listening and returns the port once the listener is ready.
     func start() async throws -> UInt16 {
+        // Bound to 127.0.0.1 only, so other devices cannot reach it; the per-launch token keeps other
+        // local processes out.
         let params = NWParameters.tcp
-        params.acceptLocalOnly = true
         params.requiredLocalEndpoint = NWEndpoint.hostPort(host: "127.0.0.1", port: .any)
         let l = try NWListener(using: params)
         listener = l
@@ -79,10 +80,14 @@ final class EngineBridge: @unchecked Sendable {
         }
     }
 
+    static func trace(_ msg: String) { print("[bridge] \(msg)") }
+
     private func accept(_ c: NWConnection) {
+        EngineBridge.trace("incoming connection from \(c.endpoint)")
         // A new engine connection replaces the old one only after it authenticates.
         c.stateUpdateHandler = { [weak self, weak c] state in
             guard let self, let c else { return }
+            EngineBridge.trace("connection state \(state)")
             switch state {
             case .failed, .cancelled:
                 self.queue.async { if self.connection === c { self.dropConnection(reason: "closed") } }
@@ -102,18 +107,27 @@ final class EngineBridge: @unchecked Sendable {
             while let nl = buf.firstIndex(of: 0x0A) {
                 let line = buf.subdata(in: buf.startIndex..<nl)
                 buf.removeSubrange(buf.startIndex...nl)
-                guard !line.isEmpty, let msg = try? JSONDecoder().decode(JSONValue.self, from: line) else { continue }
+                guard !line.isEmpty else { continue }
+                guard let msg = try? JSONDecoder().decode(JSONValue.self, from: line) else {
+                    EngineBridge.trace("undecodable frame of \(line.count) bytes")
+                    continue
+                }
                 if !authed {
                     guard msg["type"].string == "hello", msg["token"].string == self.token else {
+                        EngineBridge.trace("rejected first frame (type \(msg["type"].text), token match \(msg["token"].string == self.token))")
                         c.cancel(); return
                     }
+                    EngineBridge.trace("engine authenticated")
                     authed = true
                     self.adopt(c)
                     continue
                 }
                 if self.connection === c { self.dispatch(msg) }
             }
-            if isComplete || error != nil { c.cancel(); return }
+            if isComplete || error != nil {
+                EngineBridge.trace("receive ended (complete \(isComplete), error \(String(describing: error)))")
+                c.cancel(); return
+            }
             self.receive(on: c, buffer: buf, authenticated: authed)
         }
     }
