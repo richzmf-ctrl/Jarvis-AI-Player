@@ -1,0 +1,16 @@
+{
+  "note": "Starter regions for One Block Earth. Each is a 128 x 128 m patch (1 block = 1 m) around an anchor. Blueprints are generated from public elevation tiles by server/tools/build-geo-blueprints.mjs and include only terrain (heights and a water/land guess). Landmark names are labels for planning; no building geometry is copied from any source. Coordinates are approximate WGS84 (degrees).",
+  "defaults": { "size": 128, "zoom": 15, "anchorY": 64, "vertical": { "kneeM": 160, "above": 0.25 } },
+  "regions": [
+    { "id": "nys_niagara", "name": "New York State: Niagara Falls", "country": "US", "lat": 43.0799, "lon": -79.0747, "landmarks": ["Horseshoe Falls", "Niagara River"], "notes": "The falls drop about 50 m; water is guessed from elevation only." },
+    { "id": "nyc_lower_manhattan", "name": "New York City: Lower Manhattan", "country": "US", "lat": 40.7033, "lon": -74.0170, "landmarks": ["The Battery", "Hudson River shore"] },
+    { "id": "london_westminster", "name": "London: Westminster", "country": "GB", "lat": 51.4995, "lon": -0.1248, "landmarks": ["Palace of Westminster", "River Thames"] },
+    { "id": "paris_ile_de_la_cite", "name": "Paris: Île de la Cité", "country": "FR", "lat": 48.8530, "lon": 2.3499, "landmarks": ["Notre-Dame de Paris", "Seine"] },
+    { "id": "rome_colosseum", "name": "Rome: Colosseum valley", "country": "IT", "lat": 41.8902, "lon": 12.4922, "landmarks": ["Colosseum", "Palatine Hill edge"] },
+    { "id": "cairo_giza", "name": "Cairo: Giza plateau", "country": "EG", "lat": 29.9792, "lon": 31.1342, "landmarks": ["Great Pyramid of Giza (site)"], "notes": "The plateau terrain only; the pyramid itself is a build for the players." },
+    { "id": "jerusalem_old_city", "name": "Jerusalem: Old City", "country": "", "lat": 31.7767, "lon": 35.2345, "landmarks": ["Old City walls (site)", "Temple Mount / Haram al-Sharif (site)"], "notes": "A site of deep significance to several faiths; builds here should be respectful." },
+    { "id": "athens_acropolis", "name": "Athens: Acropolis", "country": "GR", "lat": 37.9715, "lon": 23.7257, "landmarks": ["Acropolis hill", "Parthenon (site)"] },
+    { "id": "la_griffith", "name": "Los Angeles: Griffith Park", "country": "US", "lat": 34.1184, "lon": -118.3004, "landmarks": ["Griffith Observatory hill"] },
+    { "id": "tokyo_imperial_palace", "name": "Tokyo: Imperial Palace east garden", "country": "JP", "lat": 35.6852, "lon": 139.7528, "landmarks": ["Moat and walls (site)"] }
+  ]
+}

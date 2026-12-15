@@ -8,6 +8,8 @@
 // Most actions are thin wrappers over MindCraft's skills.js (vendored unmodified, MIT). Actions
 // marked `source: 'zmf'` are ZMF compositions built from those skills.
 import { skills, world } from '../mindcraftBridge.js'
+import { mineOneBlock, buildFarm, dressFor, tailorGarment, mintCoins, claimJob, finishJob, castVote, farmDesignIds } from '../oneblock/skills.js'
+import { loadCurrencies } from '../content/index.js'
 import { buildShelter, gatherWood, craftWoodenTools, upgradeToStoneTools, getFood, cookFood, explore, mineOre, organizeStorage, buildWall, buildFromPlan } from './composite.js'
 
 const NAME_RE = /^[a-z0-9_]{1,48}$/
@@ -86,6 +88,15 @@ export const ACTIONS = [
   { name: 'offerTrade', cat: 'social', desc: 'Offer a trade.', params: [p.player('player', 'player'), p.item('give', 'item you give'), p.int('giveCount', 'count', 1, 64), p.item('want', 'item you want'), p.int('wantCount', 'count', 1, 64)], run: (c, a) => c.social('offerTrade', a) },
   { name: 'makePromise', cat: 'social', desc: 'Promise something to a player.', params: [p.player('player', 'player'), p.text('promise', 'what you promise', 100)], run: (c, a) => c.social('makePromise', a) },
   { name: 'callMeeting', cat: 'social', desc: 'Ask players to meet at a place you know.', params: [p.text('place', 'place name or x y z', 40), p.text('topic', 'topic', 80)], run: (c, a) => c.social('callMeeting', a) },
+  // One Block Earth (requires: 'oneblock' → only offered in One Block Earth seasons)
+  { name: 'mineOneBlock', cat: 'oneblock', desc: 'Break the regenerating One Block several times (opens chests it turns into).', params: [p.int('times', 'how many breaks', 1, 32, { default: 6 })], requires: 'oneblock', source: 'zmf', run: (c, a, s) => mineOneBlock(c, a.times, s) },
+  { name: 'buildFarm', cat: 'oneblock', desc: 'Build a farm design at x y z from your inventory, then check that it produces.', params: [p.enumOf('design', 'farm design', farmDesignIds()), p.int('x', 'x', -30000000, 30000000), p.int('y', 'y', -64, 320), p.int('z', 'z', -30000000, 30000000)], requires: 'oneblock', source: 'zmf', run: (c, a, s) => buildFarm(c, a.design, a.x, a.y, a.z, s) },
+  { name: 'dressFor', cat: 'wardrobe', desc: 'Change into the best clothes you own for an occasion.', params: [p.enumOf('occasion', 'occasion', ['daily', 'work', 'formal', 'outdoor', 'ceremony', 'sleep']), p.enumOf('temperature', 'weather', ['hot', 'warm', 'mild', 'cold', 'freezing'], { default: 'mild' })], requires: 'oneblock', source: 'zmf', run: (c, a) => dressFor(c, a.occasion, a.temperature) },
+  { name: 'tailorGarment', cat: 'wardrobe', desc: 'Tailor a garment from the wardrobe catalog at a crafting table (needs its age unlocked).', params: [p.text('garment', 'garment id, e.g. regency.tailcoat.blue', 60)], requires: 'oneblock', source: 'zmf', run: (c, a) => tailorGarment(c, a.garment) },
+  { name: 'mintCoins', cat: 'economy', desc: 'Mint coins from metal nuggets and the currency stamp at a crafting table.', params: [p.enumOf('currency', 'currency', loadCurrencies().currencies.filter(x => x.stamp).map(x => x.id)), p.text('unit', 'coin unit id', 24), p.int('times', 'how many', 1, 16, { default: 1 })], requires: 'oneblock', source: 'zmf', run: (c, a) => mintCoins(c, a.currency, a.unit, a.times) },
+  { name: 'claimJob', cat: 'cooperation', desc: 'Take a job from the job board.', params: [p.text('job', 'job id', 16)], requires: 'oneblock', source: 'zmf', run: (c, a) => claimJob(c, a.job) },
+  { name: 'finishJob', cat: 'cooperation', desc: 'Report a claimed job as done (checked against your inventory or the world).', params: [p.text('job', 'job id', 16)], requires: 'oneblock', source: 'zmf', run: (c, a) => finishJob(c, a.job) },
+  { name: 'castVote', cat: 'cooperation', desc: 'Vote in the open election.', params: [p.player('candidate', 'candidate'), p.text('reason', 'why', 100)], requires: 'oneblock', source: 'zmf', run: (c, a) => castVote(c, a.candidate, a.reason) },
   { name: 'setGoal', cat: 'planning', desc: 'Set your long-term goal.', params: [p.text('goal', 'goal', 120)], run: (c, a) => c.setGoal(a.goal) },
   { name: 'idle', cat: 'planning', desc: 'Do nothing for now.', params: [], run: async () => true }
 ]
@@ -118,6 +129,7 @@ export function validateAction (proposal, { registry, permissions = {} } = {}) {
     throw new ValidationError(`unknown action "${proposal.name}"`)
   }
   if (def.requires === 'pvp' && !permissions.pvp) throw new ValidationError(`${def.name} is not allowed: PvP is off for this server/season`)
+  if (def.requires && def.requires !== 'pvp' && !permissions[def.requires]) throw new ValidationError(`${def.name} is only available in a ${def.requires} season`)
   const input = proposal.args && typeof proposal.args === 'object' ? proposal.args : {}
   const out = {}
   for (const prm of def.params) {

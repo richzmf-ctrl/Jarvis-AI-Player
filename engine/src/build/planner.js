@@ -61,8 +61,9 @@ export function makePlan (layout, origin, { isSolidAt = () => false, existing = 
     ...(layout.fluids || []).map(f => ({ ...abs(f), kind: 'pour', fluid: f[3], item: `minecraft:${f[3]}_bucket` })),
     ...(layout.plants || []).map(p => ({ ...abs(p), kind: 'plant', item: p[3].startsWith('minecraft:') ? p[3] : 'minecraft:' + p[3] }))
   ]
+  // The bill of materials covers every block, including ones that cannot be placed yet.
   const materials = {}
-  for (const a of actions) if (a.item !== 'hoe') materials[a.item] = (materials[a.item] || 0) + 1
+  for (const a of [...actions, ...unsupported]) if (a.item !== 'hoe') materials[a.item] = (materials[a.item] || 0) + 1
   // Cells the builder must not stand in while pouring: fluid sources and their flow channels.
   const keepClear = [...(layout.fluids || []), ...(layout.keepClear || [])].map(c => abs(c))
   return { origin, actions, materials, unsupported, keepClear, total: actions.length }

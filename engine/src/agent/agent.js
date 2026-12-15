@@ -138,7 +138,9 @@ export class AgentRuntime extends EventEmitter {
         self.ctx.emit('battle', { playerId: self.profile.id, attacker: self.name, target: player, position: target.position })
         return skills.attackEntity(self.bot, target, true)
       },
-      async social (kind, a) { return self._social(kind, a) }
+      async social (kind, a) { return self._social(kind, a) },
+      name: self.name,
+      services: self.ctx.services ? self.ctx.services(self.profile.id) : null
     }
   }
 
@@ -303,7 +305,7 @@ export class AgentRuntime extends EventEmitter {
       'You play legitimately through the actions below. You never use commands, cheats or exploits. You only know what you have seen, been told, or remember. Do not invent coordinates or claim to know other players\' bases or inventories unless your memories say so.',
       'Reply with one JSON object: {"thought": "<short private reasoning>", "say": "<public chat message or empty>", "action": {"name": "<action>", "args": {...}}}. Keep chat short, casual and in character.',
       'Actions:',
-      describeActionsForPrompt(a => a.requires !== 'pvp' || perms.pvp)
+      describeActionsForPrompt(a => !a.requires || !!perms[a.requires])
     ].join('\n')
     return [{ role: 'system', content: system }, { role: 'user', content: `${this.observationText()}\n\n${trigger}` }]
   }
@@ -329,7 +331,7 @@ export class AgentRuntime extends EventEmitter {
           kind,
           priority,
           messages: this._messages(trigger),
-          grammar: buildDecisionGrammar({ allow: a => a.requires !== 'pvp' || perms.pvp }),
+          grammar: buildDecisionGrammar({ allow: a => !a.requires || !!perms[a.requires] }),
           maxTokens: 200,
           temperature: 0.6 + this.profile.traits.riskTolerance * 0.03
         })
@@ -347,7 +349,7 @@ export class AgentRuntime extends EventEmitter {
     if (!this.bot?.entity || !this.client.isOnline) return null
     if (!decision) {
       if (kind !== 'plan') { this._setMode('idle'); return null } // no rule-based chat replies: rules don't talk
-      decision = ruleDecision({ bot: this.bot, profile: this.profile, memory: this.memory })
+      decision = ruleDecision({ bot: this.bot, profile: this.profile, memory: this.memory, perms })
     }
     this.state.decisionsBy[decision.source]++
     this.state.lastDecision = { ...decision, t: Date.now() }

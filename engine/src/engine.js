@@ -1,6 +1,7 @@
 // ZMF MindCraft engine: composition root and RPC surface used by the iOS host.
 import fs from 'node:fs'
 import path from 'node:path'
+import { createRequire } from 'node:module'
 import { JsonStore } from './util/store.js'
 import { logger, recentLogs, setLogSink } from './util/log.js'
 import { newId, sleep } from './util/ids.js'
@@ -20,8 +21,23 @@ import { Journal } from './season/journal.js'
 import { evaluate as chronosEvaluate } from './chronos.js'
 import { WorldMap } from './world/worldMap.js'
 import { PovFeed } from './render/povFeed.js'
+import { migrate, listBackups } from './util/migrate.js'
+import { InfiniteHarvest } from './harvest/infiniteHarvest.js'
+import { ResourceIQ } from './resources/resourceIQ.js'
+import { EconomyLedger } from './economy/ledger.js'
+import { JobBoard, Civilization, PROFESSIONS, GOVERNMENTS } from './society/society.js'
+import { chooseOutfit, tailorOptions, catalogSummary } from './wardrobe/wardrobe.js'
+import { Chronicle } from './chronicle/chronicle.js'
+import { regions as earthRegions, loadBlueprint, tileLayout, tileCount, BuildLedger, MODES as EARTH_MODES, worldBlockFor } from './earth/builder.js'
+import { ATTRIBUTION as GEO_ATTRIBUTION } from './earth/geo.js'
+import { makePlan } from './build/planner.js'
+import { PlanExecutor, verifyProduction } from './build/executor.js'
+import { OneBlockState, presetDefinition, PRESET_ID as ONEBLOCK_PRESET, ROLES as ONEBLOCK_ROLES } from './oneblock/season.js'
+import { garmentsFromItems } from './oneblock/items.js'
+import { loadCurrencies, loadAges, readJSON } from './content/index.js'
+import { POV_PROFILES } from './render/povProfiles.js'
 
-export const ENGINE_VERSION = '0.1.0'
+export const ENGINE_VERSION = '0.2.0'
 const log = logger('engine')
 
 const DEFAULT_SETTINGS = {
@@ -35,7 +51,9 @@ const DEFAULT_SETTINGS = {
   snapshotHz: 1,
   chronosEnabled: false,
   activeServerId: null,
-  activeSeasonId: null
+  activeSeasonId: null,
+  povProfile: 'BALANCED',
+  earthPlacement: 'atlas'
 }
 
 class ChatLimiter {
@@ -52,6 +70,8 @@ export class Engine {
     this.dataDir = dataDir
     this.bridge = bridge
     this.store = new JsonStore(path.join(dataDir, 'state'))
+    // Back up and migrate older saves before anything is written (never overwrites SMP data).
+    this.migration = migrate({ dataDir, store: this.store, engineVersion: ENGINE_VERSION })
     this.settings = { ...DEFAULT_SETTINGS, ...this.store.read('settings', {}) }
     this.servers = this.store.read('servers', []).map(defaultServerProfile)
     this.players = this.store.read('players', []).map(normalizeProfile)
@@ -84,6 +104,18 @@ export class Engine {
     this.lifesteal.load(this.store.read('lifesteal', null))
     this.recording = null
     this.timers = []
+    // One Block Earth subsystems (server data in, plans out; none of them creates items).
+    this._harvest = null
+    this.resources = new ResourceIQ(); this.resources.load(this.store.read('resources', null))
+    this.economy = new EconomyLedger({ currencies: loadCurrencies() }); this.economy.load(this.store.read('economy', null))
+    this.jobs = new JobBoard(); this.jobs.load(this.store.read('jobs', null))
+    this.civ = new Civilization(); this.civ.load(this.store.read('society', null))
+    this.oneblock = new OneBlockState(); this.oneblock.load(this.store.read('oneblock', null))
+    const earth = this.store.read('earth', null) || {}
+    this.buildLedger = new BuildLedger(); this.buildLedger.load(earth.ledger)
+    this.farms = this.store.read('farms', [])
+    this.chronicles = new Map()
+    this._seenServerMsgs = new Map()
     this._wireClients()
     if (bridge) setLogSink(e => { if (e.level !== 'debug') bridge.emitEvent('log', e) })
   }
@@ -98,6 +130,13 @@ export class Engine {
   saveAll () {
     this.saveSettings(); this.saveServers(); this.savePlayers(); this.saveSeasons()
     this.store.write('lifesteal', this.lifesteal.toJSON())
+    this.store.write('resources', this.resources.toJSON())
+    this.store.write('economy', this.economy.toJSON())
+    this.store.write('jobs', this.jobs.toJSON())
+    this.store.write('society', this.civ.toJSON())
+    this.store.write('oneblock', this.oneblock.toJSON())
+    this.store.write('earth', { placement: this.settings.earthPlacement, ledger: this.buildLedger.toJSON() })
+    this.store.write('farms', this.farms)
     for (const m of this.memories.values()) m.flush()
   }
 
@@ -109,6 +148,52 @@ export class Engine {
     if (!seasonId) return null
     if (!this.journals.has(seasonId)) this.journals.set(seasonId, new Journal(path.join(this.dataDir, 'journals'), seasonId, e => this._onJournal(e)))
     return this.journals.get(seasonId)
+  }
+
+  get harvest () {
+    if (!this._harvest) { this._harvest = new InfiniteHarvest(); this.resources.harvest = this._harvest }
+    return this._harvest
+  }
+
+  chronicle (seasonId = this.settings.activeSeasonId) {
+    if (!seasonId) return null
+    if (!this.chronicles.has(seasonId)) this.chronicles.set(seasonId, new Chronicle(path.join(this.dataDir, 'chronicle', seasonId)))
+    return this.chronicles.get(seasonId)
+  }
+
+  isOneBlock () { return this.season()?.preset === ONEBLOCK_PRESET }
+
+  // Server broadcasts reach every connected client; each is handled once.
+  _onServerText (text) {
+    const now = Date.now()
+    for (const [k, t] of this._seenServerMsgs) if (now - t > 3000) this._seenServerMsgs.delete(k)
+    if (this._seenServerMsgs.has(text)) return
+    this._seenServerMsgs.set(text, now)
+    const ev = this.oneblock.onServerMessage(text)
+    if (!ev) return
+    this.chronicle()?.add({ ...ev, source: 'server message' })
+    this.store.writeSoon('oneblock', () => this.oneblock.toJSON())
+    this.emit('oneblock.state', this.oneblock.state)
+  }
+
+  // Inventories (and worn armour) of every online AI player, as the server sent them.
+  _observeInventories () {
+    for (const c of this.clients.online()) {
+      const bot = c.bot
+      const items = bot.inventory.slots.filter(Boolean)
+      const name = this.player(c.playerId)?.characterName || bot.username
+      this.resources.observePlayer(name, items)
+      this.economy.observe(name, items)
+    }
+  }
+
+  farmsService () {
+    const e = this
+    return {
+      record (f) { const rec = { ...f, status: f.done ? 'built' : 'incomplete', operational: false, t: Date.now() }; e.farms = e.farms.filter(x => x.id !== f.id).concat([rec]); e.store.writeSoon('farms', () => e.farms); return rec },
+      verified (id, v) { const f = e.farms.find(x => x.id === id); if (f) { f.operational = !!v.operational; f.verification = { ...v, t: Date.now() }; f.status = v.operational ? 'operational' : 'built'; e.chronicle()?.add({ type: 'farm', text: `${f.design} ${v.operational ? 'verified producing' : 'built, no output yet'}`, source: 'server data' }) } },
+      isOperational (id) { return !!e.farms.find(x => x.id === id)?.operational }
+    }
   }
 
   memory (playerId) {
@@ -138,6 +223,7 @@ export class Engine {
     c.on('message', d => {
       const client = this.clients.get(d.playerId)
       const json = d.json
+      if (d.text) this._onServerText(d.text)
       this.lifesteal.onServerMessage({ text: d.text, json, heardBy: client?.bot?.username })
       if (this.recording) this._recordReplay({ k: 'chat', p: d.playerId, text: d.text })
       this.emit('client.message', { playerId: d.playerId, text: d.text, t: d.t })
@@ -175,6 +261,18 @@ export class Engine {
       }
     })
     bot.on('entitySwingArm', (e) => { if (e === bot.entity) bot._zmfSwing = Date.now() })
+    // Containers enter the resource ledger when an AI player opens them (what the server shows).
+    const name = this.player(playerId)?.characterName || bot.username
+    const openContainer = bot.openContainer.bind(bot)
+    bot.openContainer = async (block, ...rest) => {
+      const w = await openContainer(block, ...rest)
+      if (block?.position && w?.containerItems) {
+        const look = () => { try { this.resources.observeContainer(block.position, w.containerItems(), { observedBy: name }); this.economy.observe(`container:${block.position.x},${block.position.y},${block.position.z}`, w.containerItems()) } catch {} }
+        look(); w.once?.('close', look)
+      }
+      return w
+    }
+    if (bot.openChest === openContainer || bot.openChest) bot.openChest = bot.openContainer
     const mh = maxHealthOf(bot); this.lifesteal.onMaxHealth(bot.username, mh)
   }
 
@@ -236,7 +334,7 @@ export class Engine {
       permissions (playerId) {
         const srv = self.server(self.settings.activeServerId)
         const season = self.season()
-        return { pvp: !!srv?.permission?.pvpAllowed && (season ? season.rules?.pvp !== false : true) }
+        return { pvp: !!srv?.permission?.pvpAllowed && (season ? season.rules?.pvp !== false : true), oneblock: season?.preset === ONEBLOCK_PRESET }
       },
       plans: () => self.plans,
       chatLimiter: this.chatLimiter,
@@ -247,6 +345,15 @@ export class Engine {
       lastDeathMessageFor: (name) => self.lifesteal.lastDeathMessageFor(name),
       isEliminated: (name) => self.lifesteal.isEliminated(name),
       seasonContext: (playerId) => self._seasonContext(playerId),
+      services: (playerId) => ({
+        jobs: self.jobs,
+        civ: self.civ,
+        farms: self.farmsService(),
+        era: () => self.oneblock.state.age,
+        resourcesMissing: (name, items) => { for (const [item, n] of Object.entries(items)) self.jobs.post({ title: `Bring ${n} ${item.replace('minecraft:', '')} to ${name}`, kind: 'gather', item: item.replace('minecraft:', ''), count: n, postedBy: name, verify: { type: 'inventory', count: n } }) },
+        minted: (name, currency, minor) => self.economy.recordMint({ by: name, currency, minor }),
+        jobDone: (name, job) => { self.civ.creditJob(name, job.profession); self.chronicle()?.add({ type: 'job', text: `${name} completed: ${job.title}`, source: 'server data' }) }
+      }),
       emit: (n, d) => self._agentEvent(n, d)
     }
   }
@@ -254,6 +361,12 @@ export class Engine {
   _seasonContext (playerId) {
     const s = this.season()
     if (!s || s.status !== 'running') return ''
+    if (s.preset === ONEBLOCK_PRESET) {
+      const name = this.player(playerId)?.characterName
+      const open = this.jobs.list('open').slice(0, 5).map(j => `${j.id}: ${j.title}`)
+      const el = this.civ.elections.find(x => x.status === 'open')
+      return [this.oneblock.context(name), open.length ? `Open jobs: ${open.join('; ')}.` : '', el ? `Election open for ${el.office}: candidates ${el.candidates.join(', ')}.` : ''].filter(Boolean).join(' ')
+    }
     const me = this.clients.get(playerId)?.bot?.username
     const standings = this.lifesteal.standings().slice(0, 8).map(p => `${p.name}${p.hearts != null && p.name === me ? ` ${p.hearts} hearts` : ''} K${p.kills}/D${p.deaths}${p.eliminated ? ' (eliminated)' : ''}`)
     return `Season: ${s.name}. Lifesteal rules: killing a player takes a heart from them; dying to a player loses one. Known scores: ${standings.join(', ') || 'none yet'}.`
@@ -308,6 +421,32 @@ export class Engine {
     return s
   }
 
+  createOneBlockEarthSeason1 ({ serverId } = {}) {
+    const def = presetDefinition()
+    const roster = oneBlockRoster()
+    for (const r of roster) if (!this.players.find(p => p.characterName === r.characterName)) this.players.push(r) // existing profiles are kept as the user edited them
+    this.savePlayers()
+    const ids = def.founders.map(n => this.players.find(p => p.characterName === n).id)
+    let s = this.seasons.find(x => x.preset === ONEBLOCK_PRESET)
+    if (!s) {
+      s = { id: newId('season_'), name: def.name, preset: ONEBLOCK_PRESET, serverId: serverId || this.settings.activeServerId, status: 'draft', roster: ids, humans: def.humans, includeHuman: true, roles: def.roles, rules: def.rules, population: def.population, events: [], createdAt: Date.now(), launchLog: [] }
+      this.seasons.push(s)
+    }
+    for (const n of def.founders) this.civ.addCitizen(n, { profession: def.roles[n]?.profession || 'laborer' })
+    for (const h of def.humans) this.civ.addCitizen(h, { human: true })
+    this.saveSeasons(); this.saveAll()
+    return s
+  }
+
+  // Asks the server for the One Block state through an online player's /trigger (allowed for every
+  // player by the datapack); the reply arrives as a chat message and updates oneblock.state.
+  requestOneBlockStatus () {
+    const bot = this.clients.online()[0]?.bot
+    if (!bot) return false
+    bot.chat('/trigger zmf.status')
+    return true
+  }
+
   async launchSeason (seasonId, { onStep } = {}) {
     const s = this.season(seasonId) || this.seasons.find(x => x.id === seasonId)
     if (!s) throw new Error('unknown season')
@@ -353,11 +492,12 @@ export class Engine {
     for (const id of s.roster) {
       const p = this.player(id); const mem = this.memory(id)
       mem.setObjective('longTerm', p.ambitions || 'Win the season')
-      mem.setObjective('current', 'Opening day: gather wood, make tools, find food and shelter before night.')
+      mem.setObjective('current', s.preset === ONEBLOCK_PRESET ? 'One Block day one: break the block carefully for wood, make tools, keep food, and help the team.' : 'Opening day: gather wood, make tools, find food and shelter before night.')
       mem.data.seasons.push({ seasonId: s.id, joined: Date.now() }); mem.save()
     }
     this.journal(s.id).add({ type: 'openingEvent', text: 'Season 1 begins. Founders spawned and started their opening objectives.', players: spawned.map(r => this.player(r.playerId)?.characterName), source: 'engine' })
     s.status = 'running'; s.launchedAt = Date.now()
+    if (s.preset === ONEBLOCK_PRESET) { this.chronicle(s.id)?.add({ type: 'seasonLaunch', text: `${s.name} began with ${spawned.length} founders.`, source: 'engine' }); setTimeout(() => this.requestOneBlockStatus(), 3000) }
     step('agents', true, 'Autonomous survival objectives active.')
     return this._launchDone(s, steps, true)
   }
@@ -448,6 +588,20 @@ export class Engine {
       if (this.recording?.playerId === this.povSelected) this._recordReplay({ k: 'frame', ...frame })
     }, 1000 / this.settings.povHz))
     this.timers.push(setInterval(() => this.chronosTick().catch(() => {}), 30000))
+    this.timers.push(setInterval(() => { try { this._observeInventories() } catch {} }, 5000))
+    this.timers.push(setInterval(() => {
+      const r = this.economy.checkpoint()
+      if (r.anomalies.length) this.emit('economy.anomaly', r.anomalies)
+      this.store.writeSoon('resources', () => this.resources.toJSON())
+      this.store.writeSoon('economy', () => this.economy.toJSON())
+    }, 60000))
+    this.timers.push(setInterval(() => {
+      if (!this.isOneBlock()) return
+      const totals = this.resources.totals()
+      const top = Object.fromEntries(Object.entries(totals).sort((a, b) => b[1] - a[1]).slice(0, 40))
+      this.chronicle()?.snapshot({ oneblock: this.oneblock.state, population: this.clients.online().length, government: this.civ.government, offices: this.civ.offices, supply: this.economy.totalSupply(), stock: top, farms: this.farms.filter(f => f.operational).length }, 'periodic')
+      this.requestOneBlockStatus()
+    }, 600000))
     this.timers.push(setInterval(() => { for (const m of this.memories.values()) m.compress() }, 120000))
   }
 
@@ -466,6 +620,7 @@ export class Engine {
     return {
       engine: ENGINE_VERSION,
       connected: online.length,
+      oneblock: this.isOneBlock() ? this.oneblock.state : null,
       clients: this.clients.list().map(c => ({ playerId: c.playerId, state: c.state, name: c.bot?.username || this.player(c.playerId)?.characterName })),
       server: srv ? { id: srv.id, name: srv.name, address: srv.address, status: srv.lastStatus } : null,
       season: season ? { id: season.id, name: season.name, status: season.status } : null,
@@ -624,6 +779,117 @@ export class Engine {
         return { id: r.id, since: r.since, until: Date.now(), events, replayFile: r.file }
       },
 
+      'engine.migration': () => ({ ...e.migration, backups: listBackups(e.dataDir) }),
+
+      'season.createOneBlockEarthS1': (p) => e.createOneBlockEarthSeason1(p || {}),
+      'oneblock.state': () => ({ state: e.oneblock.state, phases: e.oneblock.phases.map(p => ({ id: p.id, name: p.name, at: p.at, requires: (p.requires || []).map(r => r.why) })), roles: ONEBLOCK_ROLES }),
+      'oneblock.refresh': () => e.requestOneBlockStatus(),
+      'population.plan': () => {
+        const pop = readJSON('population/oneblock-earth.json')
+        const accounts = e.accounts.list().filter(a => a.status === 'active').length
+        return { ...pop, activeAccounts: accounts, online: e.clients.online().length, maxClients: e.settings.maxClients }
+      },
+
+      'harvest.summary': () => { const c = e.harvest.classify(); return { counts: c.counts, byPhase: e.harvest.byPhase().map(p => ({ phase: p.phase, total: p.total, added: p.added.length })), progression: e.harvest.checkProgression(), closedCycles: e.harvest.cycles().filter(x => x.closed) } },
+      'harvest.items': ({ status, phase, q, limit }) => e.harvest.classify().items.filter(i => (!status || i.status === status) && (!phase || i.firstPhase === phase) && (!q || i.id.includes(q) || i.name.toLowerCase().includes(String(q).toLowerCase()))).slice(0, Math.min(limit || 200, 2000)).map(i => ({ id: i.id, name: i.name, status: i.status, firstPhase: i.firstPhase, renewable: i.renewable, via: i.via?.kind || null })),
+      'harvest.entry': ({ item }) => e.harvest.entry(item),
+
+      'resources.ledger': () => ({ totals: e.resources.totals(), holders: [...e.resources.holders.values()].map(h => ({ id: h.id, kind: h.kind, name: h.name, pos: h.pos || null, items: Object.keys(h.counts).length, observedAt: h.t })), reservations: e.resources.listReservations(), forecast: e.resources.forecast(), basis: 'Server inventories of AI players and containers they opened.' }),
+      'resources.reserve': (a) => e.resources.reserve(a),
+      'resources.release': ({ id }) => e.resources.release(id),
+      'resources.resolve': ({ item, count, requester }) => { void e.harvest; return e.resources.resolveMissing({ item, count, requester, currentPhase: e.oneblock.state.phaseId, farms: e.farms.map(f => ({ ...f, outputs: farmOutputs(f.design) })) }) },
+
+      'farms.designs': () => readJSON('farms/farms.json'),
+      'farms.list': () => e.farms,
+      'farms.plan': ({ design, x, y, z, playerId }) => {
+        const bot = e.clients.get(playerId)?.bot || e.clients.online()[0]?.bot
+        const f = readJSON('farms/farms.json').farms.find(d => d.id === design); if (!f) throw new Error('unknown design')
+        const { Vec3 } = e._vec3()
+        const plan = makePlan(f.layout, { x, y, z }, { isSolidAt: (bx, by, bz) => bot ? bot.blockAt(new Vec3(bx, by, bz))?.boundingBox === 'block' : false, existing: (bx, by, bz) => bot?.blockAt(new Vec3(bx, by, bz))?.name })
+        return { design, origin: { x, y, z }, materials: plan.materials, unsupported: plan.unsupported.length, actions: plan.actions.length, shortages: e.resources.shortages(plan.materials), checkedAgainst: bot ? 'the world as an online player sees it' : 'nothing (no player online): support not checked' }
+      },
+      'farms.build': async ({ playerId, design, x, y, z }) => {
+        const a = e.agents.get(playerId); if (!a) throw new Error('player not online')
+        return a.execute({ name: 'buildFarm', args: { design, x, y, z } }, 'user')
+      },
+
+      'jobs.list': ({ status }) => e.jobs.list(status),
+      'jobs.post': (j) => { const job = e.jobs.post({ ...j, postedBy: j.postedBy || 'Zachary' }); e.store.writeSoon('jobs', () => e.jobs.toJSON()); return job },
+      'jobs.assign': () => e.resources.assign(e.jobs.list('open'), e.clients.online().map(c => { const n = e.player(c.playerId)?.characterName; return { name: n, professions: e.civ.professions[n] || {}, position: c.bot?.entity?.position, busy: !!e.agents.get(c.playerId)?.current } })),
+
+      'society.view': () => ({ ...e.civ.view(), professionsCatalog: PROFESSIONS, governments: GOVERNMENTS }),
+      'society.setGovernment': ({ id }) => { const tech = e.oneblock.state.age ? loadAges().ages.get(e.oneblock.state.age)?.tech ?? 0 : 0; const g = e.civ.setGovernment(id, tech); e.chronicle()?.add({ type: 'government', text: `Government changed to ${g.name}`, source: 'user' }); return g },
+      'society.callElection': (a) => { const el = e.civ.callElection({ ...a, calledBy: a.calledBy || 'Zachary' }); e.chronicle()?.add({ type: 'election', text: `Election called for ${el.office}: ${el.candidates.join(', ')}`, source: 'user' }); return el },
+      'society.vote': ({ electionId, choice, reason }) => e.civ.vote(electionId, (e.season()?.humans || e.settings.humans)[0], choice, reason),
+      'society.closeElection': ({ electionId }) => { const el = e.civ.close(electionId); e.chronicle()?.add({ type: 'election', text: el.result.winner ? `${el.result.winner} elected ${el.office} (${el.result.ballots} ballots)` : `Election for ${el.office} ended without a winner`, source: 'engine', data: el.result }); e.store.writeSoon('society', () => e.civ.toJSON()); return el },
+      'society.proposeLaw': ({ text }) => e.civ.proposeLaw({ text, proposedBy: (e.season()?.humans || e.settings.humans)[0] }),
+
+      'economy.view': () => e.economy.view(),
+      'economy.checkpoint': () => e.economy.checkpoint(),
+
+      'wardrobe.catalog': () => catalogSummary(),
+      'wardrobe.outfit': ({ playerId, occasion, temperature }) => {
+        const bot = e.clients.get(playerId)?.bot; if (!bot) throw new Error('player not online')
+        return { owned: Object.values(garmentsFromItems(bot.inventory.slots.filter(Boolean))), ...chooseOutfit(garmentsFromItems(bot.inventory.slots.filter(Boolean)), { occasion, temperature, era: e.oneblock.state.age }) }
+      },
+      'wardrobe.tailorOptions': () => {
+        const ages = loadAges()
+        const track = ages.tracks.find(t => t.id === (e.oneblock.state.trackId || 'history'))
+        const idx = track ? track.ages.indexOf(e.oneblock.state.age) : -1
+        const unlocked = idx >= 0 ? track.ages.slice(0, idx + 1) : ['paleolithic']
+        return tailorOptions({ unlockedEras: unlocked, stock: e.resources.totals(), limit: 60 })
+      },
+
+      'ages.timeline': () => { const a = loadAges(); return { tracks: a.tracks, alternateHistory: a.alternateHistory, ages: [...a.ages.values()].map(x => ({ id: x.id, name: x.name, region: x.region, dates: x.dates, layer: x.layer, pack: x.pack, labels: x.labels, tech: x.tech, milestones: x.milestones, events: x.events, sources: x.sources, clothing: x.clothing, currency: x.currency })), current: e.oneblock.state } },
+
+      'chronicle.list': ({ since, types, limit }) => e.chronicle()?.list({ since, types, limit }) || [],
+      'chronicle.timeline': () => e.chronicle()?.timeline() || [],
+      'chronicle.stateAt': ({ i }) => e.chronicle()?.stateAt(i) ?? null,
+
+      'earth.regions': () => {
+        const cfg = earthRegions()
+        return { modes: EARTH_MODES, placement: e.settings.earthPlacement, attribution: GEO_ATTRIBUTION, regions: cfg.regions.map((r, i) => { const bp = loadBlueprint(r.id); return { ...r, world: worldBlockFor(r, { placement: e.settings.earthPlacement, anchorY: cfg.defaults.anchorY, index: i }), blueprint: !!bp, tiles: bp ? tileCount(bp) : 0, ...(bp ? e.buildLedger.regionStatus(bp) : { status: 'planned' }) } }) }
+      },
+      'earth.blueprint': ({ id, step }) => {
+        const bp = loadBlueprint(id); if (!bp) throw new Error('no blueprint')
+        const k = Math.max(1, step || 4); const out = []
+        for (let j = 0; j < bp.size; j += k) for (let i = 0; i < bp.size; i += k) out.push(bp.heightsArr[j * bp.size + i], bp.surfaceArr[j * bp.size + i])
+        return { id, name: bp.name, size: bp.size, step: k, origin: bp.origin, anchor: bp.anchor, elevation: bp.elevation, palette: bp.palette, samples: out, water: bp.water, attribution: bp.attribution, distortionAtCorner: bp.distortionAtCorner, landmarks: bp.landmarks }
+      },
+      'earth.survey': ({ id }) => { e.buildLedger.survey(id, { by: (e.season()?.humans || e.settings.humans)[0] }); e.chronicle()?.add({ type: 'earth', text: `Region surveyed: ${id}`, source: 'user' }); return true },
+      'earth.planTile': ({ id, tx, tz, playerId }) => {
+        const bp = loadBlueprint(id); if (!bp) throw new Error('no blueprint')
+        const bot = e.clients.get(playerId)?.bot || e.clients.online()[0]?.bot
+        const { Vec3 } = e._vec3()
+        const layout = tileLayout(bp, tx, tz)
+        const plan = makePlan(layout, { x: 0, y: 0, z: 0 }, { isSolidAt: (x, y, z) => bot ? bot.blockAt(new Vec3(x, y, z))?.boundingBox === 'block' : false, existing: (x, y, z) => bot?.blockAt(new Vec3(x, y, z))?.name })
+        return { id, tile: { tx, tz }, blocks: layout.blocks.length, materials: plan.materials, shortages: e.resources.shortages(plan.materials), unsupported: plan.unsupported.length, note: plan.unsupported.length ? 'Some blocks have nothing to be placed against yet: build outward from existing ground or a bridge.' : '' }
+      },
+      'earth.buildTile': async ({ id, tx, tz, playerId }) => {
+        const bp = loadBlueprint(id); if (!bp) throw new Error('no blueprint')
+        const c = e.clients.get(playerId); if (!c?.bot) throw new Error('player not online')
+        const { Vec3 } = e._vec3()
+        const bot = c.bot
+        e.agents.get(playerId)?.pause()
+        try {
+          const plan = makePlan(tileLayout(bp, tx, tz), { x: 0, y: 0, z: 0 }, { isSolidAt: (x, y, z) => bot.blockAt(new Vec3(x, y, z))?.boundingBox === 'block', existing: (x, y, z) => bot.blockAt(new Vec3(x, y, z))?.name })
+          const res = await new PlanExecutor(bot).run(plan)
+          const n = e.buildLedger.recordResults(id, res.results, e.player(playerId)?.characterName)
+          e.buildLedger.verify((x, y, z) => bot.blockAt(new Vec3(x, y, z))?.name ?? null)
+          e.store.writeSoon('earth', () => ({ placement: e.settings.earthPlacement, ledger: e.buildLedger.toJSON() }))
+          e.chronicle()?.add({ type: 'earth', text: `${e.player(playerId)?.characterName} placed ${n} blocks of ${bp.name} tile ${tx},${tz}`, source: 'server data' })
+          return { placed: n, done: res.done, stopReason: res.stopReason || null, failed: (res.failed || []).length, status: e.buildLedger.regionStatus(bp) }
+        } finally { e.agents.get(playerId)?.resume() }
+      },
+      'earth.verify': ({ playerId }) => {
+        const bot = e.clients.get(playerId)?.bot || e.clients.online()[0]?.bot; if (!bot) throw new Error('no player online')
+        const { Vec3 } = e._vec3()
+        return e.buildLedger.verify((x, y, z) => bot.blockAt(new Vec3(x, y, z))?.name ?? null)
+      },
+      'earth.milestones': () => e.buildLedger.milestones(earthRegions().regions.map(r => loadBlueprint(r.id)).filter(Boolean).map(bp => e.buildLedger.regionStatus(bp))),
+
+      'pov.profiles': () => ({ profiles: POV_PROFILES, selected: e.settings.povProfile }),
+
       'model.status': ({ ready, name, contextSize, backend }) => { e.model = { ready: !!ready, name: name || null, contextSize, backend }; return e.model },
       'inference.status': () => e.scheduler.status(),
       'inference.setPaused': ({ paused }) => { e.scheduler.paused = !!paused; if (!paused) e.scheduler._pump(); return true },
@@ -638,6 +904,24 @@ export class Engine {
       }
     }
   }
+}
+
+function farmOutputs (designId) {
+  const f = readJSON('farms/farms.json').farms.find(d => d.id === designId)
+  if (!f?.output) return []
+  return [String(f.output.block || f.output.item || '').replace(/^minecraft:/, '')].filter(Boolean)
+}
+
+function oneBlockRoster () {
+  const base = { traits: { intelligence: 7, pvpSkill: 3, buildingSkill: 6, survivalSkill: 7, exploration: 5, sociability: 7, loyalty: 8, riskTolerance: 3, leadership: 5, negotiation: 5 }, moralAlignment: 'neutral good', chatty: 0.5 }
+  const p = (characterName, personality, ambitions, traits) => normalizeProfile({ ...base, characterName, personality, ambitions, traits: { ...base.traits, ...traits } })
+  return [
+    p('Asher', 'Confident, ambitious builder who loves big plans and finishing them.', 'Design and build the first city of One Block Earth.', { buildingSkill: 9, leadership: 7 }),
+    p('Kai', 'Calm, inventive engineer who automates everything twice.', 'Make the island self-sufficient with working farms and machines.', { intelligence: 9 }),
+    p('Rowan', 'Patient, caring farmer who keeps everyone fed and the land green.', 'Never let the team go hungry; grow every crop.', { survivalSkill: 9 }),
+    p('Theo', 'Curious, upbeat explorer who mines with care and loves discoveries.', 'Unlock every One Block phase and reach the Nether.', { exploration: 10, riskTolerance: 5 }),
+    p('Jasper', 'Charming organiser and storyteller: keeps the accounts, makes the clothes, writes the history.', 'Run a fair economy and record the history of the world.', { sociability: 10, negotiation: 9 })
+  ]
 }
 
 function defaultPlans () {
@@ -656,5 +940,9 @@ function defaultPlans () {
   for (let x = 0; x < 5; x++) for (let z = 0; z < 5; z++) blocks.push({ x, y: 3, z, block: 'oak_planks' })
   return [{ name: 'Starter hut', blocks }]
 }
+
+Engine.prototype._vec3 = function () { return { Vec3: requireVec3() } }
+let _Vec3 = null
+function requireVec3 () { if (!_Vec3) _Vec3 = createRequire(import.meta.url)('vec3').Vec3; return _Vec3 }
 
 export { sleep }

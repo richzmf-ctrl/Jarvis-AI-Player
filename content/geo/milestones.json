@@ -1,0 +1,15 @@
+{
+  "note": "Earth construction milestones. Each is checked against the build ledger (blocks placed by players from their inventories and then seen in the world), never against planned or server-generated terrain.",
+  "milestones": [
+    { "id": 1, "name": "First survey", "rule": { "surveyedRegions": 1 }, "text": "A region's blueprint is surveyed (terrain sampled and anchored)." },
+    { "id": 2, "name": "First ground", "rule": { "verifiedBlocks": 256 }, "text": "256 blueprint blocks placed by players and verified in the world." },
+    { "id": 3, "name": "First tile", "rule": { "verifiedTiles": 1 }, "text": "A full 16 x 16 tile of a region matches its blueprint." },
+    { "id": 4, "name": "Shoreline", "rule": { "verifiedWaterColumns": 32 }, "text": "32 water columns of a coast or river built." },
+    { "id": 5, "name": "Hill country", "rule": { "verifiedReliefM": 16 }, "text": "Verified terrain spanning 16 m of height." },
+    { "id": 6, "name": "Quarter region", "rule": { "regionVerifiedFraction": 0.25 }, "text": "A quarter of one region verified." },
+    { "id": 7, "name": "Two regions", "rule": { "regionsStarted": 2 }, "text": "Construction under way in two regions." },
+    { "id": 8, "name": "First region complete", "rule": { "regionsVerified": 1 }, "text": "Every column of one region verified." },
+    { "id": 9, "name": "Three cities", "rule": { "regionsVerified": 3 }, "text": "Three regions verified." },
+    { "id": 10, "name": "Ten starter regions", "rule": { "regionsVerified": 10 }, "text": "All ten starter regions verified." }
+  ]
+}

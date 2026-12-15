@@ -1,0 +1,14 @@
+{
+  "note": "Population phases for One Block Earth. Each AI player needs its own legitimately owned Minecraft: Java Edition account signed in through Microsoft; ZMF never creates, shares or fakes accounts. A phase only opens when enough separately authorised accounts exist and the server has the slots. Zachary is an optional human player and is never controlled by the AI.",
+  "founders": ["Asher", "Kai", "Rowan", "Theo", "Jasper"],
+  "human": "Zachary",
+  "phases": [
+    { "id": "founders", "players": 5, "unlock": "season start", "age": null },
+    { "id": "village", "players": 10, "unlock": "Agriculture phase reached and a food farm verified", "age": "neolithic" },
+    { "id": "town", "players": 15, "unlock": "Bronze Age entered", "age": "bronze_age" },
+    { "id": "city", "players": 20, "unlock": "a classical civilization age entered", "age": "ancient_greece" },
+    { "id": "nation", "players": 25, "unlock": "Medieval age entered", "age": "high_middle_ages" },
+    { "id": "world", "players": 29, "unlock": "Industrial age entered", "age": "industrial_revolution" }
+  ],
+  "phoneNote": "Running more than 5 AI clients on one iPhone is not expected to be practical (memory, heat, network); later phases are meant for a computer running the same engine or several devices. The app shows the measured cost per client before allowing more."
+}

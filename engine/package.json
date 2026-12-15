@@ -1,6 +1,6 @@
 {
   "name": "zmf-mindcraft-engine",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "MindCraft Mobile: the autonomous Minecraft agent engine embedded in ZMF MindCraft. Runs inside nodejs-mobile (Node 18, jitless V8) on iOS.",
   "main": "main.js",

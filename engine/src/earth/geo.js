@@ -88,8 +88,8 @@ export class Anchor {
   distortion (lat, lon) {
     const { e, n } = this.toEnu(lat, lon, this.h)
     const flat = Math.hypot(e, n)
-    const gc = greatCircle(this.lat, this.lon, lat, lon)
-    return gc < 1 ? 0 : Math.abs(flat - gc) / gc
+    const gd = geodesic(this.lat, this.lon, lat, lon) * (1 + this.h / R_MEAN) // at the anchor height
+    return gd < 1 ? 0 : Math.abs(flat - gd) / gd
   }
 
   // Largest radius (metres) whose distortion stays under `tolerance` (e.g. 0.001 = 1 block per km).
@@ -108,6 +108,33 @@ export function greatCircle (lat1, lon1, lat2, lon2) {
   const dl = rad(lat2 - lat1); const dn = rad(lon2 - lon1)
   const a = Math.sin(dl / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dn / 2) ** 2
   return 2 * R_MEAN * Math.asin(Math.min(1, Math.sqrt(a)))
+}
+
+// Ellipsoidal distance (Vincenty's inverse formula), metres.
+export function geodesic (lat1, lon1, lat2, lon2) {
+  const { a, b, f } = WGS84
+  const L = rad(lon2 - lon1)
+  const U1 = Math.atan((1 - f) * Math.tan(rad(lat1))); const U2 = Math.atan((1 - f) * Math.tan(rad(lat2)))
+  const sU1 = Math.sin(U1); const cU1 = Math.cos(U1); const sU2 = Math.sin(U2); const cU2 = Math.cos(U2)
+  let lam = L; let prev; let iter = 0; let sS, cS, sig, ca2, c2sm
+  do {
+    const sl = Math.sin(lam); const cl = Math.cos(lam)
+    sS = Math.sqrt((cU2 * sl) ** 2 + (cU1 * sU2 - sU1 * cU2 * cl) ** 2)
+    if (sS === 0) return 0
+    cS = sU1 * sU2 + cU1 * cU2 * cl
+    sig = Math.atan2(sS, cS)
+    const sa = cU1 * cU2 * sl / sS
+    ca2 = 1 - sa * sa
+    c2sm = ca2 ? cS - 2 * sU1 * sU2 / ca2 : 0
+    const C = f / 16 * ca2 * (4 + f * (4 - 3 * ca2))
+    prev = lam
+    lam = L + (1 - C) * f * sa * (sig + C * sS * (c2sm + C * cS * (-1 + 2 * c2sm * c2sm)))
+  } while (Math.abs(lam - prev) > 1e-12 && ++iter < 200)
+  const u2 = ca2 * (a * a - b * b) / (b * b)
+  const A = 1 + u2 / 16384 * (4096 + u2 * (-768 + u2 * (320 - 175 * u2)))
+  const B = u2 / 1024 * (256 + u2 * (-128 + u2 * (74 - 47 * u2)))
+  const dS = B * sS * (c2sm + B / 4 * (cS * (-1 + 2 * c2sm * c2sm) - B / 6 * c2sm * (-3 + 4 * sS * sS) * (-3 + 4 * c2sm * c2sm)))
+  return b * A * (sig - dS)
 }
 
 // Web-Mercator tile math.
