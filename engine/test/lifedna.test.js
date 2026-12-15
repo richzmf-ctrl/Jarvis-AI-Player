@@ -94,3 +94,31 @@ test('mannequin commands are fixed templates that pass the allow-list', () => {
   assert.ok(!MANNEQUIN_COMMAND.test('op Asher'))
   assert.ok(!MANNEQUIN_COMMAND.test(cmds[1] + '\nop Asher'))
 })
+
+test('three generations: a grown citizen moves out, forms a household and welcomes a child; the tree keeps every link', () => {
+  const l = world()
+  const h = l.formHousehold({ name: 'Riverside', members: ['Asher', 'Kai'], agreedBy: ['Asher', 'Kai'], day: 0 }); h.home = { x: 0, y: 64, z: 0 }
+  const wren = l.welcomeChild({ householdId: h.id, name: 'Wren', day: 0, checks: { beds: 3, reservation: { id: 'r1' } } })
+  assert.equal(wren.generation, 1)
+  assert.throws(() => l.propose({ name: 'Too soon', members: ['Wren'], by: 'Zachary', day: 3 }), /not an adult/)
+  l.advance(10)
+  // Citizens have no account: their answer comes from their traits and is labelled as simulated.
+  wren.dna.sociability = 6; wren.dna.loyalty = 5
+  const pr = l.propose({ name: 'Wren house', members: ['Wren'], by: 'Zachary', day: 10 })
+  assert.equal(pr.status, 'formed'); assert.equal(pr.simulated[0].accept, true); assert.match(pr.simulated[0].basis, /sociability 6/)
+  assert.deepEqual(h.children, []); assert.deepEqual(h.grownUp, ['Wren'])
+  const h2 = l.households.get(pr.householdId); h2.home = { x: 20, y: 64, z: 0 }
+  const ivy = l.welcomeChild({ householdId: h2.id, name: 'Ivy', day: 10, checks: { beds: 2, reservation: { id: 'r2' } } })
+  assert.equal(ivy.generation, 2); assert.deepEqual(ivy.guardians, ['Wren'])
+  // Persisted and reloaded: identities, generations and links intact.
+  const back = new LifeDNA(); back.load(JSON.parse(JSON.stringify(l.toJSON())))
+  const tree = back.tree()
+  assert.deepEqual(tree.nodes.filter(n => n.kind === 'citizen').map(n => [n.id, n.generation]), [['Wren', 1], ['Ivy', 2]])
+  assert.ok(tree.edges.some(e => e.type === 'guardian' && e.from === 'Asher' && e.to === 'Wren'))
+  assert.ok(tree.edges.some(e => e.type === 'guardian' && e.from === 'Wren' && e.to === 'Ivy'))
+  assert.deepEqual(back.person('Ivy').dna, ivy.dna)
+  // A shy citizen declines; nothing is formed.
+  const shy = l.welcomeChild({ householdId: h.id, name: 'Otto', day: 10, checks: { beds: 3, reservation: { id: 'r3' } } })
+  l.advance(21); shy.dna.sociability = 2; shy.dna.loyalty = 3
+  assert.equal(l.propose({ members: ['Otto'], by: 'Zachary', day: 21 }).status, 'declined')
+})

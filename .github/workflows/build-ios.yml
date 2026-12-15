@@ -1,4 +1,4 @@
-name: Build iOS (ZMF MindCraft V0.2.0)
+name: Build iOS (ZMF MindCraft V0.3.0)
 
 on:
   push:
@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IPA_NAME: ZMFMindCraft-V0.2.0.ipa
+  IPA_NAME: ZMFMindCraft-V0.3.0.ipa
 
 jobs:
   engine:
@@ -155,7 +155,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: ZMFMindCraft-V0.2.0-ipa
+          name: ZMFMindCraft-V0.3.0-ipa
           path: |
             dist/
             reports/BUILD_REPORT.md

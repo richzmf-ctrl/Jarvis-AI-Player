@@ -20,7 +20,9 @@ permissions:
   contents: read
 
 env:
-  LLAMA_TAG: b13306
+  # Optional pin: set the repository variable LLAMA_WIN_TAG (e.g. a bNNNN tag); otherwise the
+  # latest official llama.cpp release is used and its tag is recorded in the report.
+  LLAMA_TAG: ${{ vars.LLAMA_WIN_TAG }}
 
 jobs:
   bundle:
@@ -99,15 +101,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          asset=$(gh release view "$LLAMA_TAG" -R ggml-org/llama.cpp --json assets --jq '.assets[].name' | grep -E 'bin-win-cpu-x64\.zip$' | head -1 || true)
+          tag="$LLAMA_TAG"
+          if [ -z "$tag" ]; then tag=$(gh release view -R ggml-org/llama.cpp --json tagName --jq .tagName || true); fi
+          asset=""
+          if [ -n "$tag" ]; then
+            asset=$(gh release view "$tag" -R ggml-org/llama.cpp --json assets --jq '.assets[].name' | grep -E 'bin-win-cpu-x64\.zip$' | head -1 || true)
+          fi
           if [ -n "$asset" ]; then
-            gh release download "$LLAMA_TAG" -R ggml-org/llama.cpp -p "$asset" -D "$RUNNER_TEMP"
+            gh release download "$tag" -R ggml-org/llama.cpp -p "$asset" -D "$RUNNER_TEMP"
             mkdir -p dist/ZMF-CivilizationRuntime/llama && unzip -q "$RUNNER_TEMP/$asset" -d dist/ZMF-CivilizationRuntime/llama
-            echo "{\"llama\":\"$LLAMA_TAG\",\"asset\":\"$asset\",\"bundled\":true}" > reports/windows-runtime-llama.json
+            find dist/ZMF-CivilizationRuntime/llama -iname 'llama-server*' -print
+            echo "{\"llama\":\"$tag\",\"asset\":\"$asset\",\"bundled\":true}" > reports/windows-runtime-llama.json
           else
-            echo "{\"llama\":\"$LLAMA_TAG\",\"bundled\":false,\"reason\":\"no win-cpu-x64 asset found\"}" > reports/windows-runtime-llama.json
+            echo "{\"llama\":\"${tag:-unknown}\",\"bundled\":false,\"reason\":\"no win-cpu-x64 asset found\"}" > reports/windows-runtime-llama.json
             echo "::warning::llama.cpp Windows build not bundled; README explains where to get llama-server."
           fi
+          cat reports/windows-runtime-llama.json
           cp engine/sea/RUNTIME_README.txt dist/ZMF-CivilizationRuntime/README.txt
       - name: Zip
         shell: pwsh

@@ -1,7 +1,7 @@
 {
   "minecraft": "26.4",
   "protocol": 778,
-  "when": "2026-12-15T20:04:21.550Z",
+  "when": "2026-12-15T22:42:47.510Z",
   "results": [
     {
       "id": "S1",
@@ -22,17 +22,17 @@
       "detail": {
         "strictCap": 3,
         "engineeringTarget": 200,
-        "measuredTicksPerSecond": 200,
-        "serverMsPerTick": 0.4,
-        "achievedMultiplier": 9.98,
+        "measuredTicksPerSecond": 203,
+        "serverMsPerTick": 0.5,
+        "achievedMultiplier": 10.01,
         "clientPackets": [
           {
-            "t": 1797365049741,
+            "t": 1797374542612,
             "rate": 200,
             "frozen": false
           },
           {
-            "t": 1797365052378,
+            "t": 1797374545240,
             "rate": 200,
             "frozen": false
           }
@@ -72,17 +72,52 @@
       "detail": {
         "requested": 100,
         "measuredMultipliers": [
-          7.74,
-          10.14
+          9.23,
+          8.73
         ],
         "msPerTick": [
-          4.6,
-          6.2,
-          5
+          4.9,
+          6.6,
+          5.2
         ],
         "throttledTo": 5,
         "appliedAfter": 5,
         "load": "test datapack: 30,000 scoreboard operations per tick (fixture)"
+      }
+    },
+    {
+      "id": "S6",
+      "status": "passed",
+      "detail": {
+        "worldTargetTicksPerSecond": 200,
+        "constructionMultiplier": 10,
+        "pauseMsAt1x": 600,
+        "pauseMsAt10x": 60,
+        "buildMs": 1193,
+        "given": 64,
+        "placedOnServer": 6,
+        "leftInInventory": 58,
+        "looseItems": 0,
+        "fixtures": "glass platform, 64 cobblestone and teleport by console"
+      }
+    },
+    {
+      "id": "S7",
+      "status": "passed",
+      "detail": {
+        "killedWith": "SIGKILL",
+        "exitCode": null,
+        "rconReconnected": true,
+        "drift": {
+          "t": 1797374566497,
+          "server": 1,
+          "applied": 10,
+          "action": "re-applied",
+          "note": "The server was back at normal speed (restarted?); the applied rate was sent again."
+        },
+        "worldRateAfterRecovery": 200,
+        "savedWallBlocksIntact": 6,
+        "note": "Blocks placed after the last save would be lost, as in any Minecraft crash; the save before the kill stands in for the periodic autosave."
       }
     }
   ]

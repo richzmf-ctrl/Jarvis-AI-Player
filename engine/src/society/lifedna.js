@@ -72,6 +72,9 @@ export class LifeDNA {
     this.people.set(name, p); return p
   }
 
+  // A grown-up citizen still listed as a child of their guardians' household may move out.
+  _inOwnHousehold (p) { const h = p.householdId && this.households.get(p.householdId); return !!h && h.adults.includes(p.name) }
+
   ageDays (p, day) { return Math.max(0, day - p.bornDay) }
   stageOf (p, day) {
     if (p.kind !== 'citizen' && (p.kind === 'human' || this.options.immortalFounders)) return STAGES[3]
@@ -84,14 +87,19 @@ export class LifeDNA {
     if (!Array.isArray(members) || members.length < 1 || members.length > 6) throw new Error('a household has 1 to 6 founding members')
     for (const m of members) {
       const p = this.person(m)
-      if (p.householdId) throw new Error(`${m} already belongs to a household`)
+      if (this._inOwnHousehold(p)) throw new Error(`${m} already belongs to a household`)
       if (this.stageOf(p, day).id !== 'adult' && this.stageOf(p, day).id !== 'elder') throw new Error(`${m} is not an adult`)
       if (!agreedBy.includes(m)) throw new Error(`${m} has not agreed to join`)
     }
     const id = `hh_${++this.seq}`
     const h = { id, name: String(name || `${members[0]} household`).slice(0, 40), adults: [...members], children: [], home, beds: 0, foundedDay: day, estate: [] }
     this.households.set(id, h)
-    for (const m of members) this.person(m).householdId = id
+    for (const m of members) {
+      const p = this.person(m)
+      const from = p.householdId && this.households.get(p.householdId)
+      if (from) { from.children = from.children.filter(c => c !== m); (from.grownUp ||= []).push(m) }
+      p.householdId = id
+    }
     this._event('household', `${members.join(', ')} formed ${h.name}`, { householdId: id, members })
     return h
   }
@@ -100,11 +108,20 @@ export class LifeDNA {
   // answerHousehold action, humans in the app). The household forms when all have accepted.
   propose ({ name, members, home = null, by, day }) {
     this.proposals ||= new Map()
-    for (const m of members) { const p = this.person(m); if (p.householdId) throw new Error(`${m} already belongs to a household`); const st = this.stageOf(p, day).id; if (st !== 'adult' && st !== 'elder') throw new Error(`${m} is not an adult`) }
+    for (const m of members) { const p = this.person(m); if (this._inOwnHousehold(p)) throw new Error(`${m} already belongs to a household`); const st = this.stageOf(p, day).id; if (st !== 'adult' && st !== 'elder') throw new Error(`${m} is not an adult`) }
     const id = `hp_${++this.seq}`
-    const pr = { id, name, members: [...members], home, by, accepted: members.includes(by) ? [by] : [], declined: [], status: 'open', t: this.now() }
+    const pr = { id, name, members: [...members], home, by, accepted: members.includes(by) ? [by] : [], declined: [], simulated: [], status: 'open', t: this.now() }
     this.proposals.set(id, pr)
     this._event('proposal', `${by} proposed ${name || 'a household'} with ${members.join(', ')}`, { proposalId: id })
+    // Citizens have no account and no agent, so nobody can answer for them in chat. Their answer is
+    // derived from their own LifeDNA traits (sociability and loyalty) and labelled as simulated.
+    for (const m of members) {
+      const c = this.people.get(m)
+      if (c?.kind !== 'citizen' || pr.status !== 'open') continue
+      const yes = c.dna.sociability + c.dna.loyalty >= 8
+      pr.simulated.push({ name: m, accept: yes, basis: `traits: sociability ${c.dna.sociability}, loyalty ${c.dna.loyalty}` })
+      this.answer(id, m, yes, day)
+    }
     return pr
   }
 
@@ -136,7 +153,8 @@ export class LifeDNA {
       const base = guardians.length ? guardians.reduce((s, g) => s + this.person(g).dna[t], 0) / guardians.length : 5
       return [t, clamp(base + (r() - 0.5) * 3)]
     }))
-    const p = { name: n, kind: 'citizen', bornDay: day, dna, householdId, guardians: [...h.adults], profession: 'student', status: 'active', stage: 'infant', tier: 'B', skin: SKINS[Math.floor(r() * SKINS.length)], entityTag: `zmf.cit.${this.seq + 1}`, reservationId: checks.reservation.id }
+    const generation = 1 + Math.max(0, ...h.adults.map(a => this.people.get(a)?.generation || 0))
+    const p = { name: n, kind: 'citizen', bornDay: day, dna, householdId, generation, guardians: [...h.adults], profession: 'student', status: 'active', stage: 'infant', tier: 'B', skin: SKINS[Math.floor(r() * SKINS.length)], entityTag: `zmf.cit.${this.seq + 1}`, reservationId: checks.reservation.id }
     this.seq++
     this.people.set(n, p); h.children.push(n)
     this._event('welcome', `${h.name} welcomed ${n}`, { householdId, name: n, guardians: p.guardians, foodReserve: checks.reservation.id })
@@ -223,7 +241,7 @@ export class LifeDNA {
   }
 
   tree () {
-    const nodes = [...this.people.values()].filter(p => !p.compressed).map(p => ({ id: p.name, kind: p.kind, stage: p.stage || null, status: p.status, householdId: p.householdId, tier: p.tier, profession: p.profession || null }))
+    const nodes = [...this.people.values()].filter(p => !p.compressed).map(p => ({ id: p.name, kind: p.kind, generation: p.generation || 0, stage: p.stage || null, status: p.status, householdId: p.householdId, tier: p.tier, profession: p.profession || null }))
     const edges = []
     for (const p of this.people.values()) for (const g of p.guardians || []) edges.push({ from: g, to: p.name, type: 'guardian' })
     for (const h of this.households.values()) for (let i = 1; i < h.adults.length; i++) edges.push({ from: h.adults[0], to: h.adults[i], type: 'household' })

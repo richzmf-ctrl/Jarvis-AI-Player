@@ -20,6 +20,8 @@ import { Engine } from '../../engine/src/engine.js'
 import { memoryKeychain } from '../../engine/src/accounts.js'
 import { Rcon, parseTickQuery } from '../../engine/src/server/rcon.js'
 import { ChronosSpeed } from '../../engine/src/server/speed.js'
+import { PlanExecutor } from '../../engine/src/build/executor.js'
+import { makePlan } from '../../engine/src/build/planner.js'
 
 const require = createRequire(path.join(ROOT, 'engine/package.json'))
 const mineflayer = require('mineflayer')
@@ -176,4 +178,78 @@ test('S5 auto-throttle follows the measured rate under load at 100x', { skip }, 
   await rpc['speed.restore']()
   await cmd('scoreboard players set #load zmf.load 0')
   record('S5', 'passed', { requested: 100, measuredMultipliers: measured, msPerTick: samples.map(s => s.msPerTick), throttledTo: st.throttledTo, appliedAfter: st.applied.world, load: 'test datapack: 30,000 scoreboard operations per tick (fixture)' })
+})
+
+// Tests 06/07: building while accelerated. Fixtures (labelled): a glass work platform made by
+// console, 64 cobblestone given by console, Asher teleported onto the platform.
+test('S6 accelerated construction consumes real materials and creates nothing', { skip, timeout: 180000 }, async () => {
+  const rpc = engine.rpc()
+  const cmd = command => rpc['rcon.command']({ serverId: srvId, command }).then(r => r.output)
+  await cmd('fill 0 64 0 6 64 6 minecraft:glass')
+  await cmd('tp Asher 3 65 2')
+  await cmd('clear Asher')
+  await cmd('give Asher minecraft:cobblestone 64')
+  const cobble = () => asher.inventory.count(asher.registry.itemsByName.cobblestone.id)
+  await until(() => cobble() === 64, 10000, 'cobblestone arrived')
+  await sleep(1000) // let late inventory packets settle (seen once while another server loaded the host)
+  assert.equal(cobble(), 64, 'inventory changed after the give')
+  await until(() => asher.entity.onGround, 10000, 'Asher standing on the platform')
+  rpc['settings.set']({ buildPace: 'steady' })
+  const paceAt1 = engine.buildPause()
+  await rpc['speed.set']({ mode: 'engineering', requested: { world: 10, construction: 10 } })
+  const tq = await query()
+  assert.equal(tq.targetRate, 200, 'world not at 10x on the server')
+  const paceAt10 = engine.buildPause()
+  assert.equal(paceAt1, 600); assert.equal(paceAt10, 60)
+  // A 3 x 2 wall at the platform edge, built from Asher's own inventory.
+  const layout = { blocks: [[1, 1, 5], [2, 1, 5], [3, 1, 5], [1, 2, 5], [2, 2, 5], [3, 2, 5]].map(([x, y, z]) => [x, y, z, 'minecraft:cobblestone']) }
+  const plan = makePlan(layout, { x: 0, y: 64, z: 0 }, { isSolidAt: (x, y, z) => asher.blockAt(new (asher.entity.position.constructor)(x, y, z))?.boundingBox === 'block' })
+  assert.equal(plan.materials['minecraft:cobblestone'], 6)
+  const t0 = Date.now()
+  const res = await new PlanExecutor(asher, { pace: () => engine.buildPause() }).run(plan)
+  const ms = Date.now() - t0
+  assert.ok(res.done, `wall not finished: ${res.stopReason || JSON.stringify(res.failed?.slice(0, 3))}; inventory: ${JSON.stringify(asher.inventory.items().map(i => [i.name, i.count, i.slot]))}; held: ${asher.heldItem?.name}; actions: ${JSON.stringify(plan.actions.slice(0, 2))}`)
+  await sleep(1500)
+  let onServer = 0
+  for (const [x, y, z] of layout.blocks) {
+    const out = await cmd(`execute if block ${x} ${64 + y} ${z} minecraft:cobblestone`)
+    if (/passed/i.test(out)) onServer++
+  }
+  // Conservation: blocks on the server + cobblestone left = what was given. No item appeared.
+  const left = cobble()
+  const dropped = await cmd('execute if entity @e[type=minecraft:item]')
+  assert.equal(onServer, 6, 'server does not show all six blocks')
+  assert.equal(left, 58, 'inventory not reduced by exactly the bill')
+  assert.equal(onServer + left, 64, 'material count not conserved')
+  assert.match(dropped, /failed/i, 'loose items appeared in the world')
+  await rpc['speed.restore']()
+  record('S6', 'passed', { worldTargetTicksPerSecond: tq.targetRate, constructionMultiplier: 10, pauseMsAt1x: paceAt1, pauseMsAt10x: paceAt10, buildMs: ms, given: 64, placedOnServer: onServer, leftInInventory: left, looseItems: 0, fixtures: 'glass platform, 64 cobblestone and teleport by console' })
+})
+
+// Test 21: a simulated crash. The Java process is killed (SIGKILL, no shutdown save) after the
+// server's normal save; the engine must reconnect RCON by itself, notice that the restarted
+// server is back at 20 ticks/s and send the applied rate again; saved blocks must be intact.
+test('S7 recovery from a server crash', { skip, timeout: 300000 }, async () => {
+  const rpc = engine.rpc()
+  const cmd = command => rpc['rcon.command']({ serverId: srvId, command }).then(r => r.output)
+  await rpc['speed.set']({ mode: 'engineering', requested: { world: 10, construction: 1 } })
+  assert.equal((await query()).targetRate, 200)
+  await cmd('save-all') // what the server's periodic autosave does
+  await sleep(3000)
+  try { asher.quit() } catch {}
+  server.proc.kill('SIGKILL')
+  const code = await server.exited
+  server.prepare({ fresh: false })
+  await server.start()
+  asher = await join('Asher')
+  // First sample after the crash: RCON reconnects, the server reports 20 ticks/s, ZMF re-applies.
+  const s = await rpc['speed.sample']()
+  assert.equal(s.drift?.action, 're-applied', `no drift detected: ${JSON.stringify(s).slice(0, 300)}`)
+  assert.equal((await query()).targetRate, 200, 'applied rate not restored on the server')
+  let wall = 0
+  for (const [x, y, z] of [[1, 1, 5], [2, 1, 5], [3, 1, 5], [1, 2, 5], [2, 2, 5], [3, 2, 5]]) if (/passed/i.test(await cmd(`execute if block ${x} ${64 + y} ${z} minecraft:cobblestone`))) wall++
+  assert.equal(wall, 6, 'saved blocks lost after the crash')
+  await rpc['speed.restore']()
+  assert.equal((await query()).targetRate, 20)
+  record('S7', 'passed', { killedWith: 'SIGKILL', exitCode: code, rconReconnected: true, drift: s.drift, worldRateAfterRecovery: 200, savedWallBlocksIntact: wall, note: 'Blocks placed after the last save would be lost, as in any Minecraft crash; the save before the kill stands in for the periodic autosave.' })
 })

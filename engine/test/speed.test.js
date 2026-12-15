@@ -73,3 +73,20 @@ test('tick query parsing and the engine command allow-list', () => {
   assert.equal(engineCommandAllowed('op Asher'), false)
   assert.equal(engineCommandAllowed('tick rate 40; op Asher'), false)
 })
+
+test('after a server restart the applied rate is sent again; a console change is adopted, not fought', async () => {
+  let srv = fakeServer(1000)
+  const ctl = new ChronosSpeed({ getRcon: async () => srv })
+  await ctl.set({ mode: 'engineering', requested: { world: 10 } })
+  assert.equal(srv.sent.at(-1), 'tick rate 200')
+  srv = fakeServer(1000) // crash + restart: vanilla is back at 20 ticks/s
+  const r = await ctl.sample()
+  assert.equal(r.drift.action, 're-applied')
+  assert.ok(srv.sent.includes('tick rate 200'))
+  assert.equal(ctl.state.applied.world, 10)
+  await srv.command('tick rate 60') // an administrator types /tick rate 60 in the console
+  const r2 = await ctl.sample()
+  assert.equal(r2.drift.action, 'adopted')
+  assert.equal(ctl.state.applied.world, 3)
+  assert.ok(!srv.sent.slice(-3).some(c => c === 'tick rate 200'), 'ZMF must not override the console')
+})

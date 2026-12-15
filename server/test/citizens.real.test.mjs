@@ -140,3 +140,49 @@ test('C2 Tier A citizen rendered as a mannequin the server confirms; stages foll
   assert.ok(tree.edges.some(e => e.type === 'guardian' && e.to === 'Wren'))
   record('C2', 'passed', { mannequin: tag, invulnerable: true, scaleInfant: 0.45, scaleChild: 0.6, days: [day0, engine.gameDay()], dangerousWorkAllowed: false, census: rpc['life.census']() })
 })
+
+// Tests 08, 09, 11: a descendant grows up on server days, moves out into a household of their own
+// and welcomes a child of the next generation; identities and links survive an engine reload.
+test('C3 three generations on server days, preserved across an engine reload', { skip, timeout: 180000 }, async () => {
+  const day0 = engine.life.person('Wren').bornDay
+  await rc('time add 192000') // eight more server days (fixture: time skipped by console)
+  await until(() => rowan.time.day >= day0 + 10, 15000, 'ten server days since Wren arrived')
+  const ch = rpc['life.advance']()
+  assert.ok(ch.some(c => c.name === 'Wren' && c.to === 'adult'), JSON.stringify(ch))
+  assert.equal(engine.life.person('Wren').profession, 'laborer')
+  assert.equal(engine.life.canDo('Wren', 'mine', engine.gameDay()), true)
+  await rpc['life.render']()
+  const tag = engine.life.person('Wren').entityTag
+  assert.match(await rc(`attribute @e[tag=${tag},limit=1] minecraft:scale get`), /is 1\.0|is 1\b/)
+
+  // Wren has no account: the answer is derived from Wren's traits and labelled as simulated.
+  const pr = rpc['life.propose']({ name: 'Wren house', members: ['Wren'], by: 'Zachary' })
+  assert.equal(pr.status, 'formed', JSON.stringify(pr.simulated))
+  const HOME2 = { x: 4, y: -63, z: 14 }
+  rpc['life.setHome']({ householdId: pr.householdId, ...HOME2 })
+  for (const [dx, color] of [[0, 'green'], [2, 'yellow']]) {
+    await rc(`setblock ${HOME2.x + dx} ${HOME2.y} ${HOME2.z} minecraft:${color}_bed[facing=north,part=head]`)
+    await rc(`setblock ${HOME2.x + dx} ${HOME2.y} ${HOME2.z + 1} minecraft:${color}_bed[facing=north,part=foot]`)
+  }
+  await until(() => rowan.findBlocks({ matching: b => /_bed$/.test(b.name), maxDistance: 24, count: 16 }).length >= 10, 5000, 'new beds visible')
+  await rc('give Rowan minecraft:bread 16')
+  await until(() => rowan.inventory.count(rowan.registry.itemsByName.bread.id) === 32, 5000, 'bread arrived')
+  engine._observeInventories()
+  const w = rpc['life.welcome']({ householdId: pr.householdId, name: 'Ivy' })
+  assert.equal(w.beds, 2); assert.deepEqual(w.citizen.guardians, ['Wren']); assert.equal(w.citizen.generation, 2)
+  const r = await rpc['life.render']()
+  assert.equal(r.citizens.filter(c => c.rendered).length, 2, JSON.stringify(r.citizens))
+  assert.match(await rc('execute if entity @e[type=minecraft:mannequin,tag=zmf.cit]'), /Count: 2\b/)
+
+  // Reload: a fresh engine on the same save sees the same people, generations and links.
+  engine.saveAll()
+  const again = new Engine({ dataDir: engine.dataDir, keychain: memoryKeychain() })
+  const tree = again.life.tree()
+  const gen = Object.fromEntries(tree.nodes.map(n => [n.id, n.generation]))
+  assert.equal(gen.Asher, 0); assert.equal(gen.Wren, 1); assert.equal(gen.Ivy, 2)
+  assert.ok(tree.edges.some(e => e.type === 'guardian' && e.from === 'Kai' && e.to === 'Wren'))
+  assert.ok(tree.edges.some(e => e.type === 'guardian' && e.from === 'Wren' && e.to === 'Ivy'))
+  assert.deepEqual(again.life.person('Wren').dna, engine.life.person('Wren').dna)
+  assert.equal(again.life.person('Ivy').entityTag, engine.life.person('Ivy').entityTag)
+  record('C3', 'passed', { days: [day0, engine.gameDay()], wren: { stage: 'adult', profession: 'laborer', scale: 1 }, household: pr.name, simulatedAnswer: pr.simulated, grandchild: { name: 'Ivy', generation: 2, guardians: ['Wren'], beds: w.beds, reserve: `${w.reservation.count} ${w.reservation.item}` }, renderedOnServer: 2, reload: 'generations, guardian links, traits and entity tags identical', fixtures: 'time add by console; beds by setblock; bread by give' })
+})

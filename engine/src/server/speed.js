@@ -132,6 +132,24 @@ export class ChronosSpeed extends EventEmitter {
       : achievedMultiplier(m)
     m.basis = m.achieved != null && prev?.gameTime != null && prev.targetRate === m.targetRate ? 'game time advanced between samples' : "server's average tick time"
     this.state.measured = m
+    // Drift: the server's own rate no longer matches what ZMF applied. Vanilla does not keep
+    // /tick rate across a restart, so a server back at the default 20 ticks/s (not frozen) after a
+    // crash or restart gets the applied rate again. Any other value was set by someone in the
+    // console: ZMF adopts it and reports it instead of fighting the administrator.
+    const appliedWorld = this.state.applied.world
+    const serverMult = m.frozen ? 0 : (m.targetRate != null ? m.targetRate / BASE_TPS : null)
+    if (serverMult != null && Math.abs(serverMult - appliedWorld) > 1e-6) {
+      if (serverMult === 1 && !m.frozen) {
+        this.state.drift = { t: m.t, server: serverMult, applied: appliedWorld, action: 're-applied', note: 'The server was back at normal speed (restarted?); the applied rate was sent again.' }
+        this.state.applied.world = 1
+        await this.apply('server restarted')
+      } else {
+        this.state.drift = { t: m.t, server: serverMult, applied: appliedWorld, action: 'adopted', note: `The server's rate was changed outside ZMF (${serverMult}×); ZMF now shows that rate.` }
+        this.state.applied.world = serverMult
+        this.emit('change', this.view())
+      }
+      return { ...m, raw: undefined, requested: this.state.requested.world, applied: this.state.applied.world, throttledTo: this.state.throttledTo, drift: this.state.drift }
+    }
     const achieved = m.achieved
     const target = this.state.applied.world
     if (this.state.autoThrottle && target > 1 && achieved != null && achieved < target * 0.85) {
