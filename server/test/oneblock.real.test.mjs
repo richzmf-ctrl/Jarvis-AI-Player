@@ -344,7 +344,8 @@ test('renewable farms: built from inventory by the bot, then verified by real ou
   const cell = { x: cg.x + out[0], y: cg.y + out[1], z: cg.z + out[2] }
   const v1 = await verifyProduction(bot, { cell, block: 'minecraft:cobblestone' })
   assert.ok(v1.operational, 'cobblestone generator produced nothing')
-  // Mine it twice: it must reform (renewable), and the cobblestone ends up in the inventory.
+  // Mine it twice: it must reform (renewable). Picking up the drops is reported, not asserted: they
+  // can land next to the lava and burn.
   await server.cmd('give Rowan minecraft:stone_pickaxe 1', /Gave/); await sleep(500)
   await bot.equip(bot.registry.itemsByName.stone_pickaxe.id, 'hand')
   const c0 = bot.inventory.count(bot.registry.itemsByName.cobblestone.id)

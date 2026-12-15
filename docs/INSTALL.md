@@ -41,3 +41,20 @@ Never commit certificates, private keys, profiles or tokens to the repository.
 - About 1–3 GB of free space for a model, plus about 250 MB for the app.
 - A Minecraft Java Edition server reachable from the phone, running 26.4 or a version listed in
   [COMPATIBILITY.md](COMPATIBILITY.md), with `online-mode=true`.
+
+## One Block Earth server (V0.2.0)
+
+The AI players need a Minecraft Java **26.4** server running the ZMF One Block Earth datapack.
+
+- **Your own machine:** unzip `ZMF-OneBlockEarth-Linux-Installer.zip` or `-Windows-Installer.zip` and run
+  `install-linux.sh` / `install-windows.cmd`. It needs Java 25, downloads the official server from Mojang
+  (SHA-1 checked), asks you to accept the Minecraft EULA and installs the datapack. Details:
+  [server/docs/INSTALLER.md](../server/docs/INSTALLER.md).
+- **Existing server or a host:** copy `datapack/zmf_one_block_earth` from `ZMF-OneBlockEarth-26.4-Server.zip`
+  into `world/datapacks/` of a new void world before its first start
+  ([server/docs/SERVER.md](../server/docs/SERVER.md)). Only use hosts whose rules allow uploaded datapacks
+  and automated players; ZMF does not start, restart or keep hosted servers awake.
+- **Players' computers:** the vanilla 26.4 client is enough. The resource pack (coin art) is optional.
+
+Then in the app: Servers → add the server and confirm the permission switches, sign in one Microsoft
+account per AI player, and create **ONE BLOCK EARTH — SEASON 1** (More → Seasons, or Earth → Seasons).
