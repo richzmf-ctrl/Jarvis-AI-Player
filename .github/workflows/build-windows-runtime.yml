@@ -113,7 +113,7 @@ jobs:
           fi
           if [ -n "$asset" ]; then
             gh release download "$tag" -R ggml-org/llama.cpp -p "$asset" -D "$RUNNER_TEMP"
-            mkdir -p dist/ZMF-CivilizationRuntime/llama && unzip -q "$RUNNER_TEMP/$asset" -d dist/ZMF-CivilizationRuntime/llama
+            mkdir -p dist/ZMF-CivilizationRuntime/llama && 7z x -y -bd "-odist/ZMF-CivilizationRuntime/llama" "$RUNNER_TEMP/$asset" > /dev/null
             find dist/ZMF-CivilizationRuntime/llama -iname 'llama-server*' -print
             echo "{\"llama\":\"$tag\",\"asset\":\"$asset\",\"bundled\":true}" > reports/windows-runtime-llama.json
           else
