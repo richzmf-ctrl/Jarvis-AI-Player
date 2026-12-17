@@ -1,0 +1,902 @@
+[
+ {
+  "item": "minecraft:oak_log",
+  "method": "MINE",
+  "sources": [
+   "minecraft:oak_log"
+  ],
+  "tool": "axe",
+  "minTier": 0,
+  "effort": 1.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:spruce_log",
+  "method": "MINE",
+  "sources": [
+   "minecraft:spruce_log"
+  ],
+  "tool": "axe",
+  "minTier": 0,
+  "effort": 1.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:birch_log",
+  "method": "MINE",
+  "sources": [
+   "minecraft:birch_log"
+  ],
+  "tool": "axe",
+  "minTier": 0,
+  "effort": 1.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:jungle_log",
+  "method": "MINE",
+  "sources": [
+   "minecraft:jungle_log"
+  ],
+  "tool": "axe",
+  "minTier": 0,
+  "effort": 1.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:acacia_log",
+  "method": "MINE",
+  "sources": [
+   "minecraft:acacia_log"
+  ],
+  "tool": "axe",
+  "minTier": 0,
+  "effort": 1.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:dark_oak_log",
+  "method": "MINE",
+  "sources": [
+   "minecraft:dark_oak_log"
+  ],
+  "tool": "axe",
+  "minTier": 0,
+  "effort": 1.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:mangrove_log",
+  "method": "MINE",
+  "sources": [
+   "minecraft:mangrove_log"
+  ],
+  "tool": "axe",
+  "minTier": 0,
+  "effort": 1.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:cherry_log",
+  "method": "MINE",
+  "sources": [
+   "minecraft:cherry_log"
+  ],
+  "tool": "axe",
+  "minTier": 0,
+  "effort": 1.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:pale_oak_log",
+  "method": "MINE",
+  "sources": [
+   "minecraft:pale_oak_log"
+  ],
+  "tool": "axe",
+  "minTier": 0,
+  "effort": 1.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:poplar_log",
+  "method": "MINE",
+  "sources": [
+   "minecraft:poplar_log"
+  ],
+  "tool": "axe",
+  "minTier": 0,
+  "effort": 1.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:crimson_stem",
+  "method": "MINE",
+  "sources": [
+   "minecraft:crimson_stem"
+  ],
+  "tool": "axe",
+  "minTier": 0,
+  "effort": 2.0,
+  "dimension": "minecraft:the_nether",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:warped_stem",
+  "method": "MINE",
+  "sources": [
+   "minecraft:warped_stem"
+  ],
+  "tool": "axe",
+  "minTier": 0,
+  "effort": 2.0,
+  "dimension": "minecraft:the_nether",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:cobblestone",
+  "method": "MINE",
+  "sources": [
+   "minecraft:stone",
+   "minecraft:cobblestone"
+  ],
+  "tool": "pickaxe",
+  "minTier": 1,
+  "effort": 0.6,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:cobbled_deepslate",
+  "method": "MINE",
+  "sources": [
+   "minecraft:deepslate"
+  ],
+  "tool": "pickaxe",
+  "minTier": 1,
+  "effort": 1.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:dirt",
+  "method": "MINE",
+  "sources": [
+   "minecraft:dirt",
+   "minecraft:grass_block"
+  ],
+  "tool": "shovel",
+  "minTier": 0,
+  "effort": 0.3,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:sand",
+  "method": "MINE",
+  "sources": [
+   "minecraft:sand"
+  ],
+  "tool": "shovel",
+  "minTier": 0,
+  "effort": 0.8,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:gravel",
+  "method": "MINE",
+  "sources": [
+   "minecraft:gravel"
+  ],
+  "tool": "shovel",
+  "minTier": 0,
+  "effort": 0.8,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:flint",
+  "method": "MINE",
+  "sources": [
+   "minecraft:gravel"
+  ],
+  "tool": "shovel",
+  "minTier": 0,
+  "effort": 1.5,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 0.1
+ },
+ {
+  "item": "minecraft:clay_ball",
+  "method": "MINE",
+  "sources": [
+   "minecraft:clay"
+  ],
+  "tool": "shovel",
+  "minTier": 0,
+  "effort": 2.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 4
+ },
+ {
+  "item": "minecraft:coal",
+  "method": "MINE",
+  "sources": [
+   "minecraft:coal_ore",
+   "minecraft:deepslate_coal_ore"
+  ],
+  "tool": "pickaxe",
+  "minTier": 1,
+  "effort": 2.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:raw_iron",
+  "method": "MINE",
+  "sources": [
+   "minecraft:iron_ore",
+   "minecraft:deepslate_iron_ore"
+  ],
+  "tool": "pickaxe",
+  "minTier": 2,
+  "effort": 3.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:raw_copper",
+  "method": "MINE",
+  "sources": [
+   "minecraft:copper_ore",
+   "minecraft:deepslate_copper_ore"
+  ],
+  "tool": "pickaxe",
+  "minTier": 2,
+  "effort": 2.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 3
+ },
+ {
+  "item": "minecraft:raw_gold",
+  "method": "MINE",
+  "sources": [
+   "minecraft:gold_ore",
+   "minecraft:deepslate_gold_ore"
+  ],
+  "tool": "pickaxe",
+  "minTier": 3,
+  "effort": 6.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:redstone",
+  "method": "MINE",
+  "sources": [
+   "minecraft:redstone_ore",
+   "minecraft:deepslate_redstone_ore"
+  ],
+  "tool": "pickaxe",
+  "minTier": 3,
+  "effort": 4.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 4.5
+ },
+ {
+  "item": "minecraft:lapis_lazuli",
+  "method": "MINE",
+  "sources": [
+   "minecraft:lapis_ore",
+   "minecraft:deepslate_lapis_ore"
+  ],
+  "tool": "pickaxe",
+  "minTier": 2,
+  "effort": 5.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 6
+ },
+ {
+  "item": "minecraft:diamond",
+  "method": "MINE",
+  "sources": [
+   "minecraft:diamond_ore",
+   "minecraft:deepslate_diamond_ore"
+  ],
+  "tool": "pickaxe",
+  "minTier": 3,
+  "effort": 12.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:emerald",
+  "method": "MINE",
+  "sources": [
+   "minecraft:emerald_ore",
+   "minecraft:deepslate_emerald_ore"
+  ],
+  "tool": "pickaxe",
+  "minTier": 3,
+  "effort": 20.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:obsidian",
+  "method": "MINE",
+  "sources": [
+   "minecraft:obsidian"
+  ],
+  "tool": "pickaxe",
+  "minTier": 4,
+  "effort": 6.0,
+  "dimension": "minecraft:overworld",
+  "note": "Can be created by pouring water onto lava source blocks.",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:ancient_debris",
+  "method": "MINE",
+  "sources": [
+   "minecraft:ancient_debris"
+  ],
+  "tool": "pickaxe",
+  "minTier": 4,
+  "effort": 30.0,
+  "dimension": "minecraft:the_nether",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:quartz",
+  "method": "MINE",
+  "sources": [
+   "minecraft:nether_quartz_ore"
+  ],
+  "tool": "pickaxe",
+  "minTier": 1,
+  "effort": 2.0,
+  "dimension": "minecraft:the_nether",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:glowstone_dust",
+  "method": "MINE",
+  "sources": [
+   "minecraft:glowstone"
+  ],
+  "tool": "",
+  "minTier": 0,
+  "effort": 4.0,
+  "dimension": "minecraft:the_nether",
+  "note": "",
+  "yield": 3
+ },
+ {
+  "item": "minecraft:netherrack",
+  "method": "MINE",
+  "sources": [
+   "minecraft:netherrack"
+  ],
+  "tool": "pickaxe",
+  "minTier": 1,
+  "effort": 0.5,
+  "dimension": "minecraft:the_nether",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:blaze_rod",
+  "method": "KILL",
+  "sources": [
+   "minecraft:blaze"
+  ],
+  "tool": "sword",
+  "minTier": 0,
+  "effort": 15.0,
+  "dimension": "minecraft:the_nether",
+  "note": "",
+  "yield": 0.5
+ },
+ {
+  "item": "minecraft:ender_pearl",
+  "method": "KILL",
+  "sources": [
+   "minecraft:enderman"
+  ],
+  "tool": "sword",
+  "minTier": 0,
+  "effort": 10.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 0.5
+ },
+ {
+  "item": "minecraft:string",
+  "method": "KILL",
+  "sources": [
+   "minecraft:spider",
+   "minecraft:cave_spider"
+  ],
+  "tool": "sword",
+  "minTier": 0,
+  "effort": 3.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:bone",
+  "method": "KILL",
+  "sources": [
+   "minecraft:skeleton"
+  ],
+  "tool": "sword",
+  "minTier": 0,
+  "effort": 3.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:arrow",
+  "method": "KILL",
+  "sources": [
+   "minecraft:skeleton"
+  ],
+  "tool": "sword",
+  "minTier": 0,
+  "effort": 3.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:gunpowder",
+  "method": "KILL",
+  "sources": [
+   "minecraft:creeper"
+  ],
+  "tool": "sword",
+  "minTier": 0,
+  "effort": 4.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:slime_ball",
+  "method": "KILL",
+  "sources": [
+   "minecraft:slime"
+  ],
+  "tool": "sword",
+  "minTier": 0,
+  "effort": 8.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:feather",
+  "method": "KILL",
+  "sources": [
+   "minecraft:chicken"
+  ],
+  "tool": "sword",
+  "minTier": 0,
+  "effort": 1.5,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:leather",
+  "method": "KILL",
+  "sources": [
+   "minecraft:cow",
+   "minecraft:horse",
+   "minecraft:mooshroom"
+  ],
+  "tool": "sword",
+  "minTier": 0,
+  "effort": 1.5,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:beef",
+  "method": "KILL",
+  "sources": [
+   "minecraft:cow",
+   "minecraft:mooshroom"
+  ],
+  "tool": "sword",
+  "minTier": 0,
+  "effort": 1.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 2
+ },
+ {
+  "item": "minecraft:porkchop",
+  "method": "KILL",
+  "sources": [
+   "minecraft:pig"
+  ],
+  "tool": "sword",
+  "minTier": 0,
+  "effort": 1.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 2
+ },
+ {
+  "item": "minecraft:chicken",
+  "method": "KILL",
+  "sources": [
+   "minecraft:chicken"
+  ],
+  "tool": "sword",
+  "minTier": 0,
+  "effort": 1.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:mutton",
+  "method": "KILL",
+  "sources": [
+   "minecraft:sheep"
+  ],
+  "tool": "sword",
+  "minTier": 0,
+  "effort": 1.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1.5
+ },
+ {
+  "item": "minecraft:rabbit",
+  "method": "KILL",
+  "sources": [
+   "minecraft:rabbit"
+  ],
+  "tool": "sword",
+  "minTier": 0,
+  "effort": 2.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:cod",
+  "method": "KILL",
+  "sources": [
+   "minecraft:cod"
+  ],
+  "tool": "sword",
+  "minTier": 0,
+  "effort": 2.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:salmon",
+  "method": "KILL",
+  "sources": [
+   "minecraft:salmon"
+  ],
+  "tool": "sword",
+  "minTier": 0,
+  "effort": 2.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:white_wool",
+  "method": "SHEAR",
+  "sources": [
+   "minecraft:sheep"
+  ],
+  "tool": "shears",
+  "minTier": 0,
+  "effort": 1.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 2
+ },
+ {
+  "item": "minecraft:wheat",
+  "method": "HARVEST",
+  "sources": [
+   "minecraft:wheat"
+  ],
+  "tool": "",
+  "minTier": 0,
+  "effort": 2.0,
+  "dimension": "minecraft:overworld",
+  "note": "Mature wheat crops; seeds can be replanted.",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:wheat_seeds",
+  "method": "MINE",
+  "sources": [
+   "minecraft:short_grass",
+   "minecraft:tall_grass"
+  ],
+  "tool": "",
+  "minTier": 0,
+  "effort": 1.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 0.2
+ },
+ {
+  "item": "minecraft:carrot",
+  "method": "HARVEST",
+  "sources": [
+   "minecraft:carrots"
+  ],
+  "tool": "",
+  "minTier": 0,
+  "effort": 2.5,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 2
+ },
+ {
+  "item": "minecraft:potato",
+  "method": "HARVEST",
+  "sources": [
+   "minecraft:potatoes"
+  ],
+  "tool": "",
+  "minTier": 0,
+  "effort": 2.5,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 2
+ },
+ {
+  "item": "minecraft:beetroot",
+  "method": "HARVEST",
+  "sources": [
+   "minecraft:beetroots"
+  ],
+  "tool": "",
+  "minTier": 0,
+  "effort": 2.5,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:apple",
+  "method": "MINE",
+  "sources": [
+   "minecraft:oak_leaves",
+   "minecraft:dark_oak_leaves"
+  ],
+  "tool": "",
+  "minTier": 0,
+  "effort": 2.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 0.05
+ },
+ {
+  "item": "minecraft:sweet_berries",
+  "method": "HARVEST",
+  "sources": [
+   "minecraft:sweet_berry_bush"
+  ],
+  "tool": "",
+  "minTier": 0,
+  "effort": 2.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 2
+ },
+ {
+  "item": "minecraft:sugar_cane",
+  "method": "MINE",
+  "sources": [
+   "minecraft:sugar_cane"
+  ],
+  "tool": "",
+  "minTier": 0,
+  "effort": 2.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:bamboo",
+  "method": "MINE",
+  "sources": [
+   "minecraft:bamboo"
+  ],
+  "tool": "",
+  "minTier": 0,
+  "effort": 2.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:ink_sac",
+  "method": "KILL",
+  "sources": [
+   "minecraft:squid"
+  ],
+  "tool": "sword",
+  "minTier": 0,
+  "effort": 3.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 2
+ },
+ {
+  "item": "minecraft:prismarine_shard",
+  "method": "KILL",
+  "sources": [
+   "minecraft:guardian"
+  ],
+  "tool": "sword",
+  "minTier": 0,
+  "effort": 20.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:trident",
+  "method": "KILL",
+  "sources": [
+   "minecraft:drowned"
+  ],
+  "tool": "sword",
+  "minTier": 0,
+  "effort": 60.0,
+  "dimension": "minecraft:overworld",
+  "note": "Only drowned spawned holding a trident drop it (8.5% base chance).",
+  "yield": 0.085
+ },
+ {
+  "item": "minecraft:nautilus_shell",
+  "method": "FISH",
+  "sources": [
+   "minecraft:fishing"
+  ],
+  "tool": "",
+  "minTier": 0,
+  "effort": 80.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 0.008
+ },
+ {
+  "item": "minecraft:phantom_membrane",
+  "method": "KILL",
+  "sources": [
+   "minecraft:phantom"
+  ],
+  "tool": "sword",
+  "minTier": 0,
+  "effort": 10.0,
+  "dimension": "minecraft:overworld",
+  "note": "",
+  "yield": 0.5
+ },
+ {
+  "item": "minecraft:breeze_rod",
+  "method": "KILL",
+  "sources": [
+   "minecraft:breeze"
+  ],
+  "tool": "sword",
+  "minTier": 0,
+  "effort": 25.0,
+  "dimension": "minecraft:overworld",
+  "note": "Breezes spawn in trial chambers.",
+  "yield": 1.5
+ },
+ {
+  "item": "minecraft:heavy_core",
+  "method": "LOOT",
+  "sources": [
+   "minecraft:vault"
+  ],
+  "tool": "",
+  "minTier": 0,
+  "effort": 200.0,
+  "dimension": "minecraft:overworld",
+  "note": "Loot from ominous vaults in trial chambers only.",
+  "yield": 0.02
+ },
+ {
+  "item": "minecraft:elytra",
+  "method": "LOOT",
+  "sources": [
+   "minecraft:end_city_item_frame"
+  ],
+  "tool": "",
+  "minTier": 0,
+  "effort": 400.0,
+  "dimension": "minecraft:the_end",
+  "note": "Found in End ship item frames after defeating the Ender Dragon.",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:totem_of_undying",
+  "method": "KILL",
+  "sources": [
+   "minecraft:evoker"
+  ],
+  "tool": "sword",
+  "minTier": 0,
+  "effort": 80.0,
+  "dimension": "minecraft:overworld",
+  "note": "Evokers spawn in woodland mansions and raids.",
+  "yield": 1
+ },
+ {
+  "item": "minecraft:netherite_upgrade_smithing_template",
+  "method": "LOOT",
+  "sources": [
+   "minecraft:bastion_chest"
+  ],
+  "tool": "",
+  "minTier": 0,
+  "effort": 120.0,
+  "dimension": "minecraft:the_nether",
+  "note": "Bastion remnant chest loot.",
+  "yield": 1
+ }
+]

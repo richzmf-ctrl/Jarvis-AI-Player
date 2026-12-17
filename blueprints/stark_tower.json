@@ -1,0 +1,472 @@
+{
+ "id": "stark_tower",
+ "name": "Stark Tower",
+ "hero": "iron_man",
+ "description": "Multi-floor tower with lab, armor display room, automated storage and rooftop landing platform.",
+ "siteType": "surface",
+ "width": 9,
+ "depth": 9,
+ "height": 22,
+ "minScale": 1,
+ "maxScale": 2,
+ "materials": {
+  "frame": {
+   "preferred": [
+    "minecraft:iron_block",
+    "minecraft:smooth_quartz",
+    "minecraft:white_concrete"
+   ],
+   "fallback": [
+    "minecraft:stone_bricks",
+    "minecraft:cobblestone"
+   ]
+  },
+  "glass": {
+   "preferred": [
+    "minecraft:light_blue_stained_glass",
+    "minecraft:glass"
+   ],
+   "fallback": [
+    "minecraft:glass"
+   ]
+  },
+  "floor": {
+   "preferred": [
+    "minecraft:smooth_quartz",
+    "minecraft:polished_andesite"
+   ],
+   "fallback": [
+    "minecraft:cobblestone"
+   ]
+  },
+  "light": {
+   "preferred": [
+    "minecraft:sea_lantern",
+    "minecraft:glowstone",
+    "minecraft:lantern"
+   ],
+   "fallback": [
+    "minecraft:torch"
+   ]
+  },
+  "accent": {
+   "preferred": [
+    "minecraft:red_concrete",
+    "minecraft:gold_block"
+   ],
+   "fallback": [
+    "minecraft:red_wool",
+    "minecraft:cobblestone"
+   ]
+  },
+  "storage": {
+   "preferred": [
+    "minecraft:chest",
+    "minecraft:barrel"
+   ],
+   "fallback": [
+    "minecraft:chest"
+   ]
+  },
+  "redstone": {
+   "preferred": [
+    "minecraft:redstone_lamp"
+   ],
+   "fallback": [
+    "minecraft:torch"
+   ]
+  },
+  "station": {
+   "preferred": [
+    "minecraft:crafting_table"
+   ],
+   "fallback": [
+    "minecraft:crafting_table"
+   ]
+  },
+  "ladder": {
+   "preferred": [
+    "minecraft:ladder"
+   ],
+   "fallback": [
+    "minecraft:ladder"
+   ]
+  }
+ },
+ "stages": [
+  {
+   "name": "Foundation & lab",
+   "description": "Ground floor engineering laboratory",
+   "parts": [
+    {
+     "shape": "floor",
+     "role": "floor",
+     "x": 0,
+     "y": 0,
+     "z": 0,
+     "w": 9,
+     "h": 1,
+     "d": 9
+    },
+    {
+     "shape": "walls",
+     "role": "frame",
+     "x": 0,
+     "y": 1,
+     "z": 0,
+     "w": 9,
+     "h": 4,
+     "d": 9
+    },
+    {
+     "shape": "window_row",
+     "role": "glass",
+     "x": 0,
+     "y": 2,
+     "z": 0,
+     "w": 9,
+     "h": 2,
+     "d": 1,
+     "spacing": 2
+    },
+    {
+     "shape": "door",
+     "x": 4,
+     "y": 1,
+     "z": 0,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "station",
+     "x": 1,
+     "y": 1,
+     "z": 7,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "storage",
+     "x": 2,
+     "y": 1,
+     "z": 7,
+     "w": 3,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "light",
+     "x": 4,
+     "y": 4,
+     "z": 4,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "ladder",
+     "x": 7,
+     "y": 1,
+     "z": 7,
+     "w": 1,
+     "h": 4,
+     "d": 1
+    }
+   ]
+  },
+  {
+   "name": "Armor display floor",
+   "description": "Second floor armor display room",
+   "parts": [
+    {
+     "shape": "floor",
+     "role": "floor",
+     "x": 0,
+     "y": 5,
+     "z": 0,
+     "w": 9,
+     "h": 1,
+     "d": 9
+    },
+    {
+     "shape": "clear",
+     "x": 7,
+     "y": 5,
+     "z": 7,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "walls",
+     "role": "frame",
+     "x": 0,
+     "y": 6,
+     "z": 0,
+     "w": 9,
+     "h": 4,
+     "d": 9
+    },
+    {
+     "shape": "window_row",
+     "role": "glass",
+     "x": 0,
+     "y": 7,
+     "z": 8,
+     "w": 9,
+     "h": 2,
+     "d": 1,
+     "spacing": 2
+    },
+    {
+     "shape": "single",
+     "role": "accent",
+     "x": 2,
+     "y": 6,
+     "z": 2,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "accent",
+     "x": 4,
+     "y": 6,
+     "z": 2,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "accent",
+     "x": 6,
+     "y": 6,
+     "z": 2,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "light",
+     "x": 4,
+     "y": 9,
+     "z": 4,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "ladder",
+     "x": 7,
+     "y": 5,
+     "z": 7,
+     "w": 1,
+     "h": 5,
+     "d": 1
+    }
+   ]
+  },
+  {
+   "name": "Tower",
+   "description": "Upper floors with automated storage",
+   "parts": [
+    {
+     "shape": "floor",
+     "role": "floor",
+     "x": 0,
+     "y": 10,
+     "z": 0,
+     "w": 9,
+     "h": 1,
+     "d": 9
+    },
+    {
+     "shape": "clear",
+     "x": 7,
+     "y": 10,
+     "z": 7,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "walls",
+     "role": "glass",
+     "x": 0,
+     "y": 11,
+     "z": 0,
+     "w": 9,
+     "h": 8,
+     "d": 9
+    },
+    {
+     "shape": "pillar",
+     "role": "frame",
+     "x": 0,
+     "y": 11,
+     "z": 0,
+     "w": 1,
+     "h": 8,
+     "d": 1
+    },
+    {
+     "shape": "pillar",
+     "role": "frame",
+     "x": 8,
+     "y": 11,
+     "z": 0,
+     "w": 1,
+     "h": 8,
+     "d": 1
+    },
+    {
+     "shape": "pillar",
+     "role": "frame",
+     "x": 0,
+     "y": 11,
+     "z": 8,
+     "w": 1,
+     "h": 8,
+     "d": 1
+    },
+    {
+     "shape": "pillar",
+     "role": "frame",
+     "x": 8,
+     "y": 11,
+     "z": 8,
+     "w": 1,
+     "h": 8,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "storage",
+     "x": 1,
+     "y": 11,
+     "z": 1,
+     "w": 4,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "redstone",
+     "x": 4,
+     "y": 18,
+     "z": 4,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "ladder",
+     "x": 7,
+     "y": 10,
+     "z": 7,
+     "w": 1,
+     "h": 9,
+     "d": 1
+    }
+   ]
+  },
+  {
+   "name": "Landing platform",
+   "description": "Rooftop landing pad",
+   "parts": [
+    {
+     "shape": "platform",
+     "role": "floor",
+     "x": -2,
+     "y": 19,
+     "z": -2,
+     "w": 13,
+     "h": 1,
+     "d": 13
+    },
+    {
+     "shape": "clear",
+     "x": 7,
+     "y": 19,
+     "z": 7,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "light",
+     "x": -2,
+     "y": 20,
+     "z": -2,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "light",
+     "x": 10,
+     "y": 20,
+     "z": 10,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "light",
+     "x": -2,
+     "y": 20,
+     "z": 10,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "light",
+     "x": 10,
+     "y": 20,
+     "z": -2,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "accent",
+     "x": 4,
+     "y": 20,
+     "z": 4,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    }
+   ]
+  }
+ ],
+ "rooms": [
+  "engineering laboratory",
+  "armor display room",
+  "automated storage",
+  "landing platform"
+ ],
+ "functional": [
+  "chests",
+  "redstone lamp",
+  "ladder core"
+ ],
+ "schemaVersion": 1
+}

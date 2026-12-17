@@ -1,0 +1,404 @@
+{
+  "id": "black_widow",
+  "name": "Black Widow",
+  "character": "Natasha Romanoff",
+  "alignment": "hero",
+  "team": "Avengers",
+  "description": "Elite spy: stealth, infiltration, precision strikes and clean escapes.",
+  "aliases": [
+    "widow",
+    "natasha",
+    "natasha romanoff",
+    "romanoff",
+    "blackwidow"
+  ],
+  "abilities": [
+    {
+      "id": "stealth",
+      "name": "Stealth",
+      "primary": true,
+      "tags": [
+        "stealth",
+        "invisibility"
+      ],
+      "weight": 2.0
+    },
+    {
+      "id": "tactical_combat",
+      "name": "Tactical combat",
+      "primary": true,
+      "tags": [
+        "melee_power",
+        "precision"
+      ],
+      "weight": 1.5
+    },
+    {
+      "id": "agility",
+      "name": "Agility",
+      "primary": true,
+      "tags": [
+        "agility",
+        "speed",
+        "fall_protection"
+      ],
+      "weight": 1.5
+    },
+    {
+      "id": "infiltration",
+      "name": "Infiltration",
+      "primary": true,
+      "tags": [
+        "stealth",
+        "night_vision"
+      ],
+      "weight": 1.0
+    },
+    {
+      "id": "precision",
+      "name": "Precision attacks",
+      "primary": true,
+      "tags": [
+        "precision",
+        "ranged_precision"
+      ],
+      "weight": 1.2
+    },
+    {
+      "id": "escape",
+      "name": "Escape tactics",
+      "primary": true,
+      "tags": [
+        "teleport",
+        "agility"
+      ],
+      "weight": 1.0
+    },
+    {
+      "id": "widows_bite",
+      "name": "Widow's Bite",
+      "primary": false,
+      "tags": [
+        "stun"
+      ],
+      "weight": 0.8
+    },
+    {
+      "id": "grapple",
+      "name": "Grappling",
+      "primary": false,
+      "tags": [
+        "grappling"
+      ],
+      "weight": 0.6
+    }
+  ],
+  "signatureWeapons": [
+    "Widow's Bite gauntlets",
+    "Batons",
+    "Pistols"
+  ],
+  "armor": {
+    "weight": "light",
+    "preferredMaterials": [
+      "leather",
+      "chainmail"
+    ],
+    "colors": [
+      "black"
+    ]
+  },
+  "combat": {
+    "range": "mixed",
+    "aggression": 0.55,
+    "caution": 0.7,
+    "useShield": false,
+    "preferStealth": true,
+    "style": "Strike from the shadows, disengage when outnumbered"
+  },
+  "movement": {
+    "preferred": [
+      "sneak",
+      "sprint",
+      "teleport"
+    ],
+    "style": "Low profile, sprint-jumps, pearl escapes"
+  },
+  "vanillaEquivalents": [
+    {
+      "item": "minecraft:crossbow",
+      "count": 1,
+      "slot": "ranged",
+      "purpose": "Silent precision ranged option",
+      "abilities": [
+        "ranged_precision",
+        "precision"
+      ],
+      "enchantments": [
+        "minecraft:quick_charge",
+        "minecraft:piercing"
+      ],
+      "priority": 1,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:iron_sword",
+      "count": 1,
+      "slot": "mainhand",
+      "purpose": "Close-quarters takedowns",
+      "abilities": [
+        "melee_power"
+      ],
+      "enchantments": [
+        "minecraft:sharpness"
+      ],
+      "priority": 2,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:leather_chestplate",
+      "count": 1,
+      "slot": "chest",
+      "purpose": "Dark tactical suit (dyed black)",
+      "abilities": [
+        "light_armor",
+        "stealth"
+      ],
+      "enchantments": [],
+      "priority": 2,
+      "requirement": "",
+      "notes": "Dye black for the classic suit look."
+    },
+    {
+      "item": "minecraft:leather_boots",
+      "count": 1,
+      "slot": "feet",
+      "purpose": "Quiet tactical boots",
+      "abilities": [
+        "light_armor",
+        "fall_protection"
+      ],
+      "enchantments": [
+        "minecraft:feather_falling"
+      ],
+      "priority": 2,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:ender_pearl",
+      "count": 8,
+      "slot": "support",
+      "purpose": "Escape and repositioning",
+      "abilities": [
+        "teleport",
+        "agility"
+      ],
+      "enchantments": [],
+      "priority": 1,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:potion",
+      "count": 3,
+      "slot": "support",
+      "purpose": "Invisibility for infiltration",
+      "abilities": [
+        "invisibility",
+        "stealth"
+      ],
+      "enchantments": [],
+      "priority": 2,
+      "requirement": "brewing (Invisibility)",
+      "notes": "Brewing is not automated in V0.1.0; the AI uses potions it already has or finds."
+    },
+    {
+      "item": "minecraft:potion",
+      "count": 2,
+      "slot": "support",
+      "purpose": "Swiftness for evasive movement",
+      "abilities": [
+        "speed",
+        "agility"
+      ],
+      "enchantments": [],
+      "priority": 3,
+      "requirement": "brewing (Swiftness)",
+      "notes": "Brewing is not automated in V0.1.0; the AI uses potions it already has or finds."
+    },
+    {
+      "item": "minecraft:arrow",
+      "count": 32,
+      "slot": "support",
+      "purpose": "Crossbow bolts",
+      "abilities": [
+        "ranged_precision"
+      ],
+      "enchantments": [],
+      "priority": 2,
+      "requirement": "",
+      "notes": ""
+    }
+  ],
+  "moddedPriorities": [
+    {
+      "name": "Tactical suit",
+      "keywords": [
+        "tactical",
+        "stealth suit",
+        "widow",
+        "spy"
+      ],
+      "abilities": [
+        "stealth",
+        "light_armor"
+      ],
+      "slot": "chest",
+      "notes": ""
+    },
+    {
+      "name": "Grappling equipment",
+      "keywords": [
+        "grapple",
+        "grappling",
+        "hook"
+      ],
+      "abilities": [
+        "grappling"
+      ],
+      "slot": "support",
+      "notes": ""
+    },
+    {
+      "name": "Stun weapons",
+      "keywords": [
+        "stun",
+        "taser",
+        "bite",
+        "baton"
+      ],
+      "abilities": [
+        "stun"
+      ],
+      "slot": "mainhand",
+      "notes": ""
+    },
+    {
+      "name": "Widow's Bite equivalent",
+      "keywords": [
+        "widow",
+        "bite",
+        "gauntlet"
+      ],
+      "abilities": [
+        "stun",
+        "energy_projection"
+      ],
+      "slot": "support",
+      "notes": ""
+    },
+    {
+      "name": "Stealth gadgets",
+      "keywords": [
+        "cloak",
+        "invisib",
+        "stealth"
+      ],
+      "abilities": [
+        "invisibility",
+        "stealth"
+      ],
+      "slot": "support",
+      "notes": ""
+    }
+  ],
+  "headquarters": {
+    "name": "Red Room Intelligence Facility",
+    "blueprint": "widow_intel_facility",
+    "alternatives": [
+      "starter_base"
+    ],
+    "rooms": [
+      "hidden entrance",
+      "briefing room",
+      "equipment storage",
+      "training room",
+      "escape tunnel"
+    ],
+    "siteType": "underground"
+  },
+  "progression": [
+    {
+      "stage": "origin",
+      "description": "Survive quietly; basic tools and a hidden shelter",
+      "goals": [
+        "minecraft:stone_sword",
+        "minecraft:stone_pickaxe"
+      ]
+    },
+    {
+      "stage": "training",
+      "description": "Iron gear and a crossbow",
+      "goals": [
+        "minecraft:iron_sword",
+        "minecraft:crossbow"
+      ]
+    },
+    {
+      "stage": "identity",
+      "description": "Dark tactical suit",
+      "goals": [
+        "minecraft:leather_chestplate",
+        "minecraft:leather_boots"
+      ]
+    },
+    {
+      "stage": "powers",
+      "description": "Escape and stealth kit",
+      "goals": [
+        "minecraft:ender_pearl"
+      ]
+    },
+    {
+      "stage": "headquarters",
+      "description": "Underground intelligence facility",
+      "goals": []
+    },
+    {
+      "stage": "avenger",
+      "description": "Maintain kit and intel on resources",
+      "goals": []
+    },
+    {
+      "stage": "evolution",
+      "description": "Better blades, enchantments, more escape routes",
+      "goals": []
+    }
+  ],
+  "personality": {
+    "riskTolerance": 0.4,
+    "buildPreference": 0.4,
+    "explorePreference": 0.7,
+    "motto": "I've got red in my ledger."
+  },
+  "visual": {
+    "colors": [
+      "black",
+      "red"
+    ],
+    "keywords": [
+      "leather",
+      "chainmail"
+    ]
+  },
+  "limitations": [
+    "Vanilla Minecraft has no stun weapon; Widow's Bite needs a compatible mod.",
+    "Invisibility potions require brewing, which is not automated in V0.1.0."
+  ],
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "author": "ZMF Technologies"
+}

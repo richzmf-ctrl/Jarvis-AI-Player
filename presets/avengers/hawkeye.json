@@ -1,0 +1,389 @@
+{
+  "id": "hawkeye",
+  "name": "Hawkeye",
+  "character": "Clint Barton",
+  "alignment": "hero",
+  "team": "Avengers",
+  "description": "Master archer: precision, trick arrows, tactics and survival skills.",
+  "aliases": [
+    "clint",
+    "clint barton",
+    "barton",
+    "hawk eye",
+    "ronin"
+  ],
+  "abilities": [
+    {
+      "id": "archery",
+      "name": "Precision archery",
+      "primary": true,
+      "tags": [
+        "ranged_precision",
+        "precision"
+      ],
+      "weight": 2.2
+    },
+    {
+      "id": "trick_arrows",
+      "name": "Specialty arrows",
+      "primary": true,
+      "tags": [
+        "trick_arrows",
+        "explosives"
+      ],
+      "weight": 1.5
+    },
+    {
+      "id": "tactics",
+      "name": "Tactical movement",
+      "primary": true,
+      "tags": [
+        "agility",
+        "speed",
+        "fall_protection"
+      ],
+      "weight": 1.1
+    },
+    {
+      "id": "long_range",
+      "name": "Long-range combat",
+      "primary": true,
+      "tags": [
+        "ranged_precision",
+        "precision"
+      ],
+      "weight": 1.3
+    },
+    {
+      "id": "survival",
+      "name": "Survival skills",
+      "primary": false,
+      "tags": [
+        "survival",
+        "night_vision"
+      ],
+      "weight": 0.8
+    },
+    {
+      "id": "grapple",
+      "name": "Grappling arrows",
+      "primary": false,
+      "tags": [
+        "grappling"
+      ],
+      "weight": 0.5
+    }
+  ],
+  "signatureWeapons": [
+    "Recurve bow",
+    "Trick arrows"
+  ],
+  "armor": {
+    "weight": "light",
+    "preferredMaterials": [
+      "leather",
+      "chainmail",
+      "iron"
+    ],
+    "colors": [
+      "purple",
+      "black"
+    ]
+  },
+  "combat": {
+    "range": "ranged",
+    "aggression": 0.5,
+    "caution": 0.65,
+    "useShield": false,
+    "preferStealth": true,
+    "style": "Keep distance, hold high ground"
+  },
+  "movement": {
+    "preferred": [
+      "sprint",
+      "climb"
+    ],
+    "style": "Take the high ground"
+  },
+  "vanillaEquivalents": [
+    {
+      "item": "minecraft:bow",
+      "count": 1,
+      "slot": "ranged",
+      "purpose": "Primary bow",
+      "abilities": [
+        "ranged_precision",
+        "precision"
+      ],
+      "enchantments": [
+        "minecraft:power",
+        "minecraft:infinity"
+      ],
+      "priority": 1,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:crossbow",
+      "count": 1,
+      "slot": "support",
+      "purpose": "Heavy bolts / firework launcher",
+      "abilities": [
+        "ranged_precision",
+        "explosives"
+      ],
+      "enchantments": [
+        "minecraft:multishot"
+      ],
+      "priority": 2,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:arrow",
+      "count": 64,
+      "slot": "support",
+      "purpose": "Standard arrows",
+      "abilities": [
+        "ranged_precision"
+      ],
+      "enchantments": [],
+      "priority": 1,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:spectral_arrow",
+      "count": 16,
+      "slot": "support",
+      "purpose": "Tracking arrows",
+      "abilities": [
+        "trick_arrows",
+        "precision"
+      ],
+      "enchantments": [],
+      "priority": 2,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:tipped_arrow",
+      "count": 8,
+      "slot": "support",
+      "purpose": "Effect arrows",
+      "abilities": [
+        "trick_arrows"
+      ],
+      "enchantments": [],
+      "priority": 3,
+      "requirement": "brewing + lingering potions",
+      "notes": "Brewing is not automated in V0.1.0; the AI uses potions it already has or finds."
+    },
+    {
+      "item": "minecraft:firework_rocket",
+      "count": 16,
+      "slot": "support",
+      "purpose": "Explosive projectiles",
+      "abilities": [
+        "explosives"
+      ],
+      "enchantments": [],
+      "priority": 3,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:spyglass",
+      "count": 1,
+      "slot": "support",
+      "purpose": "Scouting",
+      "abilities": [
+        "precision"
+      ],
+      "enchantments": [],
+      "priority": 3,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:leather_boots",
+      "count": 1,
+      "slot": "feet",
+      "purpose": "Light boots",
+      "abilities": [
+        "light_armor",
+        "fall_protection"
+      ],
+      "enchantments": [
+        "minecraft:feather_falling"
+      ],
+      "priority": 3,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:iron_sword",
+      "count": 1,
+      "slot": "mainhand",
+      "purpose": "Backup blade",
+      "abilities": [
+        "melee_power"
+      ],
+      "enchantments": [],
+      "priority": 3,
+      "requirement": "",
+      "notes": ""
+    }
+  ],
+  "moddedPriorities": [
+    {
+      "name": "Trick arrows",
+      "keywords": [
+        "trick arrow",
+        "explosive arrow",
+        "arrow"
+      ],
+      "abilities": [
+        "trick_arrows",
+        "explosives"
+      ],
+      "slot": "support",
+      "notes": ""
+    },
+    {
+      "name": "Explosive arrows",
+      "keywords": [
+        "explosive",
+        "tnt arrow"
+      ],
+      "abilities": [
+        "explosives"
+      ],
+      "slot": "support",
+      "notes": ""
+    },
+    {
+      "name": "Grappling arrows",
+      "keywords": [
+        "grapple",
+        "grappling",
+        "rope arrow"
+      ],
+      "abilities": [
+        "grappling"
+      ],
+      "slot": "support",
+      "notes": ""
+    },
+    {
+      "name": "Specialized bows",
+      "keywords": [
+        "bow",
+        "longbow",
+        "recurve",
+        "compound"
+      ],
+      "abilities": [
+        "ranged_precision"
+      ],
+      "slot": "ranged",
+      "notes": ""
+    },
+    {
+      "name": "Advanced targeting",
+      "keywords": [
+        "scope",
+        "targeting",
+        "sight"
+      ],
+      "abilities": [
+        "precision"
+      ],
+      "slot": "support",
+      "notes": ""
+    }
+  ],
+  "headquarters": {
+    "name": "Barton Farmhouse",
+    "blueprint": "barton_farmhouse",
+    "alternatives": [
+      "starter_base"
+    ],
+    "rooms": [
+      "farmhouse",
+      "archery training grounds",
+      "equipment storage",
+      "hidden tactical bunker"
+    ],
+    "siteType": "remote"
+  },
+  "progression": [
+    {
+      "stage": "origin",
+      "description": "Hunt for food",
+      "goals": [
+        "minecraft:bow"
+      ]
+    },
+    {
+      "stage": "training",
+      "description": "Arrows and string",
+      "goals": [
+        "minecraft:arrow"
+      ]
+    },
+    {
+      "stage": "identity",
+      "description": "Signature bow",
+      "goals": [
+        "minecraft:bow"
+      ]
+    },
+    {
+      "stage": "powers",
+      "description": "Trick arrows",
+      "goals": [
+        "minecraft:spectral_arrow",
+        "minecraft:firework_rocket"
+      ]
+    },
+    {
+      "stage": "headquarters",
+      "description": "Farmhouse",
+      "goals": []
+    },
+    {
+      "stage": "avenger",
+      "description": "Keep the quiver full",
+      "goals": []
+    },
+    {
+      "stage": "evolution",
+      "description": "Enchanted bows",
+      "goals": []
+    }
+  ],
+  "personality": {
+    "riskTolerance": 0.45,
+    "buildPreference": 0.5,
+    "explorePreference": 0.6,
+    "motto": "I never miss."
+  },
+  "visual": {
+    "colors": [
+      "purple",
+      "black"
+    ],
+    "keywords": [
+      "leather",
+      "chainmail",
+      "bow"
+    ]
+  },
+  "limitations": [
+    "Vanilla has no grappling arrows; a compatible mod is required."
+  ],
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "author": "ZMF Technologies"
+}

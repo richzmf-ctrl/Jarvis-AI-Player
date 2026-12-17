@@ -1,0 +1,479 @@
+{
+  "id": "iron_man",
+  "name": "Iron Man",
+  "character": "Tony Stark",
+  "alignment": "hero",
+  "team": "Avengers",
+  "description": "Genius engineer in powered armor: flight, repulsors, automation.",
+  "aliases": [
+    "ironman",
+    "tony",
+    "tony stark",
+    "stark",
+    "iron-man"
+  ],
+  "abilities": [
+    {
+      "id": "powered_armor",
+      "name": "Powered armor",
+      "primary": true,
+      "tags": [
+        "heavy_armor",
+        "technology",
+        "durability"
+      ],
+      "weight": 2.0
+    },
+    {
+      "id": "flight",
+      "name": "Flight",
+      "primary": true,
+      "tags": [
+        "flight",
+        "glide"
+      ],
+      "weight": 2.0
+    },
+    {
+      "id": "energy_projection",
+      "name": "Repulsors",
+      "primary": true,
+      "tags": [
+        "energy_projection",
+        "ranged_precision"
+      ],
+      "weight": 1.5
+    },
+    {
+      "id": "technology",
+      "name": "Advanced technology",
+      "primary": true,
+      "tags": [
+        "technology",
+        "engineering"
+      ],
+      "weight": 1.2
+    },
+    {
+      "id": "automation",
+      "name": "Automated defenses",
+      "primary": false,
+      "tags": [
+        "automation",
+        "technology"
+      ],
+      "weight": 0.8
+    },
+    {
+      "id": "heat_shielding",
+      "name": "Heat shielding",
+      "primary": false,
+      "tags": [
+        "fire_resistance"
+      ],
+      "weight": 0.5
+    }
+  ],
+  "signatureWeapons": [
+    "Repulsors",
+    "Unibeam",
+    "Micro-missiles"
+  ],
+  "armor": {
+    "weight": "heavy",
+    "preferredMaterials": [
+      "netherite",
+      "diamond",
+      "iron",
+      "gold"
+    ],
+    "colors": [
+      "red",
+      "gold"
+    ]
+  },
+  "combat": {
+    "range": "ranged",
+    "aggression": 0.6,
+    "caution": 0.5,
+    "useShield": false,
+    "preferStealth": false,
+    "style": "Engage from range and from the air"
+  },
+  "movement": {
+    "preferred": [
+      "flight",
+      "glide"
+    ],
+    "style": "Elytra + rockets"
+  },
+  "vanillaEquivalents": [
+    {
+      "item": "minecraft:netherite_chestplate",
+      "count": 1,
+      "slot": "chest",
+      "purpose": "Top-tier suit chest",
+      "abilities": [
+        "heavy_armor",
+        "durability"
+      ],
+      "enchantments": [
+        "minecraft:protection"
+      ],
+      "priority": 1,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:diamond_helmet",
+      "count": 1,
+      "slot": "head",
+      "purpose": "Suit helmet",
+      "abilities": [
+        "heavy_armor"
+      ],
+      "enchantments": [
+        "minecraft:protection"
+      ],
+      "priority": 2,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:diamond_leggings",
+      "count": 1,
+      "slot": "legs",
+      "purpose": "Suit legs",
+      "abilities": [
+        "heavy_armor"
+      ],
+      "enchantments": [],
+      "priority": 2,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:diamond_boots",
+      "count": 1,
+      "slot": "feet",
+      "purpose": "Suit boots",
+      "abilities": [
+        "heavy_armor",
+        "fall_protection"
+      ],
+      "enchantments": [
+        "minecraft:feather_falling"
+      ],
+      "priority": 2,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:elytra",
+      "count": 1,
+      "slot": "support",
+      "purpose": "Flight system",
+      "abilities": [
+        "flight",
+        "glide"
+      ],
+      "enchantments": [],
+      "priority": 1,
+      "requirement": "End city loot after defeating the Ender Dragon",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:firework_rocket",
+      "count": 32,
+      "slot": "support",
+      "purpose": "Thrusters",
+      "abilities": [
+        "flight"
+      ],
+      "enchantments": [],
+      "priority": 1,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:crossbow",
+      "count": 1,
+      "slot": "ranged",
+      "purpose": "Repulsor stand-in (firework/arrow launcher)",
+      "abilities": [
+        "ranged_precision",
+        "energy_projection"
+      ],
+      "enchantments": [
+        "minecraft:multishot"
+      ],
+      "priority": 2,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 32,
+      "slot": "support",
+      "purpose": "Suit electronics and automated systems",
+      "abilities": [
+        "technology",
+        "automation"
+      ],
+      "enchantments": [],
+      "priority": 2,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:iron_block",
+      "count": 4,
+      "slot": "support",
+      "purpose": "Arc reactor & armor workshop material",
+      "abilities": [
+        "technology"
+      ],
+      "enchantments": [],
+      "priority": 3,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:beacon",
+      "count": 1,
+      "slot": "support",
+      "purpose": "Power core buffs at the tower",
+      "abilities": [
+        "strength",
+        "resistance",
+        "speed"
+      ],
+      "enchantments": [],
+      "priority": 4,
+      "requirement": "Nether star from the Wither",
+      "notes": ""
+    }
+  ],
+  "moddedPriorities": [
+    {
+      "name": "Iron Man armor",
+      "keywords": [
+        "iron man",
+        "ironman",
+        "mark",
+        "stark"
+      ],
+      "abilities": [
+        "heavy_armor",
+        "technology",
+        "flight"
+      ],
+      "slot": "chest",
+      "notes": ""
+    },
+    {
+      "name": "Repulsors",
+      "keywords": [
+        "repulsor",
+        "palm",
+        "unibeam"
+      ],
+      "abilities": [
+        "energy_projection"
+      ],
+      "slot": "mainhand",
+      "notes": ""
+    },
+    {
+      "name": "Jetpacks",
+      "keywords": [
+        "jetpack",
+        "jet_pack",
+        "thruster"
+      ],
+      "abilities": [
+        "flight"
+      ],
+      "slot": "chest",
+      "notes": ""
+    },
+    {
+      "name": "Energy cannons",
+      "keywords": [
+        "laser",
+        "cannon",
+        "blaster",
+        "plasma"
+      ],
+      "abilities": [
+        "energy_projection"
+      ],
+      "slot": "ranged",
+      "notes": ""
+    },
+    {
+      "name": "Powered suits",
+      "keywords": [
+        "power armor",
+        "exosuit",
+        "powered"
+      ],
+      "abilities": [
+        "heavy_armor",
+        "technology"
+      ],
+      "slot": "chest",
+      "notes": ""
+    },
+    {
+      "name": "Technology systems",
+      "keywords": [
+        "reactor",
+        "circuit",
+        "energy",
+        "machine"
+      ],
+      "abilities": [
+        "technology",
+        "automation"
+      ],
+      "slot": "support",
+      "notes": ""
+    }
+  ],
+  "headquarters": {
+    "name": "Stark Tower",
+    "blueprint": "stark_tower",
+    "alternatives": [
+      "malibu_mansion",
+      "starter_base"
+    ],
+    "rooms": [
+      "landing platform",
+      "armor display room",
+      "engineering laboratory",
+      "automated storage"
+    ],
+    "siteType": "surface"
+  },
+  "progression": [
+    {
+      "stage": "origin",
+      "description": "Escape the cave: basic tools from scrap",
+      "goals": [
+        "minecraft:stone_pickaxe",
+        "minecraft:furnace"
+      ]
+    },
+    {
+      "stage": "training",
+      "description": "Mark I: iron suit",
+      "goals": [
+        "minecraft:iron_chestplate",
+        "minecraft:iron_helmet",
+        "minecraft:iron_leggings",
+        "minecraft:iron_boots"
+      ]
+    },
+    {
+      "stage": "identity",
+      "description": "Mark II: diamond suit",
+      "goals": [
+        "minecraft:diamond_chestplate",
+        "minecraft:diamond_helmet"
+      ]
+    },
+    {
+      "stage": "powers",
+      "description": "Flight and repulsors",
+      "goals": [
+        "minecraft:elytra",
+        "minecraft:firework_rocket",
+        "minecraft:crossbow"
+      ]
+    },
+    {
+      "stage": "headquarters",
+      "description": "Stark Tower",
+      "goals": []
+    },
+    {
+      "stage": "avenger",
+      "description": "Automated suit maintenance",
+      "goals": [
+        "minecraft:redstone"
+      ]
+    },
+    {
+      "stage": "evolution",
+      "description": "Netherite Mark upgrades",
+      "goals": [
+        "minecraft:netherite_chestplate"
+      ]
+    }
+  ],
+  "generations": [
+    {
+      "name": "Mark I",
+      "description": "Cave-built iron suit",
+      "items": [
+        "minecraft:iron_helmet",
+        "minecraft:iron_chestplate",
+        "minecraft:iron_leggings",
+        "minecraft:iron_boots"
+      ]
+    },
+    {
+      "name": "Mark II",
+      "description": "Refined diamond suit",
+      "items": [
+        "minecraft:diamond_helmet",
+        "minecraft:diamond_chestplate",
+        "minecraft:diamond_leggings",
+        "minecraft:diamond_boots"
+      ]
+    },
+    {
+      "name": "Mark III",
+      "description": "Flight-capable suit with thrusters",
+      "items": [
+        "minecraft:elytra",
+        "minecraft:firework_rocket"
+      ]
+    },
+    {
+      "name": "Mark L",
+      "description": "Netherite endgame suit",
+      "items": [
+        "minecraft:netherite_helmet",
+        "minecraft:netherite_chestplate",
+        "minecraft:netherite_leggings",
+        "minecraft:netherite_boots"
+      ]
+    }
+  ],
+  "personality": {
+    "riskTolerance": 0.6,
+    "buildPreference": 0.9,
+    "explorePreference": 0.5,
+    "motto": "I am Iron Man."
+  },
+  "visual": {
+    "colors": [
+      "red",
+      "gold"
+    ],
+    "keywords": [
+      "iron",
+      "gold",
+      "netherite"
+    ]
+  },
+  "limitations": [
+    "Vanilla has no repulsors or powered flight; crossbows and elytra+rockets are the closest equivalents.",
+    "Elytra and a chestplate share the chest slot."
+  ],
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "author": "ZMF Technologies"
+}

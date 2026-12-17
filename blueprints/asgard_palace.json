@@ -1,0 +1,303 @@
+{
+ "id": "asgard_palace",
+ "name": "Asgard Palace",
+ "hero": "thor",
+ "description": "Golden palace with great hall, throne room, weapons vault and a rainbow bridge entrance.",
+ "siteType": "elevated",
+ "width": 13,
+ "depth": 15,
+ "height": 10,
+ "minScale": 1,
+ "maxScale": 2,
+ "materials": {
+  "wall": {
+   "preferred": [
+    "minecraft:gold_block",
+    "minecraft:smooth_sandstone",
+    "minecraft:quartz_block"
+   ],
+   "fallback": [
+    "minecraft:stone_bricks",
+    "minecraft:cobblestone"
+   ]
+  },
+  "floor": {
+   "preferred": [
+    "minecraft:polished_andesite",
+    "minecraft:quartz_block"
+   ],
+   "fallback": [
+    "minecraft:cobblestone"
+   ]
+  },
+  "roof": {
+   "preferred": [
+    "minecraft:gold_block",
+    "minecraft:yellow_concrete"
+   ],
+   "fallback": [
+    "minecraft:cobblestone"
+   ]
+  },
+  "pillar": {
+   "preferred": [
+    "minecraft:quartz_pillar",
+    "minecraft:smooth_quartz"
+   ],
+   "fallback": [
+    "minecraft:cobblestone"
+   ]
+  },
+  "bridge": {
+   "preferred": [
+    "minecraft:red_stained_glass",
+    "minecraft:orange_stained_glass",
+    "minecraft:yellow_stained_glass",
+    "minecraft:lime_stained_glass",
+    "minecraft:light_blue_stained_glass",
+    "minecraft:purple_stained_glass"
+   ],
+   "fallback": [
+    "minecraft:glass"
+   ]
+  },
+  "throne": {
+   "preferred": [
+    "minecraft:gold_block"
+   ],
+   "fallback": [
+    "minecraft:cobblestone"
+   ]
+  },
+  "light": {
+   "preferred": [
+    "minecraft:glowstone",
+    "minecraft:lantern"
+   ],
+   "fallback": [
+    "minecraft:torch"
+   ]
+  },
+  "storage": {
+   "preferred": [
+    "minecraft:chest"
+   ],
+   "fallback": [
+    "minecraft:chest"
+   ]
+  },
+  "rod": {
+   "preferred": [
+    "minecraft:lightning_rod"
+   ],
+   "fallback": [
+    "minecraft:cobblestone"
+   ]
+  }
+ },
+ "stages": [
+  {
+   "name": "Great hall",
+   "description": "Main hall walls and floor",
+   "parts": [
+    {
+     "shape": "floor",
+     "role": "floor",
+     "x": 0,
+     "y": 0,
+     "z": 0,
+     "w": 13,
+     "h": 1,
+     "d": 15
+    },
+    {
+     "shape": "walls",
+     "role": "wall",
+     "x": 0,
+     "y": 1,
+     "z": 0,
+     "w": 13,
+     "h": 6,
+     "d": 15
+    },
+    {
+     "shape": "door",
+     "x": 6,
+     "y": 1,
+     "z": 0,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "door",
+     "x": 7,
+     "y": 1,
+     "z": 0,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "pillar",
+     "role": "pillar",
+     "x": 3,
+     "y": 1,
+     "z": 3,
+     "w": 1,
+     "h": 5,
+     "d": 1
+    },
+    {
+     "shape": "pillar",
+     "role": "pillar",
+     "x": 9,
+     "y": 1,
+     "z": 3,
+     "w": 1,
+     "h": 5,
+     "d": 1
+    },
+    {
+     "shape": "pillar",
+     "role": "pillar",
+     "x": 3,
+     "y": 1,
+     "z": 10,
+     "w": 1,
+     "h": 5,
+     "d": 1
+    },
+    {
+     "shape": "pillar",
+     "role": "pillar",
+     "x": 9,
+     "y": 1,
+     "z": 10,
+     "w": 1,
+     "h": 5,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "light",
+     "x": 6,
+     "y": 5,
+     "z": 7,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    }
+   ]
+  },
+  {
+   "name": "Throne room",
+   "description": "Throne and weapons vault",
+   "parts": [
+    {
+     "shape": "single",
+     "role": "throne",
+     "x": 6,
+     "y": 1,
+     "z": 13,
+     "w": 1,
+     "h": 2,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "throne",
+     "x": 5,
+     "y": 1,
+     "z": 13,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "throne",
+     "x": 7,
+     "y": 1,
+     "z": 13,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "storage",
+     "x": 1,
+     "y": 1,
+     "z": 13,
+     "w": 2,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "storage",
+     "x": 11,
+     "y": 1,
+     "z": 13,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    }
+   ]
+  },
+  {
+   "name": "Roof",
+   "description": "Golden pyramid roof with lightning rod",
+   "parts": [
+    {
+     "shape": "roof_pyramid",
+     "role": "roof",
+     "x": 0,
+     "y": 7,
+     "z": 0,
+     "w": 13,
+     "h": 1,
+     "d": 15
+    },
+    {
+     "shape": "single",
+     "role": "rod",
+     "x": 6,
+     "y": 13,
+     "z": 7,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    }
+   ]
+  },
+  {
+   "name": "Bifrost",
+   "description": "Rainbow bridge entrance",
+   "parts": [
+    {
+     "shape": "platform",
+     "role": "bridge",
+     "x": 5,
+     "y": 0,
+     "z": -12,
+     "w": 3,
+     "h": 1,
+     "d": 12
+    }
+   ]
+  }
+ ],
+ "rooms": [
+  "great hall",
+  "throne room",
+  "weapons vault",
+  "rainbow bridge entrance"
+ ],
+ "functional": [
+  "lightning rod",
+  "chests"
+ ],
+ "schemaVersion": 1
+}

@@ -1,0 +1,256 @@
+{
+ "id": "widow_intel_facility",
+ "name": "Underground Intelligence Facility",
+ "hero": "black_widow",
+ "description": "Hidden underground intelligence facility with concealed entrance, briefing room, equipment storage, training room and escape tunnels.",
+ "siteType": "underground",
+ "width": 15,
+ "depth": 13,
+ "height": 5,
+ "minScale": 1,
+ "maxScale": 2,
+ "materials": {
+  "wall": {
+   "preferred": [
+    "minecraft:deepslate_bricks",
+    "minecraft:polished_blackstone_bricks",
+    "minecraft:stone_bricks"
+   ],
+   "fallback": [
+    "minecraft:cobblestone",
+    "minecraft:cobbled_deepslate"
+   ]
+  },
+  "floor": {
+   "preferred": [
+    "minecraft:polished_deepslate",
+    "minecraft:smooth_stone"
+   ],
+   "fallback": [
+    "minecraft:cobblestone"
+   ]
+  },
+  "light": {
+   "preferred": [
+    "minecraft:lantern",
+    "minecraft:torch"
+   ],
+   "fallback": [
+    "minecraft:torch"
+   ]
+  },
+  "storage": {
+   "preferred": [
+    "minecraft:chest",
+    "minecraft:barrel"
+   ],
+   "fallback": [
+    "minecraft:chest"
+   ]
+  },
+  "accent": {
+   "preferred": [
+    "minecraft:red_wool",
+    "minecraft:red_concrete"
+   ],
+   "fallback": [
+    "minecraft:cobblestone"
+   ]
+  },
+  "ladder": {
+   "preferred": [
+    "minecraft:ladder"
+   ],
+   "fallback": [
+    "minecraft:ladder"
+   ]
+  }
+ },
+ "stages": [
+  {
+   "name": "Excavation",
+   "description": "Carve the facility",
+   "parts": [
+    {
+     "shape": "clear",
+     "x": 0,
+     "y": 0,
+     "z": 0,
+     "w": 15,
+     "h": 4,
+     "d": 13
+    },
+    {
+     "shape": "clear",
+     "x": 7,
+     "y": 4,
+     "z": 6,
+     "w": 1,
+     "h": 12,
+     "d": 1
+    }
+   ]
+  },
+  {
+   "name": "Shell",
+   "description": "Reinforce walls, floor and ceiling",
+   "parts": [
+    {
+     "shape": "floor",
+     "role": "floor",
+     "x": 0,
+     "y": 0,
+     "z": 0,
+     "w": 15,
+     "h": 1,
+     "d": 13
+    },
+    {
+     "shape": "walls",
+     "role": "wall",
+     "x": 0,
+     "y": 1,
+     "z": 0,
+     "w": 15,
+     "h": 3,
+     "d": 13
+    },
+    {
+     "shape": "roof_flat",
+     "role": "wall",
+     "x": 0,
+     "y": 4,
+     "z": 0,
+     "w": 15,
+     "h": 1,
+     "d": 13
+    },
+    {
+     "shape": "walls",
+     "role": "wall",
+     "x": 5,
+     "y": 1,
+     "z": 0,
+     "w": 1,
+     "h": 3,
+     "d": 13
+    },
+    {
+     "shape": "door",
+     "x": 5,
+     "y": 1,
+     "z": 6,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "walls",
+     "role": "wall",
+     "x": 10,
+     "y": 1,
+     "z": 0,
+     "w": 1,
+     "h": 3,
+     "d": 13
+    },
+    {
+     "shape": "door",
+     "x": 10,
+     "y": 1,
+     "z": 3,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    }
+   ]
+  },
+  {
+   "name": "Rooms",
+   "description": "Briefing, storage, training, escape tunnel and hidden entrance",
+   "parts": [
+    {
+     "shape": "single",
+     "role": "storage",
+     "x": 11,
+     "y": 1,
+     "z": 1,
+     "w": 3,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "light",
+     "x": 2,
+     "y": 3,
+     "z": 2,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "light",
+     "x": 7,
+     "y": 3,
+     "z": 6,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "light",
+     "x": 12,
+     "y": 3,
+     "z": 10,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "accent",
+     "x": 2,
+     "y": 0,
+     "z": 6,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "clear",
+     "x": 14,
+     "y": 1,
+     "z": 5,
+     "w": 10,
+     "h": 2,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "ladder",
+     "x": 7,
+     "y": 1,
+     "z": 7,
+     "w": 1,
+     "h": 14,
+     "d": 1
+    }
+   ]
+  }
+ ],
+ "rooms": [
+  "briefing room",
+  "equipment storage",
+  "training room",
+  "escape tunnel",
+  "hidden entrance"
+ ],
+ "functional": [
+  "storage chests",
+  "ladder entrance"
+ ],
+ "schemaVersion": 1
+}

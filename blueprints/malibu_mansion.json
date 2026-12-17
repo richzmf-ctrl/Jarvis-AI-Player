@@ -1,0 +1,237 @@
+{
+ "id": "malibu_mansion",
+ "name": "Malibu Mansion",
+ "hero": "iron_man",
+ "description": "Cliffside mansion-inspired base with workshop basement and wide glass walls.",
+ "siteType": "surface",
+ "width": 15,
+ "depth": 9,
+ "height": 7,
+ "minScale": 1,
+ "maxScale": 2,
+ "materials": {
+  "frame": {
+   "preferred": [
+    "minecraft:smooth_quartz",
+    "minecraft:white_concrete"
+   ],
+   "fallback": [
+    "minecraft:stone_bricks",
+    "minecraft:cobblestone"
+   ]
+  },
+  "glass": {
+   "preferred": [
+    "minecraft:glass"
+   ],
+   "fallback": [
+    "minecraft:glass"
+   ]
+  },
+  "floor": {
+   "preferred": [
+    "minecraft:polished_andesite",
+    "minecraft:smooth_stone"
+   ],
+   "fallback": [
+    "minecraft:cobblestone"
+   ]
+  },
+  "light": {
+   "preferred": [
+    "minecraft:sea_lantern",
+    "minecraft:lantern"
+   ],
+   "fallback": [
+    "minecraft:torch"
+   ]
+  },
+  "station": {
+   "preferred": [
+    "minecraft:crafting_table"
+   ],
+   "fallback": [
+    "minecraft:crafting_table"
+   ]
+  },
+  "storage": {
+   "preferred": [
+    "minecraft:chest"
+   ],
+   "fallback": [
+    "minecraft:chest"
+   ]
+  }
+ },
+ "stages": [
+  {
+   "name": "Ground floor",
+   "description": "Living area with glass walls",
+   "parts": [
+    {
+     "shape": "floor",
+     "role": "floor",
+     "x": 0,
+     "y": 0,
+     "z": 0,
+     "w": 15,
+     "h": 1,
+     "d": 9
+    },
+    {
+     "shape": "walls",
+     "role": "glass",
+     "x": 0,
+     "y": 1,
+     "z": 0,
+     "w": 15,
+     "h": 3,
+     "d": 9
+    },
+    {
+     "shape": "pillar",
+     "role": "frame",
+     "x": 0,
+     "y": 1,
+     "z": 0,
+     "w": 1,
+     "h": 3,
+     "d": 1
+    },
+    {
+     "shape": "pillar",
+     "role": "frame",
+     "x": 14,
+     "y": 1,
+     "z": 0,
+     "w": 1,
+     "h": 3,
+     "d": 1
+    },
+    {
+     "shape": "pillar",
+     "role": "frame",
+     "x": 0,
+     "y": 1,
+     "z": 8,
+     "w": 1,
+     "h": 3,
+     "d": 1
+    },
+    {
+     "shape": "pillar",
+     "role": "frame",
+     "x": 14,
+     "y": 1,
+     "z": 8,
+     "w": 1,
+     "h": 3,
+     "d": 1
+    },
+    {
+     "shape": "door",
+     "x": 7,
+     "y": 1,
+     "z": 0,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "roof_flat",
+     "role": "frame",
+     "x": 0,
+     "y": 4,
+     "z": 0,
+     "w": 15,
+     "h": 1,
+     "d": 9
+    }
+   ]
+  },
+  {
+   "name": "Workshop",
+   "description": "Workshop wing",
+   "parts": [
+    {
+     "shape": "walls",
+     "role": "frame",
+     "x": 15,
+     "y": 0,
+     "z": 0,
+     "w": 6,
+     "h": 4,
+     "d": 9
+    },
+    {
+     "shape": "floor",
+     "role": "floor",
+     "x": 15,
+     "y": 0,
+     "z": 0,
+     "w": 6,
+     "h": 1,
+     "d": 9
+    },
+    {
+     "shape": "roof_flat",
+     "role": "frame",
+     "x": 15,
+     "y": 4,
+     "z": 0,
+     "w": 6,
+     "h": 1,
+     "d": 9
+    },
+    {
+     "shape": "door",
+     "x": 15,
+     "y": 1,
+     "z": 4,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "station",
+     "x": 19,
+     "y": 1,
+     "z": 7,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "storage",
+     "x": 16,
+     "y": 1,
+     "z": 7,
+     "w": 2,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "light",
+     "x": 18,
+     "y": 3,
+     "z": 4,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    }
+   ]
+  }
+ ],
+ "rooms": [
+  "living area",
+  "workshop"
+ ],
+ "functional": [
+  "crafting table",
+  "chests"
+ ],
+ "schemaVersion": 1
+}

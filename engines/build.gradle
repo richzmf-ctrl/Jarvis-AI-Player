@@ -1,0 +1,52 @@
+plugins { id 'java-library' }
+
+group = 'com.zmf.ai'
+version = rootProject.property('zmf_version')
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+tasks.withType(JavaCompile).configureEach { options.release = 21; options.encoding = 'UTF-8' }
+
+repositories { mavenCentral() }
+
+dependencies {
+    // Same Gson version Minecraft 26.4 ships, so the engines run unchanged in-game.
+    compileOnlyApi 'com.google.code.gson:gson:2.15.0'
+    testImplementation 'com.google.code.gson:gson:2.15.0'
+    testImplementation platform('org.junit:junit-bom:5.13.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+def engineNames = ['livingplayer', 'actiondna', 'itemdna', 'powerdna', 'herodna',
+                   'architecturedna', 'memorydna', 'moddna', 'survivaldna', 'promptdna']
+
+sourceSets {
+    main {
+        java.srcDirs = engineNames.collect { "$it/src" }
+        resources.srcDirs = ['resources']
+    }
+    test {
+        java.srcDirs = ["${rootDir}/tests/java"]
+    }
+}
+
+// Content (presets/blueprints/gather rules) is bundled into the engines jar so the mod is self-contained.
+processResources {
+    from("${rootDir}/presets/avengers") { into 'zmf/presets/avengers' }
+    from("${rootDir}/blueprints") { into 'zmf/blueprints' }
+}
+
+test {
+    useJUnitPlatform()
+    systemProperty 'zmf.root', rootDir.absolutePath
+    testLogging { events 'passed', 'skipped', 'failed'; exceptionFormat 'full' }
+}
+
+tasks.register('validateContent', JavaExec) {
+    group = 'verification'
+    description = 'Validates every HeroDNA preset and ArchitectureDNA blueprint.'
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath + configurations.testRuntimeClasspath
+    mainClass = 'com.zmf.ai.herodna.ContentValidator'
+    args "${rootDir}/presets/avengers", "${rootDir}/blueprints"
+}

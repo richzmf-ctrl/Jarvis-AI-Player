@@ -1,0 +1,399 @@
+{
+  "id": "thor",
+  "name": "Thor",
+  "character": "Thor Odinson",
+  "alignment": "hero",
+  "team": "Avengers",
+  "description": "God of Thunder: lightning, hammer combat, flight and durability.",
+  "aliases": [
+    "thor odinson",
+    "odinson",
+    "god of thunder",
+    "point break"
+  ],
+  "abilities": [
+    {
+      "id": "lightning",
+      "name": "Lightning manipulation",
+      "primary": true,
+      "tags": [
+        "lightning",
+        "weather_control"
+      ],
+      "weight": 2.0
+    },
+    {
+      "id": "hammer",
+      "name": "Hammer combat",
+      "primary": true,
+      "tags": [
+        "heavy_impact",
+        "melee_power",
+        "throwable_return"
+      ],
+      "weight": 2.0
+    },
+    {
+      "id": "strength",
+      "name": "Superhuman strength",
+      "primary": true,
+      "tags": [
+        "strength",
+        "melee_power"
+      ],
+      "weight": 1.3
+    },
+    {
+      "id": "flight",
+      "name": "Flight",
+      "primary": true,
+      "tags": [
+        "flight",
+        "glide"
+      ],
+      "weight": 1.3
+    },
+    {
+      "id": "durability",
+      "name": "Durability",
+      "primary": true,
+      "tags": [
+        "durability",
+        "resistance"
+      ],
+      "weight": 1.2
+    },
+    {
+      "id": "asgardian_magic",
+      "name": "Asgardian magic",
+      "primary": false,
+      "tags": [
+        "magic"
+      ],
+      "weight": 0.5
+    }
+  ],
+  "signatureWeapons": [
+    "Mjolnir",
+    "Stormbreaker"
+  ],
+  "armor": {
+    "weight": "heavy",
+    "preferredMaterials": [
+      "netherite",
+      "diamond",
+      "iron"
+    ],
+    "colors": [
+      "silver",
+      "red"
+    ]
+  },
+  "combat": {
+    "range": "mixed",
+    "aggression": 0.75,
+    "caution": 0.35,
+    "useShield": false,
+    "preferStealth": false,
+    "style": "Charge in, smash, call lightning in storms"
+  },
+  "movement": {
+    "preferred": [
+      "flight",
+      "jump"
+    ],
+    "style": "Riptide in storms, elytra otherwise"
+  },
+  "vanillaEquivalents": [
+    {
+      "item": "minecraft:trident",
+      "count": 1,
+      "slot": "ranged",
+      "purpose": "Lightning-calling thrown weapon",
+      "abilities": [
+        "lightning",
+        "throwable_return",
+        "ranged_precision"
+      ],
+      "enchantments": [
+        "minecraft:channeling",
+        "minecraft:loyalty"
+      ],
+      "priority": 1,
+      "requirement": "Drowned drop",
+      "notes": "Channeling summons lightning only during thunderstorms."
+    },
+    {
+      "item": "minecraft:trident",
+      "count": 1,
+      "slot": "support",
+      "purpose": "Second trident for weather-dependent flight",
+      "abilities": [
+        "flight",
+        "agility"
+      ],
+      "enchantments": [
+        "minecraft:riptide"
+      ],
+      "priority": 2,
+      "requirement": "Drowned drop",
+      "notes": "Riptide is exclusive with Loyalty/Channeling and only works in rain or water."
+    },
+    {
+      "item": "minecraft:mace",
+      "count": 1,
+      "slot": "mainhand",
+      "purpose": "Mjolnir stand-in: smash attacks",
+      "abilities": [
+        "heavy_impact",
+        "melee_power"
+      ],
+      "enchantments": [
+        "minecraft:density"
+      ],
+      "priority": 1,
+      "requirement": "Heavy core (ominous vault) + breeze rod",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:netherite_axe",
+      "count": 1,
+      "slot": "mainhand",
+      "purpose": "Stormbreaker stand-in",
+      "abilities": [
+        "melee_power",
+        "heavy_impact"
+      ],
+      "enchantments": [],
+      "priority": 2,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:elytra",
+      "count": 1,
+      "slot": "support",
+      "purpose": "Flight",
+      "abilities": [
+        "flight",
+        "glide"
+      ],
+      "enchantments": [],
+      "priority": 2,
+      "requirement": "End city loot",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:lightning_rod",
+      "count": 4,
+      "slot": "support",
+      "purpose": "Channel lightning at the palace",
+      "abilities": [
+        "lightning"
+      ],
+      "enchantments": [],
+      "priority": 4,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:diamond_chestplate",
+      "count": 1,
+      "slot": "chest",
+      "purpose": "Asgardian armor",
+      "abilities": [
+        "heavy_armor",
+        "durability"
+      ],
+      "enchantments": [
+        "minecraft:protection"
+      ],
+      "priority": 2,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:potion",
+      "count": 2,
+      "slot": "support",
+      "purpose": "Strength",
+      "abilities": [
+        "strength"
+      ],
+      "enchantments": [],
+      "priority": 3,
+      "requirement": "brewing (Strength)",
+      "notes": "Brewing is not automated in V0.1.0; the AI uses potions it already has or finds."
+    }
+  ],
+  "moddedPriorities": [
+    {
+      "name": "Mjolnir",
+      "keywords": [
+        "mjolnir",
+        "hammer of thor",
+        "thor hammer"
+      ],
+      "abilities": [
+        "lightning",
+        "heavy_impact",
+        "throwable_return"
+      ],
+      "slot": "mainhand",
+      "notes": ""
+    },
+    {
+      "name": "Stormbreaker",
+      "keywords": [
+        "stormbreaker"
+      ],
+      "abilities": [
+        "lightning",
+        "heavy_impact"
+      ],
+      "slot": "mainhand",
+      "notes": ""
+    },
+    {
+      "name": "Lightning abilities",
+      "keywords": [
+        "lightning",
+        "thunder",
+        "storm"
+      ],
+      "abilities": [
+        "lightning"
+      ],
+      "slot": "support",
+      "notes": ""
+    },
+    {
+      "name": "Weather control",
+      "keywords": [
+        "weather",
+        "storm",
+        "rain"
+      ],
+      "abilities": [
+        "weather_control"
+      ],
+      "slot": "support",
+      "notes": ""
+    },
+    {
+      "name": "Magical flight",
+      "keywords": [
+        "flight",
+        "levitat",
+        "wing"
+      ],
+      "abilities": [
+        "flight"
+      ],
+      "slot": "support",
+      "notes": ""
+    },
+    {
+      "name": "Asgardian armor",
+      "keywords": [
+        "asgard",
+        "asgardian",
+        "uru"
+      ],
+      "abilities": [
+        "heavy_armor",
+        "magic"
+      ],
+      "slot": "chest",
+      "notes": ""
+    }
+  ],
+  "headquarters": {
+    "name": "Asgard Palace",
+    "blueprint": "asgard_palace",
+    "alternatives": [
+      "starter_base"
+    ],
+    "rooms": [
+      "throne room",
+      "weapons vault",
+      "rainbow bridge entrance",
+      "great hall"
+    ],
+    "siteType": "elevated"
+  },
+  "progression": [
+    {
+      "stage": "origin",
+      "description": "Exiled to Midgard: basic survival",
+      "goals": [
+        "minecraft:stone_axe"
+      ]
+    },
+    {
+      "stage": "training",
+      "description": "Iron arms",
+      "goals": [
+        "minecraft:iron_axe",
+        "minecraft:iron_chestplate"
+      ]
+    },
+    {
+      "stage": "identity",
+      "description": "Hunt drowned for a trident",
+      "goals": [
+        "minecraft:trident"
+      ]
+    },
+    {
+      "stage": "powers",
+      "description": "Storm powers and the hammer",
+      "goals": [
+        "minecraft:mace",
+        "minecraft:elytra"
+      ]
+    },
+    {
+      "stage": "headquarters",
+      "description": "Asgard palace",
+      "goals": []
+    },
+    {
+      "stage": "avenger",
+      "description": "Guard the realm",
+      "goals": []
+    },
+    {
+      "stage": "evolution",
+      "description": "Netherite and better enchantments",
+      "goals": [
+        "minecraft:netherite_axe"
+      ]
+    }
+  ],
+  "personality": {
+    "riskTolerance": 0.75,
+    "buildPreference": 0.6,
+    "explorePreference": 0.6,
+    "motto": "Bring me Thanos!"
+  },
+  "visual": {
+    "colors": [
+      "red",
+      "silver",
+      "gold"
+    ],
+    "keywords": [
+      "netherite",
+      "diamond",
+      "gold"
+    ]
+  },
+  "limitations": [
+    "Lightning only strikes via Channeling during thunderstorms; vanilla cannot control weather.",
+    "Riptide works only in rain or water."
+  ],
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "author": "ZMF Technologies"
+}

@@ -1,0 +1,338 @@
+{
+  "id": "captain_america",
+  "name": "Captain America",
+  "character": "Steve Rogers",
+  "alignment": "hero",
+  "team": "Avengers",
+  "description": "Super-soldier: strength, endurance, shield combat and leadership.",
+  "aliases": [
+    "cap",
+    "captain",
+    "steve",
+    "steve rogers",
+    "rogers",
+    "captain rogers"
+  ],
+  "abilities": [
+    {
+      "id": "shield_combat",
+      "name": "Shield combat",
+      "primary": true,
+      "tags": [
+        "shield_defense",
+        "throwable_return"
+      ],
+      "weight": 2.0
+    },
+    {
+      "id": "strength",
+      "name": "Enhanced strength",
+      "primary": true,
+      "tags": [
+        "strength",
+        "melee_power"
+      ],
+      "weight": 1.5
+    },
+    {
+      "id": "endurance",
+      "name": "Endurance",
+      "primary": true,
+      "tags": [
+        "regeneration",
+        "durability",
+        "resistance"
+      ],
+      "weight": 1.3
+    },
+    {
+      "id": "defense",
+      "name": "Defensive tactics",
+      "primary": true,
+      "tags": [
+        "resistance",
+        "shield_defense"
+      ],
+      "weight": 1.2
+    },
+    {
+      "id": "mobility",
+      "name": "Mobility",
+      "primary": true,
+      "tags": [
+        "speed",
+        "agility"
+      ],
+      "weight": 1.0
+    }
+  ],
+  "signatureWeapons": [
+    "Vibranium shield"
+  ],
+  "armor": {
+    "weight": "medium",
+    "preferredMaterials": [
+      "iron",
+      "diamond"
+    ],
+    "colors": [
+      "blue",
+      "red",
+      "white"
+    ]
+  },
+  "combat": {
+    "range": "melee",
+    "aggression": 0.55,
+    "caution": 0.55,
+    "useShield": true,
+    "preferStealth": false,
+    "style": "Shield up, counter-attack, protect"
+  },
+  "movement": {
+    "preferred": [
+      "sprint"
+    ],
+    "style": "Relentless sprinting"
+  },
+  "vanillaEquivalents": [
+    {
+      "item": "minecraft:shield",
+      "count": 1,
+      "slot": "offhand",
+      "purpose": "The shield",
+      "abilities": [
+        "shield_defense"
+      ],
+      "enchantments": [
+        "minecraft:unbreaking"
+      ],
+      "priority": 1,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:iron_sword",
+      "count": 1,
+      "slot": "mainhand",
+      "purpose": "Sidearm",
+      "abilities": [
+        "melee_power"
+      ],
+      "enchantments": [
+        "minecraft:sharpness"
+      ],
+      "priority": 2,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:diamond_chestplate",
+      "count": 1,
+      "slot": "chest",
+      "purpose": "Stealth-suit chest",
+      "abilities": [
+        "durability"
+      ],
+      "enchantments": [
+        "minecraft:protection"
+      ],
+      "priority": 2,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:iron_axe",
+      "count": 1,
+      "slot": "mainhand",
+      "purpose": "Heavy strikes",
+      "abilities": [
+        "melee_power"
+      ],
+      "enchantments": [],
+      "priority": 3,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:golden_apple",
+      "count": 4,
+      "slot": "support",
+      "purpose": "Super-soldier recovery",
+      "abilities": [
+        "regeneration",
+        "healing"
+      ],
+      "enchantments": [],
+      "priority": 2,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:potion",
+      "count": 2,
+      "slot": "support",
+      "purpose": "Strength",
+      "abilities": [
+        "strength"
+      ],
+      "enchantments": [],
+      "priority": 3,
+      "requirement": "brewing (Strength)",
+      "notes": "Brewing is not automated in V0.1.0; the AI uses potions it already has or finds."
+    },
+    {
+      "item": "minecraft:potion",
+      "count": 2,
+      "slot": "support",
+      "purpose": "Regeneration",
+      "abilities": [
+        "regeneration"
+      ],
+      "enchantments": [],
+      "priority": 3,
+      "requirement": "brewing (Regeneration)",
+      "notes": "Brewing is not automated in V0.1.0; the AI uses potions it already has or finds."
+    }
+  ],
+  "moddedPriorities": [
+    {
+      "name": "Throwable shield",
+      "keywords": [
+        "throwable shield",
+        "vibranium",
+        "captain",
+        "cap shield"
+      ],
+      "abilities": [
+        "shield_defense",
+        "throwable_return"
+      ],
+      "slot": "offhand",
+      "notes": ""
+    },
+    {
+      "name": "Returning shield",
+      "keywords": [
+        "returning",
+        "boomerang"
+      ],
+      "abilities": [
+        "throwable_return"
+      ],
+      "slot": "support",
+      "notes": ""
+    },
+    {
+      "name": "Super-soldier enhancements",
+      "keywords": [
+        "serum",
+        "super soldier",
+        "enhance"
+      ],
+      "abilities": [
+        "strength",
+        "speed"
+      ],
+      "slot": "support",
+      "notes": ""
+    },
+    {
+      "name": "Enhanced combat",
+      "keywords": [
+        "combat",
+        "martial"
+      ],
+      "abilities": [
+        "melee_power"
+      ],
+      "slot": "support",
+      "notes": ""
+    }
+  ],
+  "headquarters": {
+    "name": "Avengers Training Facility",
+    "blueprint": "avengers_training_facility",
+    "alternatives": [
+      "starter_base"
+    ],
+    "rooms": [
+      "combat arena",
+      "equipment room",
+      "barracks",
+      "defensive perimeter"
+    ],
+    "siteType": "surface"
+  },
+  "progression": [
+    {
+      "stage": "origin",
+      "description": "Basic tools and food",
+      "goals": [
+        "minecraft:stone_sword"
+      ]
+    },
+    {
+      "stage": "training",
+      "description": "Shield and iron",
+      "goals": [
+        "minecraft:shield",
+        "minecraft:iron_sword",
+        "minecraft:iron_chestplate"
+      ]
+    },
+    {
+      "stage": "identity",
+      "description": "The shield and suit",
+      "goals": [
+        "minecraft:shield",
+        "minecraft:diamond_chestplate"
+      ]
+    },
+    {
+      "stage": "powers",
+      "description": "Recovery supplies",
+      "goals": [
+        "minecraft:golden_apple"
+      ]
+    },
+    {
+      "stage": "headquarters",
+      "description": "Training facility",
+      "goals": []
+    },
+    {
+      "stage": "avenger",
+      "description": "Defend the base",
+      "goals": []
+    },
+    {
+      "stage": "evolution",
+      "description": "Upgrade armor and enchantments",
+      "goals": []
+    }
+  ],
+  "personality": {
+    "riskTolerance": 0.5,
+    "buildPreference": 0.6,
+    "explorePreference": 0.5,
+    "motto": "I can do this all day."
+  },
+  "visual": {
+    "colors": [
+      "blue",
+      "red",
+      "white"
+    ],
+    "keywords": [
+      "iron",
+      "shield"
+    ]
+  },
+  "limitations": [
+    "Vanilla shields cannot be thrown; a throwable shield needs a compatible mod."
+  ],
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "author": "ZMF Technologies"
+}

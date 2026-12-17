@@ -1,0 +1,374 @@
+{
+  "id": "hulk",
+  "name": "Hulk",
+  "character": "Bruce Banner",
+  "alignment": "hero",
+  "team": "Avengers",
+  "description": "Gamma-powered powerhouse: extreme strength, durability, huge leaps and regeneration.",
+  "aliases": [
+    "the hulk",
+    "bruce",
+    "bruce banner",
+    "banner",
+    "incredible hulk"
+  ],
+  "abilities": [
+    {
+      "id": "strength",
+      "name": "Extreme strength",
+      "primary": true,
+      "tags": [
+        "strength",
+        "melee_power",
+        "heavy_impact"
+      ],
+      "weight": 2.0
+    },
+    {
+      "id": "durability",
+      "name": "Durability",
+      "primary": true,
+      "tags": [
+        "durability",
+        "resistance",
+        "heavy_armor"
+      ],
+      "weight": 1.6
+    },
+    {
+      "id": "leap",
+      "name": "Enhanced jumping",
+      "primary": true,
+      "tags": [
+        "jump"
+      ],
+      "weight": 1.3
+    },
+    {
+      "id": "smash",
+      "name": "Heavy melee combat",
+      "primary": true,
+      "tags": [
+        "heavy_impact",
+        "melee_power"
+      ],
+      "weight": 1.5
+    },
+    {
+      "id": "regeneration",
+      "name": "Regeneration",
+      "primary": true,
+      "tags": [
+        "regeneration",
+        "healing"
+      ],
+      "weight": 1.2
+    },
+    {
+      "id": "transformation",
+      "name": "Transformation",
+      "primary": false,
+      "tags": [
+        "transformation",
+        "gamma"
+      ],
+      "weight": 0.8
+    }
+  ],
+  "signatureWeapons": [
+    "Fists",
+    "Ground smash"
+  ],
+  "armor": {
+    "weight": "heavy",
+    "preferredMaterials": [
+      "netherite",
+      "diamond"
+    ],
+    "colors": [
+      "green",
+      "purple"
+    ]
+  },
+  "combat": {
+    "range": "melee",
+    "aggression": 0.95,
+    "caution": 0.15,
+    "useShield": false,
+    "preferStealth": false,
+    "style": "Smash first"
+  },
+  "movement": {
+    "preferred": [
+      "jump",
+      "sprint"
+    ],
+    "style": "Huge leaps"
+  },
+  "vanillaEquivalents": [
+    {
+      "item": "minecraft:mace",
+      "count": 1,
+      "slot": "mainhand",
+      "purpose": "Ground-impact smash",
+      "abilities": [
+        "heavy_impact",
+        "melee_power"
+      ],
+      "enchantments": [
+        "minecraft:density",
+        "minecraft:wind_burst"
+      ],
+      "priority": 1,
+      "requirement": "Heavy core + breeze rod",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:netherite_axe",
+      "count": 1,
+      "slot": "mainhand",
+      "purpose": "Heavy melee",
+      "abilities": [
+        "melee_power",
+        "strength"
+      ],
+      "enchantments": [],
+      "priority": 2,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:diamond_axe",
+      "count": 1,
+      "slot": "mainhand",
+      "purpose": "Heavy melee (early)",
+      "abilities": [
+        "melee_power"
+      ],
+      "enchantments": [],
+      "priority": 3,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:netherite_chestplate",
+      "count": 1,
+      "slot": "chest",
+      "purpose": "Gamma-proof armor",
+      "abilities": [
+        "heavy_armor",
+        "durability"
+      ],
+      "enchantments": [
+        "minecraft:protection"
+      ],
+      "priority": 2,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:wind_charge",
+      "count": 16,
+      "slot": "support",
+      "purpose": "Super-jump launches",
+      "abilities": [
+        "jump",
+        "agility"
+      ],
+      "enchantments": [],
+      "priority": 2,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:golden_apple",
+      "count": 4,
+      "slot": "support",
+      "purpose": "Regeneration",
+      "abilities": [
+        "regeneration"
+      ],
+      "enchantments": [],
+      "priority": 2,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:potion",
+      "count": 3,
+      "slot": "support",
+      "purpose": "Strength II",
+      "abilities": [
+        "strength"
+      ],
+      "enchantments": [],
+      "priority": 2,
+      "requirement": "brewing (Strength II)",
+      "notes": "Brewing is not automated in V0.1.0; the AI uses potions it already has or finds."
+    },
+    {
+      "item": "minecraft:potion",
+      "count": 2,
+      "slot": "support",
+      "purpose": "Leaping",
+      "abilities": [
+        "jump"
+      ],
+      "enchantments": [],
+      "priority": 3,
+      "requirement": "brewing (Leaping)",
+      "notes": "Brewing is not automated in V0.1.0; the AI uses potions it already has or finds."
+    }
+  ],
+  "moddedPriorities": [
+    {
+      "name": "Hulk transformation",
+      "keywords": [
+        "hulk",
+        "transform",
+        "gamma"
+      ],
+      "abilities": [
+        "transformation",
+        "gamma",
+        "strength"
+      ],
+      "slot": "support",
+      "notes": ""
+    },
+    {
+      "name": "Gamma abilities",
+      "keywords": [
+        "gamma",
+        "radiation"
+      ],
+      "abilities": [
+        "gamma"
+      ],
+      "slot": "support",
+      "notes": ""
+    },
+    {
+      "name": "Ground-impact attacks",
+      "keywords": [
+        "smash",
+        "slam",
+        "shockwave"
+      ],
+      "abilities": [
+        "heavy_impact"
+      ],
+      "slot": "support",
+      "notes": ""
+    },
+    {
+      "name": "Super jumping",
+      "keywords": [
+        "leap",
+        "jump",
+        "spring"
+      ],
+      "abilities": [
+        "jump"
+      ],
+      "slot": "support",
+      "notes": ""
+    },
+    {
+      "name": "Regenerative abilities",
+      "keywords": [
+        "regen",
+        "heal"
+      ],
+      "abilities": [
+        "regeneration"
+      ],
+      "slot": "support",
+      "notes": ""
+    }
+  ],
+  "headquarters": {
+    "name": "Gamma Research Laboratory",
+    "blueprint": "gamma_lab",
+    "alternatives": [
+      "starter_base"
+    ],
+    "rooms": [
+      "gamma research laboratory",
+      "reinforced testing chamber",
+      "isolated training area",
+      "containment cell"
+    ],
+    "siteType": "underground"
+  },
+  "progression": [
+    {
+      "stage": "origin",
+      "description": "Banner keeps a low profile",
+      "goals": [
+        "minecraft:stone_pickaxe"
+      ]
+    },
+    {
+      "stage": "training",
+      "description": "Heavy tools",
+      "goals": [
+        "minecraft:iron_axe"
+      ]
+    },
+    {
+      "stage": "identity",
+      "description": "Heavy armor",
+      "goals": [
+        "minecraft:diamond_chestplate"
+      ]
+    },
+    {
+      "stage": "powers",
+      "description": "Smash and leap",
+      "goals": [
+        "minecraft:mace",
+        "minecraft:wind_charge"
+      ]
+    },
+    {
+      "stage": "headquarters",
+      "description": "Gamma lab",
+      "goals": []
+    },
+    {
+      "stage": "avenger",
+      "description": "Contain the beast",
+      "goals": []
+    },
+    {
+      "stage": "evolution",
+      "description": "Netherite strength",
+      "goals": [
+        "minecraft:netherite_axe"
+      ]
+    }
+  ],
+  "personality": {
+    "riskTolerance": 0.9,
+    "buildPreference": 0.4,
+    "explorePreference": 0.5,
+    "motto": "Hulk smash!"
+  },
+  "visual": {
+    "colors": [
+      "green",
+      "purple"
+    ],
+    "keywords": [
+      "netherite",
+      "diamond"
+    ]
+  },
+  "limitations": [
+    "Vanilla Minecraft cannot reproduce a Hulk transformation; it is only activated when installed content supports it."
+  ],
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "author": "ZMF Technologies"
+}

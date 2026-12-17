@@ -1,0 +1,12 @@
+pluginManagement {
+    repositories {
+        maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+rootProject.name = 'minecraft-marvel-ai'
+include 'engines'
+if (!Boolean.getBoolean('zmf.coreOnly')) {
+    include 'minecraft-ai-mod'
+}

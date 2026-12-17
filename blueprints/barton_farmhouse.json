@@ -1,0 +1,370 @@
+{
+ "id": "barton_farmhouse",
+ "name": "Barton Farmhouse",
+ "hero": "hawkeye",
+ "description": "Remote farmhouse with archery training range, equipment storage and a hidden tactical bunker.",
+ "siteType": "remote",
+ "width": 11,
+ "depth": 9,
+ "height": 8,
+ "minScale": 1,
+ "maxScale": 2,
+ "materials": {
+  "wall": {
+   "preferred": [
+    "minecraft:spruce_planks",
+    "minecraft:oak_planks"
+   ],
+   "fallback": [
+    "minecraft:cobblestone"
+   ]
+  },
+  "frame": {
+   "preferred": [
+    "minecraft:spruce_log",
+    "minecraft:oak_log"
+   ],
+   "fallback": [
+    "minecraft:cobblestone"
+   ]
+  },
+  "floor": {
+   "preferred": [
+    "minecraft:spruce_planks",
+    "minecraft:oak_planks"
+   ],
+   "fallback": [
+    "minecraft:cobblestone"
+   ]
+  },
+  "roof": {
+   "preferred": [
+    "minecraft:dark_oak_planks",
+    "minecraft:spruce_planks"
+   ],
+   "fallback": [
+    "minecraft:cobblestone"
+   ]
+  },
+  "target": {
+   "preferred": [
+    "minecraft:target",
+    "minecraft:hay_block"
+   ],
+   "fallback": [
+    "minecraft:hay_block",
+    "minecraft:cobblestone"
+   ]
+  },
+  "fence": {
+   "preferred": [
+    "minecraft:spruce_fence",
+    "minecraft:oak_fence"
+   ],
+   "fallback": [
+    "minecraft:cobblestone"
+   ]
+  },
+  "light": {
+   "preferred": [
+    "minecraft:lantern",
+    "minecraft:torch"
+   ],
+   "fallback": [
+    "minecraft:torch"
+   ]
+  },
+  "storage": {
+   "preferred": [
+    "minecraft:chest",
+    "minecraft:barrel"
+   ],
+   "fallback": [
+    "minecraft:chest"
+   ]
+  },
+  "station": {
+   "preferred": [
+    "minecraft:fletching_table",
+    "minecraft:crafting_table"
+   ],
+   "fallback": [
+    "minecraft:crafting_table"
+   ]
+  },
+  "bunker": {
+   "preferred": [
+    "minecraft:stone_bricks"
+   ],
+   "fallback": [
+    "minecraft:cobblestone"
+   ]
+  },
+  "ladder": {
+   "preferred": [
+    "minecraft:ladder"
+   ],
+   "fallback": [
+    "minecraft:ladder"
+   ]
+  }
+ },
+ "stages": [
+  {
+   "name": "Farmhouse",
+   "description": "House shell",
+   "parts": [
+    {
+     "shape": "floor",
+     "role": "floor",
+     "x": 0,
+     "y": 0,
+     "z": 0,
+     "w": 11,
+     "h": 1,
+     "d": 9
+    },
+    {
+     "shape": "walls",
+     "role": "wall",
+     "x": 0,
+     "y": 1,
+     "z": 0,
+     "w": 11,
+     "h": 3,
+     "d": 9
+    },
+    {
+     "shape": "pillar",
+     "role": "frame",
+     "x": 0,
+     "y": 1,
+     "z": 0,
+     "w": 1,
+     "h": 3,
+     "d": 1
+    },
+    {
+     "shape": "pillar",
+     "role": "frame",
+     "x": 10,
+     "y": 1,
+     "z": 0,
+     "w": 1,
+     "h": 3,
+     "d": 1
+    },
+    {
+     "shape": "pillar",
+     "role": "frame",
+     "x": 0,
+     "y": 1,
+     "z": 8,
+     "w": 1,
+     "h": 3,
+     "d": 1
+    },
+    {
+     "shape": "pillar",
+     "role": "frame",
+     "x": 10,
+     "y": 1,
+     "z": 8,
+     "w": 1,
+     "h": 3,
+     "d": 1
+    },
+    {
+     "shape": "door",
+     "x": 5,
+     "y": 1,
+     "z": 0,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "roof_pyramid",
+     "role": "roof",
+     "x": 0,
+     "y": 4,
+     "z": 0,
+     "w": 11,
+     "h": 1,
+     "d": 9
+    },
+    {
+     "shape": "single",
+     "role": "light",
+     "x": 5,
+     "y": 3,
+     "z": 4,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "station",
+     "x": 1,
+     "y": 1,
+     "z": 7,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "storage",
+     "x": 2,
+     "y": 1,
+     "z": 7,
+     "w": 3,
+     "h": 1,
+     "d": 1
+    }
+   ]
+  },
+  {
+   "name": "Archery range",
+   "description": "Training range with targets",
+   "parts": [
+    {
+     "shape": "walls",
+     "role": "fence",
+     "x": 0,
+     "y": 1,
+     "z": 10,
+     "w": 11,
+     "h": 1,
+     "d": 14
+    },
+    {
+     "shape": "door",
+     "x": 5,
+     "y": 1,
+     "z": 10,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "target",
+     "x": 2,
+     "y": 1,
+     "z": 22,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "target",
+     "x": 5,
+     "y": 1,
+     "z": 22,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "target",
+     "x": 8,
+     "y": 1,
+     "z": 22,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "light",
+     "x": 0,
+     "y": 2,
+     "z": 10,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "light",
+     "x": 10,
+     "y": 2,
+     "z": 23,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    }
+   ]
+  },
+  {
+   "name": "Bunker",
+   "description": "Hidden tactical bunker under the house",
+   "parts": [
+    {
+     "shape": "clear",
+     "x": 2,
+     "y": -5,
+     "z": 2,
+     "w": 5,
+     "h": 3,
+     "d": 5
+    },
+    {
+     "shape": "hollow_box",
+     "role": "bunker",
+     "x": 1,
+     "y": -6,
+     "z": 1,
+     "w": 7,
+     "h": 5,
+     "d": 7
+    },
+    {
+     "shape": "clear",
+     "x": 8,
+     "y": -5,
+     "z": 4,
+     "w": 1,
+     "h": 6,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "ladder",
+     "x": 8,
+     "y": -5,
+     "z": 4,
+     "w": 1,
+     "h": 6,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "storage",
+     "x": 2,
+     "y": -5,
+     "z": 2,
+     "w": 2,
+     "h": 1,
+     "d": 1
+    }
+   ]
+  }
+ ],
+ "rooms": [
+  "farmhouse",
+  "archery training grounds",
+  "equipment storage",
+  "hidden tactical bunker"
+ ],
+ "functional": [
+  "fletching table",
+  "targets",
+  "chests"
+ ],
+ "schemaVersion": 1
+}

@@ -1,0 +1,135 @@
+{
+ "id": "starter_base",
+ "name": "Starter Shelter",
+ "hero": "",
+ "description": "Small enclosed shelter with door, light and crafting corner; first night survival.",
+ "siteType": "surface",
+ "width": 5,
+ "depth": 5,
+ "height": 5,
+ "minScale": 1,
+ "maxScale": 1,
+ "materials": {
+  "floor": {
+   "preferred": [
+    "minecraft:cobblestone"
+   ],
+   "fallback": [
+    "minecraft:dirt"
+   ]
+  },
+  "wall": {
+   "preferred": [
+    "minecraft:cobblestone"
+   ],
+   "fallback": [
+    "minecraft:dirt"
+   ]
+  },
+  "roof": {
+   "preferred": [
+    "minecraft:cobblestone"
+   ],
+   "fallback": [
+    "minecraft:dirt"
+   ]
+  },
+  "light": {
+   "preferred": [
+    "minecraft:torch"
+   ],
+   "fallback": [
+    "minecraft:torch"
+   ]
+  },
+  "station": {
+   "preferred": [
+    "minecraft:crafting_table"
+   ],
+   "fallback": [
+    "minecraft:crafting_table"
+   ]
+  }
+ },
+ "stages": [
+  {
+   "name": "Shell",
+   "description": "Floor, walls and roof",
+   "parts": [
+    {
+     "shape": "floor",
+     "role": "floor",
+     "x": 0,
+     "y": 0,
+     "z": 0,
+     "w": 5,
+     "h": 1,
+     "d": 5
+    },
+    {
+     "shape": "walls",
+     "role": "wall",
+     "x": 0,
+     "y": 1,
+     "z": 0,
+     "w": 5,
+     "h": 3,
+     "d": 5
+    },
+    {
+     "shape": "roof_flat",
+     "role": "roof",
+     "x": 0,
+     "y": 4,
+     "z": 0,
+     "w": 5,
+     "h": 1,
+     "d": 5
+    },
+    {
+     "shape": "door",
+     "x": 2,
+     "y": 1,
+     "z": 0,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    }
+   ]
+  },
+  {
+   "name": "Interior",
+   "description": "Light and crafting",
+   "parts": [
+    {
+     "shape": "single",
+     "role": "light",
+     "x": 1,
+     "y": 1,
+     "z": 3,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "station",
+     "x": 3,
+     "y": 1,
+     "z": 3,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    }
+   ]
+  }
+ ],
+ "rooms": [
+  "shelter"
+ ],
+ "functional": [
+  "crafting table",
+  "torches"
+ ],
+ "schemaVersion": 1
+}

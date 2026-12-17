@@ -1,1 +1,6 @@
 /launcher-ios/zmf-bundle
+.gradle/
+build/
+**/build/
+.kotlin/
+run/

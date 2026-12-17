@@ -1,0 +1,264 @@
+{
+ "id": "gamma_lab",
+ "name": "Gamma Research Laboratory",
+ "hero": "hulk",
+ "description": "Reinforced underground laboratory facility with gamma research lab, testing chambers, containment cell and isolated training area.",
+ "siteType": "underground",
+ "width": 17,
+ "depth": 11,
+ "height": 6,
+ "minScale": 1,
+ "maxScale": 2,
+ "materials": {
+  "wall": {
+   "preferred": [
+    "minecraft:obsidian",
+    "minecraft:deepslate_tiles",
+    "minecraft:polished_deepslate"
+   ],
+   "fallback": [
+    "minecraft:cobbled_deepslate",
+    "minecraft:cobblestone"
+   ]
+  },
+  "floor": {
+   "preferred": [
+    "minecraft:polished_deepslate",
+    "minecraft:smooth_stone"
+   ],
+   "fallback": [
+    "minecraft:cobblestone"
+   ]
+  },
+  "glass": {
+   "preferred": [
+    "minecraft:green_stained_glass",
+    "minecraft:glass"
+   ],
+   "fallback": [
+    "minecraft:glass"
+   ]
+  },
+  "light": {
+   "preferred": [
+    "minecraft:sea_lantern",
+    "minecraft:glowstone",
+    "minecraft:torch"
+   ],
+   "fallback": [
+    "minecraft:torch"
+   ]
+  },
+  "station": {
+   "preferred": [
+    "minecraft:crafting_table"
+   ],
+   "fallback": [
+    "minecraft:crafting_table"
+   ]
+  },
+  "storage": {
+   "preferred": [
+    "minecraft:chest",
+    "minecraft:barrel"
+   ],
+   "fallback": [
+    "minecraft:chest"
+   ]
+  },
+  "brewing": {
+   "preferred": [
+    "minecraft:brewing_stand"
+   ],
+   "fallback": [
+    "minecraft:crafting_table"
+   ]
+  },
+  "ladder": {
+   "preferred": [
+    "minecraft:ladder"
+   ],
+   "fallback": [
+    "minecraft:ladder"
+   ]
+  }
+ },
+ "stages": [
+  {
+   "name": "Excavation",
+   "description": "Carve the facility",
+   "parts": [
+    {
+     "shape": "clear",
+     "x": 0,
+     "y": 0,
+     "z": 0,
+     "w": 17,
+     "h": 5,
+     "d": 11
+    },
+    {
+     "shape": "clear",
+     "x": 1,
+     "y": 5,
+     "z": 1,
+     "w": 1,
+     "h": 12,
+     "d": 1
+    }
+   ]
+  },
+  {
+   "name": "Reinforcement",
+   "description": "Reinforced shell",
+   "parts": [
+    {
+     "shape": "floor",
+     "role": "floor",
+     "x": 0,
+     "y": 0,
+     "z": 0,
+     "w": 17,
+     "h": 1,
+     "d": 11
+    },
+    {
+     "shape": "walls",
+     "role": "wall",
+     "x": 0,
+     "y": 1,
+     "z": 0,
+     "w": 17,
+     "h": 4,
+     "d": 11
+    },
+    {
+     "shape": "roof_flat",
+     "role": "wall",
+     "x": 0,
+     "y": 5,
+     "z": 0,
+     "w": 17,
+     "h": 1,
+     "d": 11
+    },
+    {
+     "shape": "walls",
+     "role": "glass",
+     "x": 7,
+     "y": 1,
+     "z": 0,
+     "w": 1,
+     "h": 3,
+     "d": 11
+    },
+    {
+     "shape": "door",
+     "x": 7,
+     "y": 1,
+     "z": 5,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    }
+   ]
+  },
+  {
+   "name": "Laboratory",
+   "description": "Lab, testing chamber, containment",
+   "parts": [
+    {
+     "shape": "single",
+     "role": "station",
+     "x": 2,
+     "y": 1,
+     "z": 8,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "brewing",
+     "x": 3,
+     "y": 1,
+     "z": 8,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "storage",
+     "x": 4,
+     "y": 1,
+     "z": 8,
+     "w": 2,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "light",
+     "x": 3,
+     "y": 4,
+     "z": 3,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "light",
+     "x": 12,
+     "y": 4,
+     "z": 5,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "walls",
+     "role": "wall",
+     "x": 13,
+     "y": 1,
+     "z": 7,
+     "w": 4,
+     "h": 3,
+     "d": 4
+    },
+    {
+     "shape": "door",
+     "x": 14,
+     "y": 1,
+     "z": 7,
+     "w": 1,
+     "h": 1,
+     "d": 1
+    },
+    {
+     "shape": "single",
+     "role": "ladder",
+     "x": 1,
+     "y": 1,
+     "z": 2,
+     "w": 1,
+     "h": 16,
+     "d": 1
+    }
+   ]
+  }
+ ],
+ "rooms": [
+  "gamma research laboratory",
+  "testing chamber",
+  "containment cell",
+  "isolated training area"
+ ],
+ "functional": [
+  "brewing stand",
+  "crafting table",
+  "chests"
+ ],
+ "schemaVersion": 1
+}
