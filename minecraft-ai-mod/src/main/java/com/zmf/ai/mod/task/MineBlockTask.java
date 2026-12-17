@@ -16,13 +16,13 @@ public final class MineBlockTask extends Task {
     private final BlockPos target;
     private final boolean approach;
     private NavigateTask nav;
-    private int aimTicks, holdTicks;
+    private int aimTicks, holdTicks, reachTicks;
     private final BlockState initial;
     private String initialId;
 
     public MineBlockTask(BlockPos target, boolean approach) { this.target = target; this.approach = approach; this.initial = null; }
 
-    @Override public String describe() { return "Mine " + (initialId == null ? "block" : initialId.replace("minecraft:", "")) + " at " + target.toShortString(); }
+    @Override public String describe() { return "Mine " + (initialId == null ? "block" : initialId.replace("minecraft:", "")) + " at " + target.toShortString() + (nav != null && nav.ticks > 0 && !nav.done ? " > " + nav.describe() : ""); }
 
     @Override
     protected Status run(Agent a) {
@@ -39,6 +39,7 @@ public final class MineBlockTask extends Task {
             if (s == Status.FAILURE) return fail(nav.failure());
             return Status.RUNNING;
         }
+        if (nav != null) nav.done = true;
         a.input.clearMovement();
         a.holdBestToolFor(st);
         boolean aimed = a.input.lookAt(Agent.center(target), 35f);
@@ -46,15 +47,16 @@ public final class MineBlockTask extends Task {
         if (hit instanceof BlockHitResult bh && hit.getType() == HitResult.Type.BLOCK) {
             BlockPos hp = bh.getBlockPos();
             if (hp.equals(target)) { a.input.attack(true); holdTicks++; }
-            else if (aimed && ++aimTicks > 10) {
+            else if (++aimTicks > 10) {
                 // Something is in the way: mine the obstruction first if it is safe to do so.
                 BlockState ob = a.level().getBlockState(hp);
                 if (ob.getDestroySpeed(a.level(), hp) >= 0 && ob.getFluidState().isEmpty()) {
                     a.input.attack(true); holdTicks++;
                 } else return fail("line of sight blocked by " + Agent.id(ob));
             }
-        } else if (aimed && ++aimTicks > 20) return fail("cannot aim at the block");
+        } else if (++aimTicks > 40) return fail("cannot aim at the block");
         if (holdTicks > 20 * 30) return fail("took too long to break " + initialId);
+        if (++reachTicks > 20 * 40) return fail("could not break " + initialId + " from here");
         return Status.RUNNING;
     }
 

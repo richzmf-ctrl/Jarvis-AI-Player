@@ -38,7 +38,7 @@ public final class GatherTask extends Task {
 
     public GatherTask(GatherRule rule, String item, int target) { this.rule = rule; this.item = item; this.target = target; }
 
-    @Override public String describe() { return "Gather " + item.replace("minecraft:", "").replace('_', ' ') + " (" + rule.method.name().toLowerCase() + ")"; }
+    @Override public String describe() { return "Gather " + item.replace("minecraft:", "").replace('_', ' ') + " (" + rule.method.name().toLowerCase() + ")" + (sub != null ? " > " + sub.describe() : ""); }
 
     @Override
     protected Status run(Agent a) {

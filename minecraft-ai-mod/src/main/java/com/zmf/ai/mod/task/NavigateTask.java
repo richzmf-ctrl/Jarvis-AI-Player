@@ -27,12 +27,16 @@ public final class NavigateTask extends Task {
     private Vec3 lastPos;
     private MineBlockTask breaking;
     private int pillarPhase;
+    private int digTicks;
+    boolean done;
+    private int idleTicks;
+    private Vec3 idlePos;
     private final int maxReplans;
 
     public NavigateTask(Goal goal, String label) { this(goal, label, 12); }
     public NavigateTask(Goal goal, String label, int maxReplans) { this.goal = goal; this.label = label; this.maxReplans = maxReplans; }
 
-    @Override public String describe() { return "Navigate to " + label; }
+    @Override public String describe() { return "Navigate to " + label + (breaking != null ? " > " + breaking.describe() : path != null && index < path.size() ? " [" + path.get(index).move() + "]" : ""); }
 
     @Override
     protected Status run(Agent a) {
@@ -50,11 +54,15 @@ public final class NavigateTask extends Task {
         }
         if (breaking != null) {
             Status s = breaking.tick(a);
+            idleTicks = 0;
             if (s == Status.RUNNING) return s;
             breaking.stop(a);
             breaking = null;
             if (s == Status.FAILURE) { path = null; return Status.RUNNING; }
         }
+        Vec3 now = a.player().position();
+        if (idlePos == null || idlePos.distanceTo(now) > 0.5) { idlePos = now; idleTicks = 0; }
+        else if (++idleTicks > 200) { idleTicks = 0; a.input.clearMovement(); path = null; return Status.RUNNING; }
         PathNode node = path.get(index);
         // Clear blocks this move must break first.
         for (Pos b : node.toBreak()) {
@@ -70,10 +78,16 @@ public final class NavigateTask extends Task {
 
         if (node.move() == MoveType.PILLAR_UP) return pillar(a, node, pos);
         if (node.move() == MoveType.DIG_DOWN) {
-            if (a.player().getY() <= node.pos().y() + 0.01 && a.player().onGround()) { index++; return Status.RUNNING; }
+            if (a.player().getY() <= node.pos().y() + 0.01 && a.player().onGround()) { index++; digTicks = 0; return Status.RUNNING; }
             a.input.clearMovement();
             BlockPos below = a.player().blockPosition().below();
             if (!a.level().getBlockState(below).isAir()) { breaking = new MineBlockTask(below, false); }
+            else if (a.player().onGround()) {
+                // Standing on the rim of the hole: step to the centre of the column so we drop in.
+                a.input.lookAt(new Vec3(target.x, a.player().getEyeY(), target.z), 30f);
+                if (hd > 0.15) a.input.forward(true);
+            }
+            if (++digTicks > 20 * 20) { digTicks = 0; path = null; }
             return Status.RUNNING;
         }
 
