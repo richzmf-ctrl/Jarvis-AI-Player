@@ -14,6 +14,7 @@
 #import "UIKit+hook.h"
 #import "ios_uikit_bridge.h"
 #import "utils.h"
+#import "zmf/ZMFDashboardViewController.h"
 
 #include <dlfcn.h>
 
@@ -61,6 +62,7 @@
     
     self.options = @[
         [LauncherMenuCustomItem vcClass:LauncherNewsViewController.class],
+        [LauncherMenuCustomItem vcClass:ZMFDashboardViewController.class],
         [LauncherMenuCustomItem vcClass:LauncherProfilesViewController.class],
         [LauncherMenuCustomItem vcClass:LauncherPreferencesViewController.class],
     ].mutableCopy;

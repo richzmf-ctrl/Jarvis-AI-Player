@@ -38,15 +38,28 @@ jobs:
         if: hashFiles('settings.gradle') != ''
         uses: gradle/actions/setup-gradle@v5
 
-      - name: Verify dependencies, compile and unit-test
+      - name: Fetch Minecraft 26.4 client jar for tests (not redistributed)
+        if: hashFiles('settings.gradle') != ''
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, os
+          m = json.load(urllib.request.urlopen("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"))
+          v = next(x for x in m["versions"] if x["id"] == "26.4")
+          meta = json.load(urllib.request.urlopen(v["url"]))
+          os.makedirs("/tmp/mc", exist_ok=True)
+          urllib.request.urlretrieve(meta["downloads"]["client"]["url"], "/tmp/mc/client.jar")
+          print("downloaded", os.path.getsize("/tmp/mc/client.jar"), "bytes")
+          PY
+          echo "ZMF_MC_JAR=/tmp/mc/client.jar" >> $GITHUB_ENV
+
+      - name: Compile engines + Fabric mod and run unit tests
         if: hashFiles('settings.gradle') != ''
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon dependencies -q :engines:dependencies > /dev/null
           ./gradlew --no-daemon build
           mkdir -p out
-          cp minecraft-ai-mod/build/libs/zmf-livingplayer-ai-*.jar out/ZMF-LivingPlayer-AI-V${APP_VERSION}.jar
-          rm -f out/*-sources.jar
+          cp minecraft-ai-mod/build/libs/zmf-livingplayer-ai-${APP_VERSION}.jar out/ZMF-LivingPlayer-AI-V${APP_VERSION}.jar
+          unzip -l out/ZMF-LivingPlayer-AI-V${APP_VERSION}.jar | grep -E "fabric.mod.json|LivingPlayerMod|zmf/presets/avengers/iron_man.json"
 
       - name: Validate hero presets and blueprints
         if: hashFiles('settings.gradle') != ''
@@ -63,7 +76,7 @@ jobs:
         if: always() && hashFiles('settings.gradle') != ''
         run: |
           mkdir -p out
-          python3 tests/junit_to_markdown.py engines/build/test-results/test out/TEST-REPORT.md || true
+          python3 tests/junit_to_markdown.py engines/build/test-results/test tests/in-game/results.json out/TEST-REPORT.md
 
       - name: Upload Java artifacts
         if: always()

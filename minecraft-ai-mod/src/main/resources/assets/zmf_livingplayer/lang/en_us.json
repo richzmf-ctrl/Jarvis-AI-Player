@@ -1,0 +1,7 @@
+{
+  "key.category.zmf_livingplayer.main": "ZMF LivingPlayer AI",
+  "key.zmf_livingplayer.stop": "AI emergency stop",
+  "key.zmf_livingplayer.prompt": "AI command prompt",
+  "key.zmf_livingplayer.mode": "Cycle AI control mode",
+  "key.zmf_livingplayer.hud": "Toggle AI HUD"
+}

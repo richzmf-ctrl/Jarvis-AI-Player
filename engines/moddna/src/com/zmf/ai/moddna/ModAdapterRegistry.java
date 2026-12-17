@@ -34,7 +34,7 @@ public final class ModAdapterRegistry {
         public String id() { return "common-tags"; }
         public boolean appliesTo(ModInfo mod) { return true; }
         public void enrich(ItemRecord r) {
-            for (String t : r.tags) {
+            for (String t : new java.util.ArrayList<>(r.tags)) {
                 switch (t) {
                     case "c:tools/bow", "c:tools/crossbow", "c:tools/ranged_weapon" -> r.attributes.put("zmf:ranged", 1.0);
                     case "c:tools/shield" -> r.tags.add("c:shields");

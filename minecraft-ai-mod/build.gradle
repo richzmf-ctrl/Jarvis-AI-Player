@@ -1,0 +1,48 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.20.2'
+}
+
+version = rootProject.property('zmf_version')
+group = 'com.zmf.ai'
+base { archivesName = 'zmf-livingplayer-ai' }
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${rootProject.property('minecraft_version')}"
+    implementation "net.fabricmc:fabric-loader:0.20.1"
+    implementation "net.fabricmc.fabric-api:fabric-api:0.169.4+26.4"
+    implementation project(':engines')
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+tasks.withType(JavaCompile).configureEach { options.release = 25; options.encoding = 'UTF-8' }
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand 'version': project.version }
+}
+
+// The engines are pure Java with no Minecraft dependency; ship them inside the mod jar.
+jar {
+    dependsOn ':engines:classes', ':engines:processResources'
+    from(project(':engines').sourceSets.main.output)
+    from(rootProject.file('LICENSE')) { rename { 'LICENSE_zmf_livingplayer' } }
+}
+
+loom {
+    runs {
+        // Headless acceptance run: xvfb-run ./gradlew :minecraft-ai-mod:runAutotest
+        autotest {
+            client()
+            name = 'ZMF Autotest'
+            vmArgs '-Dzmf.autotest=true', '-Xmx3G'
+            runDir 'run-autotest'
+        }
+    }
+}

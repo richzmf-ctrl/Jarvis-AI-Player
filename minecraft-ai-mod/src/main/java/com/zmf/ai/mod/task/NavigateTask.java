@@ -1,0 +1,117 @@
+package com.zmf.ai.mod.task;
+
+import com.zmf.ai.actiondna.Goal;
+import com.zmf.ai.actiondna.MoveType;
+import com.zmf.ai.actiondna.PathNode;
+import com.zmf.ai.actiondna.PathResult;
+import com.zmf.ai.actiondna.Pathfinder;
+import com.zmf.ai.actiondna.Pos;
+import com.zmf.ai.mod.Agent;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.Vec3;
+
+import java.util.List;
+
+/**
+ * Plans an A* path (ActionDNA) through the loaded world and follows it with the movement keys:
+ * walking, sprinting, jumping, swimming, climbing, breaking through obstacles, pillaring and
+ * digging down. Replans when stuck or when a partial path runs out.
+ */
+public final class NavigateTask extends Task {
+    private final Goal goal;
+    private final String label;
+    private List<PathNode> path;
+    private int index;
+    private int replans;
+    private int stuckTicks;
+    private Vec3 lastPos;
+    private MineBlockTask breaking;
+    private int pillarPhase;
+    private final int maxReplans;
+
+    public NavigateTask(Goal goal, String label) { this(goal, label, 12); }
+    public NavigateTask(Goal goal, String label, int maxReplans) { this.goal = goal; this.label = label; this.maxReplans = maxReplans; }
+
+    @Override public String describe() { return "Navigate to " + label; }
+
+    @Override
+    protected Status run(Agent a) {
+        Pos feet = a.feet();
+        if (goal.reached(feet) && a.player().onGround() || goal.reached(feet) && a.player().isInWater()) { a.input.clearMovement(); return Status.SUCCESS; }
+        if (path == null || index >= path.size()) {
+            if (replans++ > maxReplans) return fail("could not reach " + label + " after " + maxReplans + " attempts");
+            a.invalidateView();
+            PathResult r = new Pathfinder(a.view(), a.pathSettings()).find(feet, goal);
+            if (r.empty()) {
+                if (goal.reached(feet)) return Status.SUCCESS;
+                return fail("no path to " + label + " in the loaded area");
+            }
+            path = r.nodes(); index = 1; stuckTicks = 0;
+        }
+        if (breaking != null) {
+            Status s = breaking.tick(a);
+            if (s == Status.RUNNING) return s;
+            breaking.stop(a);
+            breaking = null;
+            if (s == Status.FAILURE) { path = null; return Status.RUNNING; }
+        }
+        PathNode node = path.get(index);
+        // Clear blocks this move must break first.
+        for (Pos b : node.toBreak()) {
+            if (!a.level().getBlockState(Agent.bp(b)).isAir() && a.level().getBlockState(Agent.bp(b)).getFluidState().isEmpty()) {
+                a.input.clearMovement();
+                breaking = new MineBlockTask(Agent.bp(b), false);
+                return Status.RUNNING;
+            }
+        }
+        Vec3 pos = a.player().position();
+        Vec3 target = new Vec3(node.pos().x() + 0.5, node.pos().y(), node.pos().z() + 0.5);
+        double hd = Math.hypot(target.x - pos.x, target.z - pos.z);
+
+        if (node.move() == MoveType.PILLAR_UP) return pillar(a, node, pos);
+        if (node.move() == MoveType.DIG_DOWN) {
+            if (a.player().getY() <= node.pos().y() + 0.01 && a.player().onGround()) { index++; return Status.RUNNING; }
+            a.input.clearMovement();
+            BlockPos below = a.player().blockPosition().below();
+            if (!a.level().getBlockState(below).isAir()) { breaking = new MineBlockTask(below, false); }
+            return Status.RUNNING;
+        }
+
+        boolean arrivedY = Math.abs(pos.y - node.pos().y()) < 0.6 || node.move() == MoveType.DROP && pos.y <= node.pos().y() + 0.5;
+        if (hd < 0.3 && arrivedY) { index++; stuckTicks = 0; return Status.RUNNING; }
+
+        a.input.lookAt(new Vec3(target.x, a.player().getEyeY(), target.z), 30f);
+        a.input.forward(true);
+        boolean needUp = node.pos().y() > Math.floor(pos.y + 0.01);
+        a.input.jump(needUp && (node.move() == MoveType.STEP_UP || node.move() == MoveType.CLIMB || a.player().horizontalCollision)
+                || a.player().isInWater() && node.move() != MoveType.DROP || a.player().isInLava());
+        boolean straight = index + 2 < path.size() && path.get(index + 1).move() == MoveType.WALK && path.get(index + 2).move() == MoveType.WALK;
+        a.input.sprint(straight && a.player().getFoodData().getFoodLevel() > 6 && !a.player().isInWater());
+        a.input.sneak(false);
+
+        if (lastPos != null && lastPos.distanceTo(pos) < 0.02) stuckTicks++; else stuckTicks = Math.max(0, stuckTicks - 1);
+        lastPos = pos;
+        if (stuckTicks > 40) { a.input.clearMovement(); path = null; stuckTicks = 0; }
+        return Status.RUNNING;
+    }
+
+    private Status pillar(Agent a, PathNode node, Vec3 pos) {
+        a.input.clearMovement();
+        if (pos.y >= node.pos().y() - 0.01 && a.player().onGround()) { index++; pillarPhase = 0; return Status.RUNNING; }
+        if (!a.holdItem(s -> Agent.isScaffold(Agent.id(s)))) return fail("no scaffold blocks to pillar up");
+        a.input.setPitch(90f);
+        a.input.jump(true);
+        BlockPos under = Agent.bp(node.pos()).below();
+        if (a.player().getY() > under.getY() + 1.05 && a.level().getBlockState(under).isAir()) {
+            var hit = a.mc.hitResult;
+            if (hit instanceof net.minecraft.world.phys.BlockHitResult bh && bh.getBlockPos().equals(under.below())) {
+                a.mc.gameMode.useItemOn(a.player(), net.minecraft.world.InteractionHand.MAIN_HAND, bh);
+                a.player().swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+            }
+        }
+        if (++pillarPhase > 60) { path = null; pillarPhase = 0; }
+        return Status.RUNNING;
+    }
+
+    @Override public void stop(Agent a) { if (breaking != null) breaking.stop(a); super.stop(a); }
+}

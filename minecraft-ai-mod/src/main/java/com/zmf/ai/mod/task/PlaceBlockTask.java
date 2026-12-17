@@ -1,0 +1,76 @@
+package com.zmf.ai.mod.task;
+
+import com.zmf.ai.actiondna.Goal;
+import com.zmf.ai.actiondna.Pos;
+import com.zmf.ai.mod.Agent;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Places a block from the inventory at a position by right-clicking a face of a solid
+ * neighbour, after verifying the crosshair really points at that face.
+ */
+public final class PlaceBlockTask extends Task {
+    private final BlockPos target;
+    private final String itemId;
+    private NavigateTask nav;
+    private int attempts;
+    private int settle;
+
+    public PlaceBlockTask(BlockPos target, String itemId) { this.target = target; this.itemId = itemId; }
+
+    @Override public String describe() { return "Place " + itemId.replace("minecraft:", "") + " at " + target.toShortString(); }
+
+    @Override
+    protected Status run(Agent a) {
+        BlockState st = a.level().getBlockState(target);
+        if (Agent.id(st).equals(itemId) || st.getBlock().asItem() != net.minecraft.world.item.Items.AIR && Agent.id(new net.minecraft.world.item.ItemStack(st.getBlock().asItem())).equals(itemId)) return Status.SUCCESS;
+        if (!st.canBeReplaced()) return fail("target occupied by " + Agent.id(st));
+        if (!a.holdItem(itemId)) return fail("no " + itemId + " in inventory");
+        // Don't place inside our own body.
+        if (a.player().getBoundingBox().intersects(new AABB(target))) {
+            a.input.back(true);
+            return ticks > 40 ? fail("standing in the target position") : Status.RUNNING;
+        }
+        a.input.back(false);
+        Direction face = null; BlockPos against = null;
+        Vec3 eye = a.player().getEyePosition();
+        double best = Double.MAX_VALUE;
+        for (Direction d : Direction.values()) {
+            BlockPos n = target.relative(d);
+            BlockState ns = a.level().getBlockState(n);
+            if (ns.isAir() || ns.canBeReplaced() || ns.getCollisionShape(a.level(), n).isEmpty()) continue;
+            Vec3 hitPoint = Vec3.atCenterOf(n).add(Vec3.atLowerCornerOf(d.getOpposite().getUnitVec3i()).scale(0.5));
+            double dist = eye.distanceTo(hitPoint);
+            if (dist < best) { best = dist; face = d.getOpposite(); against = n; }
+        }
+        if (against == null) return fail("nothing to place against at " + target.toShortString());
+        double reach = a.player().blockInteractionRange();
+        if (best > reach - 0.3) {
+            if (nav == null) nav = new NavigateTask(Goal.interact(new Pos(target.getX(), target.getY(), target.getZ()), reach - 0.8), target.toShortString(), 6);
+            Status s = nav.tick(a);
+            if (s == Status.FAILURE) return fail(nav.failure());
+            return Status.RUNNING;
+        }
+        a.input.clearMovement();
+        Vec3 aim = Vec3.atCenterOf(against).add(Vec3.atLowerCornerOf(face.getUnitVec3i()).scale(0.5));
+        boolean aimed = a.input.lookAt(aim, 40f);
+        if (settle > 0) { settle--; return Status.RUNNING; }
+        HitResult hit = a.mc.hitResult;
+        if (aimed && hit instanceof BlockHitResult bh && bh.getType() == HitResult.Type.BLOCK && bh.getBlockPos().equals(against) && bh.getDirection() == face) {
+            a.mc.gameMode.useItemOn(a.player(), InteractionHand.MAIN_HAND, bh);
+            a.player().swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+            settle = 4;
+            if (++attempts > 5) return fail("placement was rejected");
+        } else if (ticks > 80) return fail("could not aim at a face to place against");
+        return Status.RUNNING;
+    }
+
+    @Override public void stop(Agent a) { if (nav != null) nav.stop(a); super.stop(a); }
+}

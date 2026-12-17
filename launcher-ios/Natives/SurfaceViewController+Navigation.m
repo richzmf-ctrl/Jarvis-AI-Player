@@ -1,3 +1,4 @@
+#import "zmf/ZMFDashboardViewController.h"
 #import "CustomControlsViewController.h"
 #import "LauncherPreferences.h"
 #import "LauncherPreferencesViewController.h"
@@ -25,7 +26,7 @@ static UIView *menuSwipeView;
     [menuSwipeView addSubview:menuSwipeLineView];
     [self.rootView addSubview:menuSwipeView];
 
-    self.menuArray = @[@"game.menu.force_close", @"game.menu.log_output", @"game.menu.custom_controls", @"Settings"];
+    self.menuArray = @[@"game.menu.force_close", @"game.menu.log_output", @"game.menu.custom_controls", @"Settings", @"Marvel AI"];
 
     self.menuView = [[UITableView alloc] initWithFrame:CGRectMake(self.view.frame.size.width + 30.0, 0, 
         self.view.frame.size.width * 0.3 - 36.0 * 0.7, self.view.frame.size.height)];
@@ -207,6 +208,15 @@ static CGPoint lastCenterPoint;
         case 3:
             [self actionOpenPreferences];
             break;
+        case 4: {
+            // ZMF Technologies: AI Command Center over the running game
+            ZMFDashboardViewController *vc = [ZMFDashboardViewController new];
+            vc.presentedInGame = YES;
+            UINavigationController *nav = [[UINavigationController alloc] initWithRootViewController:vc];
+            nav.modalPresentationStyle = UIModalPresentationFormSheet;
+            [self presentViewController:nav animated:YES completion:nil];
+            break;
+        }
     }
 }
 

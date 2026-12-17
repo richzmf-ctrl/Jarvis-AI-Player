@@ -188,6 +188,9 @@ add_executable(AngelAuraAmethyst
   installer/FabricInstallViewController.m
   installer/ForgeInstallViewController.m
   installer/ModpackInstallViewController.m
+
+  zmf/ZMFBridge.m
+  zmf/ZMFDashboardViewController.m
   installer/FabricUtils.m
   installer/modpack/ModpackUtils.m
   installer/modpack/ModpackAPI.m
@@ -256,6 +259,7 @@ target_link_libraries(AngelAuraAmethyst
   "-framework CoreGraphics"
   "-framework CoreImage"
   "-framework CoreMotion"
+  "-framework UniformTypeIdentifiers"
   "-framework GameController"
   "-framework IOKit"
   "-framework QuartzCore"

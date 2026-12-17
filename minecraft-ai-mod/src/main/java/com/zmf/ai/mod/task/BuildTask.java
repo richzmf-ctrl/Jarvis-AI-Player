@@ -1,0 +1,157 @@
+package com.zmf.ai.mod.task;
+
+import com.zmf.ai.actiondna.Pos;
+import com.zmf.ai.architecturedna.Blueprint;
+import com.zmf.ai.architecturedna.BlueprintCompiler;
+import com.zmf.ai.architecturedna.MaterialResolver;
+import com.zmf.ai.architecturedna.Placement;
+import com.zmf.ai.architecturedna.SiteSelector;
+import com.zmf.ai.memorydna.WorldMemory;
+import com.zmf.ai.mod.Agent;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * ArchitectureDNA executor: chooses a site, resolves materials, gathers shortages stage by
+ * stage and places every block of the blueprint itself. Progress is stored in MemoryDNA so a
+ * build can resume after the app is closed.
+ */
+public final class BuildTask extends Task {
+    private final Blueprint bp;
+    private final int scale;
+    private final String structureId;
+    private final boolean markBase;
+    private WorldMemory.Structure record;
+    private List<Placement> placements;
+    private MaterialResolver.Result materials;
+    private int index;
+    private int stage = -1;
+    private Task sub;
+    private int skipped;
+    private BlockPos origin;
+
+    public BuildTask(Blueprint bp, int scale, String structureId, boolean markBase) {
+        this.bp = bp; this.scale = Math.max(bp.minScale, Math.min(bp.maxScale, scale)); this.structureId = structureId; this.markBase = markBase;
+    }
+
+    @Override public String describe() {
+        if (placements == null) return "Build " + bp.name;
+        String st = stage >= 0 && stage < bp.stages.size() ? bp.stages.get(stage).name : "";
+        return "Build " + bp.name + " - " + st + " (" + index + "/" + placements.size() + ")" + (sub != null ? ": " + sub.describe() : "");
+    }
+
+    @Override
+    protected Status run(Agent a) {
+        if (placements == null && !setup(a)) return Status.FAILURE;
+        if (sub != null) {
+            Status s = sub.tick(a);
+            if (s == Status.RUNNING) return s;
+            sub.stop(a);
+            if (s == Status.FAILURE) {
+                if (sub instanceof ObtainWrapper) { Task t = sub; sub = null; return fail("could not gather materials: " + t.failure()); }
+                skipped++;
+                a.rt.feed().log("build", "Skipped placement: " + sub.failure());
+                if (skipped > Math.max(12, placements.size() / 4)) { sub = null; return fail("too many placements failed (" + skipped + ")"); }
+            }
+            if (!(sub instanceof ObtainWrapper)) { index++; record.placementsDone = index; }
+            sub = null;
+            return Status.RUNNING;
+        }
+        if (index >= placements.size()) {
+            record.stagesCompleted = bp.stages.size();
+            saveRecord(a);
+            a.rt.feed().log("build", bp.name + " complete at " + origin.toShortString() + (skipped > 0 ? " (" + skipped + " placements skipped)" : ""));
+            return Status.SUCCESS;
+        }
+        Placement p = placements.get(index);
+        if (p.stage() != stage) {
+            if (stage >= 0) { record.stagesCompleted = stage + 1; saveRecord(a); a.rt.feed().log("build", "Finished stage: " + bp.stages.get(stage).name); }
+            stage = p.stage();
+            // Gather what this stage still needs.
+            Map<String, Integer> need = new LinkedHashMap<>();
+            for (int i = index; i < placements.size() && placements.get(i).stage() == stage; i++) {
+                Placement q = placements.get(i);
+                if (q.isClear()) continue;
+                String block = materials.roleToBlock().get(q.role());
+                if (block == null) continue;
+                BlockPos at = origin.offset(q.dx(), q.dy(), q.dz());
+                if (Agent.id(a.level().getBlockState(at)).equals(block)) continue;
+                need.merge(block, 1, Integer::sum);
+            }
+            Map<String, Integer> inv = a.inventory();
+            List<Task> obtains = new ArrayList<>();
+            for (var e : need.entrySet()) {
+                int have = inv.getOrDefault(e.getKey(), 0);
+                if (have < e.getValue()) obtains.add(new ObtainTask(e.getKey(), e.getValue()));
+            }
+            if (!obtains.isEmpty()) {
+                a.rt.feed().log("build", "Stage '" + bp.stages.get(stage).name + "' needs materials: " + need);
+                sub = new ObtainWrapper(new Sequence("Gather building materials", obtains));
+                return Status.RUNNING;
+            }
+        }
+        BlockPos at = origin.offset(p.dx(), p.dy(), p.dz());
+        BlockState cur = a.level().getBlockState(at);
+        if (p.isClear()) {
+            if (cur.isAir() || !cur.getFluidState().isEmpty()) { index++; return Status.RUNNING; }
+            sub = new MineBlockTask(at, true);
+            return Status.RUNNING;
+        }
+        String block = materials.roleToBlock().get(p.role());
+        if (block == null || Agent.id(cur).equals(block)) { index++; return Status.RUNNING; }
+        if (!cur.canBeReplaced()) { sub = new MineBlockTask(at, true); return Status.RUNNING; }
+        sub = new PlaceBlockTask(at, block);
+        return Status.RUNNING;
+    }
+
+    private boolean setup(Agent a) {
+        placements = BlueprintCompiler.compile(bp, scale);
+        var kb = a.rt.kb();
+        materials = MaterialResolver.resolve(bp, placements, a::count,
+                id -> kb.item(id) != null && (!kb.recipesFor(id).isEmpty() || !kb.gatherRulesFor(id).isEmpty()), Map.of());
+        WorldMemory mem = a.rt.memory();
+        if (mem != null) for (WorldMemory.Structure s : mem.structures) {
+            if (s.id.equals(structureId) && s.blueprint.equals(bp.id)) { record = s; origin = new BlockPos(s.x, s.y, s.z); }
+        }
+        if (record != null && record.scale != scale) { record = null; origin = null; }
+        if (origin == null) {
+            int w = bp.width * scale, d = bp.depth * scale;
+            SiteSelector.Site site = new SiteSelector(a.view()).find(a.feet(), 24, w, d, bp.siteType, 4);
+            if (site == null) { failure = "no suitable building site in the loaded area"; return false; }
+            origin = Agent.bp(site.origin());
+            a.rt.feed().log("build", "Site for " + bp.name + ": " + origin.toShortString() + " (" + site.reason() + ")");
+            record = new WorldMemory.Structure();
+            record.id = structureId; record.blueprint = bp.id; record.scale = scale;
+            record.dimension = a.level().dimension().identifier().toString();
+            record.x = origin.getX(); record.y = origin.getY(); record.z = origin.getZ();
+            record.totalStages = bp.stages.size();
+            record.materials.putAll(materials.roleToBlock());
+            if (mem != null) mem.structures.add(record);
+        } else {
+            index = Math.min(record.placementsDone, placements.size());
+            a.rt.feed().log("build", "Resuming " + bp.name + " at placement " + index);
+        }
+        if (markBase && mem != null) mem.base = new WorldMemory.Location(record.dimension, record.x, record.y, record.z, System.currentTimeMillis());
+        if (!materials.notes().isEmpty()) a.rt.feed().log("build", "Material choices: " + materials.notes().values());
+        saveRecord(a);
+        return true;
+    }
+
+    private void saveRecord(Agent a) { a.rt.saveMemory(); }
+
+    @Override public void stop(Agent a) { if (sub != null) sub.stop(a); super.stop(a); }
+
+    /** Marks a material-gathering sequence so failures abort the build with a clear reason. */
+    static final class ObtainWrapper extends Task {
+        final Sequence seq;
+        ObtainWrapper(Sequence s) { seq = s; }
+        @Override protected Status run(Agent a) { Status s = seq.tick(a); if (s == Status.FAILURE) failure = seq.failure(); return s; }
+        @Override public String describe() { return seq.describe(); }
+        @Override public void stop(Agent a) { seq.stop(a); super.stop(a); }
+    }
+}

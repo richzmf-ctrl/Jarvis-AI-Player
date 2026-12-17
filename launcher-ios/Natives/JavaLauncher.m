@@ -15,6 +15,7 @@
 #include "utils.h"
 #include "ZinkConfig.h"
 
+#import "zmf/ZMFBridge.h"
 #import "ios_uikit_bridge.h"
 #import "JavaLauncher.h"
 #import "LauncherPreferences.h"
@@ -258,6 +259,10 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
             getenv("POJAV_HOME"), getPrefObject(@"general.game_directory"),
             [PLProfiles resolveKeyForCurrentProfile:@"gameDir"]]
             .stringByStandardizingPath;
+        // ZMF Technologies: install/update the bundled LivingPlayer AI mod for Fabric profiles
+        NSString *zmfResult = [ZMFBridge installBundledModIntoGameDir:gameDir
+            versionId:PLProfiles.current.selectedProfile[@"lastVersionId"]];
+        if (zmfResult) NSLog(@"[ZMF] %@", zmfResult);
     } else {
         defaultJRETag = @"execute_jar";
         gameDir = @(getenv("POJAV_GAME_DIR"));
