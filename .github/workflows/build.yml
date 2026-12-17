@@ -1,0 +1,203 @@
+name: Minecraft Marvel AI build
+
+# Builds the ZMF engines + Fabric AI mod, packages the Avengers presets,
+# builds the iOS launcher IPA (unsigned, for sideloading) and publishes
+# everything to a GitHub Release so it has a direct download link.
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  APP_VERSION: 0.1.0
+
+jobs:
+  java:
+    name: AI engines, Fabric mod, presets
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        if: hashFiles('settings.gradle') != ''
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Verify dependencies, compile and unit-test
+        if: hashFiles('settings.gradle') != ''
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon dependencies -q :engines:dependencies > /dev/null
+          ./gradlew --no-daemon build
+          mkdir -p out
+          cp minecraft-ai-mod/build/libs/zmf-livingplayer-ai-*.jar out/ZMF-LivingPlayer-AI-V${APP_VERSION}.jar
+          rm -f out/*-sources.jar
+
+      - name: Validate hero presets and blueprints
+        if: hashFiles('settings.gradle') != ''
+        run: ./gradlew --no-daemon :engines:validateContent
+
+      - name: Package presets
+        if: hashFiles('settings.gradle') != ''
+        run: |
+          mkdir -p out
+          (cd presets && zip -r ../out/Avengers-Presets-V${APP_VERSION}.zip avengers)
+          (zip -r out/Avengers-Presets-V${APP_VERSION}.zip blueprints)
+
+      - name: Write test report
+        if: always() && hashFiles('settings.gradle') != ''
+        run: |
+          mkdir -p out
+          python3 tests/junit_to_markdown.py engines/build/test-results/test out/TEST-REPORT.md || true
+
+      - name: Upload Java artifacts
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: zmf-java
+          path: out/
+          if-no-files-found: warn
+
+  ios:
+    name: iOS launcher IPA
+    needs: java
+    runs-on: macos-14
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: launcher-ios
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - name: Download AI mod + presets
+        uses: actions/download-artifact@v7
+        continue-on-error: true
+        with:
+          name: zmf-java
+          path: java-out
+
+      - name: Stage ZMF bundle into the app payload
+        run: |
+          mkdir -p zmf-bundle/presets zmf-bundle/blueprints zmf-bundle/mods
+          cp ../java-out/ZMF-LivingPlayer-AI-*.jar zmf-bundle/mods/ 2>/dev/null || echo "no mod jar built"
+          cp -R ../presets/avengers/. zmf-bundle/presets/ 2>/dev/null || true
+          cp -R ../blueprints/. zmf-bundle/blueprints/ 2>/dev/null || true
+          find zmf-bundle -type f | head -50
+
+      - name: Set up Xcode
+        run: sudo xcode-select -s /Applications/Xcode_15.4.app
+
+      - name: Setup JDK 8 (Zulu)
+        uses: actions/setup-java@v5
+        id: setup-java
+        with:
+          distribution: 'zulu'
+          java-version: '8'
+          architecture: x64
+
+      - name: Install brew dependencies
+        env:
+          HOMEBREW_NO_REQUIRE_TAP_TRUST: 1
+        run: |
+          brew untap aws/tap 2>/dev/null || true
+          brew update
+          brew install make wget ldid
+          sudo mkdir -p /usr/local/bin
+          sudo ln -sf /opt/homebrew/bin/gmake /usr/local/bin/gmake
+
+      - name: Cache iOS JREs
+        uses: actions/cache@v5
+        with:
+          path: launcher-ios/depends/
+          key: marvelai-jres-v1-${{ hashFiles('launcher-ios/scripts/build_jre25.sh') }}
+
+      - name: Resolve env
+        run: echo "SDKPATH=$(xcrun --sdk iphoneos --show-sdk-path)" >> $GITHUB_ENV
+
+      - name: Build sideload IPA and TrollStore tIPA
+        shell: bash
+        run: |
+          set -eo pipefail
+          echo '#import <mach/mach.h>' | cat - Natives/JavaLauncher.m > temp && mv temp Natives/JavaLauncher.m
+          JDK_BASE_PATH="${{ steps.setup-java.outputs.path }}"
+          export PATH="$JDK_BASE_PATH/bin:/opt/homebrew/bin:$PATH"
+          export JAVA_HOME="$JDK_BASE_PATH"
+          export BOOTJDK="$JDK_BASE_PATH/bin"
+          export CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+          export CFLAGS="-Wno-error=implicit-function-declaration -Wno-error=int-to-pointer-cast ${CFLAGS:-}"
+          export CXXFLAGS="-Wno-error=implicit-function-declaration -Wno-error=int-to-pointer-cast ${CXXFLAGS:-}"
+          SIGN_FLAGS="CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="
+          gmake -j$(sysctl -n hw.ncpu) package PLATFORM=2 RUNNER=0 $SIGN_FLAGS 2> >(grep -v "vtool warning: code signature will be invalid" >&2)
+          gmake -j$(sysctl -n hw.ncpu) package PLATFORM=2 RUNNER=0 TROLLSTORE_JIT_ENT=1 $SIGN_FLAGS 2> >(grep -v "vtool warning: code signature will be invalid" >&2)
+
+      - name: Rename deliverables
+        run: |
+          ls -la artifacts/
+          mkdir -p ../release
+          cp artifacts/com.zmftechnologies.marvelai-*-ios.ipa ../release/Minecraft-Avengers-AI-V${APP_VERSION}.ipa
+          cp artifacts/com.zmftechnologies.marvelai-*-ios-trollstore.tipa ../release/Minecraft-Avengers-AI-V${APP_VERSION}-TrollStore.tipa
+          unzip -l ../release/Minecraft-Avengers-AI-V${APP_VERSION}.ipa | grep -i "zmf/" | head -30 || true
+          ls -la ../release
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v6
+        with:
+          name: Minecraft-Avengers-AI-IPA
+          path: release/
+          compression-level: 0
+
+      - name: Upload build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: build-logs
+          path: |
+            launcher-ios/Natives/build/CMakeFiles/CMakeOutput.log
+            launcher-ios/Natives/build/CMakeFiles/CMakeError.log
+          if-no-files-found: ignore
+
+  release:
+    name: Publish GitHub Release
+    needs: [java, ios]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
+        with:
+          path: dl
+      - name: Collect files
+        run: |
+          mkdir -p rel
+          find dl -type f \( -name '*.ipa' -o -name '*.tipa' -o -name '*.jar' -o -name '*.zip' -o -name 'TEST-REPORT.md' \) -exec cp {} rel/ \;
+          for f in CHANGELOG.md docs/INSTALLATION.md docs/COMPATIBILITY.md LICENSES.md; do [ -f "$f" ] && cp "$f" rel/ || true; done
+          ls -la rel
+      - name: Create or update release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${APP_VERSION}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --prerelease \
+              --title "Minecraft: Marvel AI V${APP_VERSION} - Avengers Assemble" \
+              --notes "Automated build from ${GITHUB_SHA}. See INSTALLATION.md for signing/JIT requirements and TEST-REPORT.md for verified test results."
+          else
+            gh release edit "$TAG" --notes "Automated build from ${GITHUB_SHA}. See INSTALLATION.md for signing/JIT requirements and TEST-REPORT.md for verified test results."
+          fi
+          gh release upload "$TAG" rel/* --clobber
