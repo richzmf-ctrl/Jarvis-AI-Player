@@ -76,7 +76,7 @@ jobs:
   ios:
     name: iOS launcher IPA
     needs: java
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 90
     defaults:
       run:
@@ -102,7 +102,10 @@ jobs:
           find zmf-bundle -type f | head -50
 
       - name: Set up Xcode
-        run: sudo xcode-select -s /Applications/Xcode_15.4.app
+        run: |
+          ls -d /Applications/Xcode*.app
+          sudo xcode-select -s /Applications/Xcode_16.4.app || true
+          xcodebuild -version
 
       - name: Setup JDK 8 (Zulu)
         uses: actions/setup-java@v5
