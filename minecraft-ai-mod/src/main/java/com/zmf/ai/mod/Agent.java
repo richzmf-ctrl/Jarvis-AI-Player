@@ -206,8 +206,16 @@ public final class Agent {
         return out;
     }
 
+    /** Hostiles we failed to reach are ignored for a while, unless they actually hurt us. */
+    private final java.util.Map<java.util.UUID, Long> ignoredUntil = new java.util.HashMap<>();
+
+    public void ignoreHostile(LivingEntity e, int ticks) { ignoredUntil.put(e.getUUID(), level().getGameTime() + ticks); }
+
     public List<LivingEntity> hostiles(double radius) {
-        return entities(LivingEntity.class, radius, e -> e instanceof Enemy);
+        long now = level().getGameTime();
+        if (player().hurtTime > 0) ignoredUntil.clear();
+        ignoredUntil.values().removeIf(t -> t < now);
+        return entities(LivingEntity.class, radius, e -> e instanceof Enemy && !ignoredUntil.containsKey(e.getUUID()));
     }
 
     // ---------------------------------------------------------------- perception

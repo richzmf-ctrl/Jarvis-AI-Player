@@ -19,6 +19,7 @@ public final class ExploreTask extends Task {
     private int legs;
     private boolean climbTried;
     private double angle = Double.NaN;
+    private static double lastHeading = Double.NaN;
     public BlockPos found;
 
     public ExploreTask(int distance) { this(distance, null); }
@@ -41,9 +42,12 @@ public final class ExploreTask extends Task {
                 nav = TravelTask.toSurfaceNav(a);
                 return Status.RUNNING;
             }
-            if (Double.isNaN(angle)) angle = a.player().getRandom().nextDouble() * Math.PI * 2;
+            // Keep heading the same general way as the previous exploration, so repeated searches
+            // cover new ground instead of circling the same area.
+            if (Double.isNaN(angle)) angle = Double.isNaN(lastHeading) ? a.player().getRandom().nextDouble() * Math.PI * 2 : lastHeading;
             else angle += (a.player().getRandom().nextDouble() - 0.5) * 0.8;
             BlockPos here = a.player().blockPosition();
+            lastHeading = angle;
             int tx = here.getX() + (int) (Math.cos(angle) * 32), tz = here.getZ() + (int) (Math.sin(angle) * 32);
             if (!a.level().hasChunk(tx >> 4, tz >> 4)) { tx = here.getX() + (int) (Math.cos(angle) * 16); tz = here.getZ() + (int) (Math.sin(angle) * 16); }
             int ty = a.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, tx, tz);

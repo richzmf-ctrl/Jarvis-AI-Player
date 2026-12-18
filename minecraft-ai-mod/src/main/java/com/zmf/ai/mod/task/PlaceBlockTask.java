@@ -23,6 +23,7 @@ public final class PlaceBlockTask extends Task {
     private int attempts;
     private int settle;
     private int aimTicks;
+    private boolean repositioned, forceNav;
 
     static boolean visible(Agent a, Vec3 eye, Vec3 point, BlockPos expect, Direction face) {
         Vec3 to = point.add(point.subtract(eye).normalize().scale(0.05));
@@ -64,6 +65,11 @@ public final class PlaceBlockTask extends Task {
         }
         if (against == null) return fail("nothing to place against at " + target.toShortString());
         double reach = a.player().blockInteractionRange();
+        if (forceNav && nav != null) {
+            Status ns = nav.tick(a);
+            if (ns == Status.RUNNING) return ns;
+            forceNav = false;
+        }
         if (best > reach - 0.3) {
             if (nav == null) nav = new NavigateTask(Goal.interact(new Pos(target.getX(), target.getY(), target.getZ()), reach - 0.8), target.toShortString(), 6);
             Status s = nav.tick(a);
@@ -80,7 +86,13 @@ public final class PlaceBlockTask extends Task {
             a.player().swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
             settle = 4;
             if (++attempts > 5) return fail("placement was rejected");
-        } else if (++aimTicks > 40) return fail("could not aim at a face to place against");
+        } else if (++aimTicks > 40) {
+            if (repositioned) return fail("could not aim at a face to place against");
+            // Something is in the way of the crosshair: step closer once and try again.
+            repositioned = true; aimTicks = 0;
+            nav = new NavigateTask(Goal.interact(new Pos(target.getX(), target.getY(), target.getZ()), 2.0), target.toShortString(), 3);
+            forceNav = true;
+        }
         return Status.RUNNING;
     }
 

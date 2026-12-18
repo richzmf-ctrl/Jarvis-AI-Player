@@ -126,6 +126,8 @@ public final class Brain {
             if (s != Task.Status.RUNNING) {
                 reflexTask.stop(agent);
                 if (s == Task.Status.FAILURE) rt.feed().log("reflex", reflexTask.describe() + ": " + reflexTask.failure());
+                // Could not reach it: stop letting it interrupt the mission (it is cleared if it hurts us).
+                if (s == Task.Status.FAILURE && reflexTask instanceof com.zmf.ai.mod.task.FightTask f) agent.ignoreHostile(f.target(), 20 * 45);
                 reflexTask = null; reflexDrive = null;
             }
         } else {

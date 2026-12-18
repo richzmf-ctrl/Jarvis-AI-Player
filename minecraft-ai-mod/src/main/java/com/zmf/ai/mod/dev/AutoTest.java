@@ -54,6 +54,20 @@ public final class AutoTest {
         steps.add(new Step("T04", "Prompt 'get me a stone pickaxe' -> AI mines stone and crafts it", 20 * 60 * 8, () ->
                 note("prompt", rt.get().submitPrompt("get me a stone pickaxe")),
                 (t, k) -> count("minecraft:stone_pickaxe") > 0 ? Boolean.TRUE : null));
+        // Shelter test runs in daylight, right after the first tools (as a player would build before night).
+        steps.add(new Step("T09", "AI establishes basic shelter (starter base blueprint: gathers materials, places blocks)", 20 * 60 * 15, () -> {
+            rt.get().setMode(ControlMode.SHARED);
+            note("prompt", rt.get().submitPrompt("build a starter base"));
+        }, (t, k) -> {
+            var mem = rt.get().memory();
+            if (mem == null) return null;
+            for (var st : mem.structures) {
+                if (k % 400 == 0) note("progress", st.blueprint + " placements " + st.placementsDone + ", stages " + st.stagesCompleted + "/" + st.totalStages);
+                if (st.blueprint.equals("starter_base") && st.stagesCompleted >= st.totalStages && st.totalStages > 0) return Boolean.TRUE;
+            }
+            if (rt.get().activeMission() == null && k > 200) return Boolean.FALSE;
+            return null;
+        }));
         steps.add(new Step("T05", "Manual gameplay works with the mod installed (real keyboard input, AI in manual mode)", 20 * 20, () -> {
             rt.get().setMode(ControlMode.MANUAL);
             startPos = mc.player.position();
@@ -125,19 +139,6 @@ public final class AutoTest {
             boolean ok = m != null && m.objectives.size() >= 4 && "iron_man".equals(rt.get().activeHero()) && differ;
             rt.get().cancelMission();
             return ok;
-        }));
-        steps.add(new Step("T09", "AI establishes basic shelter (starter base blueprint: gathers materials, places blocks)", 20 * 60 * 15, () -> {
-            rt.get().setMode(ControlMode.SHARED);
-            note("prompt", rt.get().submitPrompt("build a starter base"));
-        }, (t, k) -> {
-            var mem = rt.get().memory();
-            if (mem == null) return null;
-            for (var st : mem.structures) {
-                if (k % 400 == 0) note("progress", st.blueprint + " placements " + st.placementsDone + ", stages " + st.stagesCompleted + "/" + st.totalStages);
-                if (st.blueprint.equals("starter_base") && st.stagesCompleted >= st.totalStages && st.totalStages > 0) return Boolean.TRUE;
-            }
-            if (rt.get().activeMission() == null && k > 200) return Boolean.FALSE;
-            return null;
         }));
         steps.add(new Step("T10", "Performance modes change the AI's real work budget", 120, () -> {
             rt.get().setPerformance(com.zmf.ai.livingplayer.PerformanceSettings.Mode.EFFICIENCY);
