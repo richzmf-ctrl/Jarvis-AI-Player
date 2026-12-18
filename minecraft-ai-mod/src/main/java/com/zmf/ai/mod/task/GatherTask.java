@@ -67,11 +67,15 @@ public final class GatherTask extends Task {
                 Set<String> src = new HashSet<>(rule.sources);
                 src.addAll(familySources);
                 boolean fair = !a.rt.isSingleplayer();
-                BlockPos p = a.findBlock(st -> src.contains(Agent.id(st))
+                java.util.function.Predicate<net.minecraft.world.level.block.state.BlockState> want = st -> src.contains(Agent.id(st))
                                 && (rule.method != GatherRule.Method.HARVEST || !(st.getBlock() instanceof CropBlock c) || c.isMaxAge(st))
                                 && a.canHarvest(st)
-                                && dimensionOk(a, Agent.id(st)),
-                        48, 24, b -> !failed.contains(b) && (!fair || a.exposed(b)));
+                                && dimensionOk(a, Agent.id(st));
+                java.util.function.Predicate<BlockPos> ok = b -> !failed.contains(b) && (!fair || a.exposed(b));
+                // Prefer sources near our own level (tunnel sideways instead of digging straight down).
+                BlockPos feet = a.player().blockPosition();
+                BlockPos p = a.findBlock(want, 12, 1, b -> ok.test(b) && b.getY() >= feet.getY() - 1);
+                if (p == null) p = a.findBlock(want, 48, 24, ok);
                 if (p == null) {
                     if (!rule.tool.isEmpty() && !hasTierFor(a)) return fail("needs a " + rule.tool + " of tier " + rule.minTier + "+");
                     return explore(a);

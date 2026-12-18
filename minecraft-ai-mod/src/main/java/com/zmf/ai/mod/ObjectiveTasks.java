@@ -160,6 +160,7 @@ public final class ObjectiveTasks {
         private Task sub;
         private int explores;
         private final Set<java.util.UUID> unreachable = new java.util.HashSet<>();
+        private final Set<net.minecraft.core.BlockPos> pickedBushes = new java.util.HashSet<>();
         FoodTask(int wanted) { this.wanted = wanted; }
         @Override public String describe() { return sub != null ? "Food: " + sub.describe() : "Gather food (" + wanted + ")"; }
         @Override protected Status run(Agent a) {
@@ -173,12 +174,21 @@ public final class ObjectiveTasks {
                     unreachable.add(f.target().getUUID());
                     a.rt.feed().log("food", sub.describe() + " failed: " + sub.failure() + " - trying another source");
                 }
-                boolean collect = s == Status.SUCCESS && sub instanceof FightTask || sub instanceof MineBlockTask;
+                boolean collect = s == Status.SUCCESS && sub instanceof FightTask || sub instanceof MineBlockTask || sub instanceof UseBlockTask;
                 sub = collect ? new CollectDropsTask(6, 100) : null;
                 return Status.RUNNING;
             }
             var crops = a.findBlock(st -> st.getBlock() instanceof CropBlock c && c.isMaxAge(st), 24, 6, null);
             if (crops != null) { sub = new MineBlockTask(crops, true); return Status.RUNNING; }
+            // Sweet berry bushes (taiga): right-click a ripe bush to pick berries.
+            var bush = a.findBlock(st -> st.getBlock() instanceof net.minecraft.world.level.block.SweetBerryBushBlock
+                    && st.getValue(net.minecraft.world.level.block.SweetBerryBushBlock.AGE) >= 2, 32, 8, b -> !pickedBushes.contains(b));
+            if (bush != null) {
+                pickedBushes.add(bush);
+                sub = new UseBlockTask(bush, st -> st.getBlock() instanceof net.minecraft.world.level.block.SweetBerryBushBlock
+                        && st.getValue(net.minecraft.world.level.block.SweetBerryBushBlock.AGE) >= 2, "Pick sweet berries");
+                return Status.RUNNING;
+            }
             Set<String> food = Set.of("minecraft:cow", "minecraft:pig", "minecraft:chicken", "minecraft:sheep", "minecraft:rabbit", "minecraft:mooshroom");
             var animals = a.entities(Animal.class, 48, e -> food.contains(Agent.id(e)) && !e.isBaby() && !unreachable.contains(e.getUUID()));
             if (!animals.isEmpty()) { sub = new FightTask(animals.get(0), true, 20 * 30); return Status.RUNNING; }
