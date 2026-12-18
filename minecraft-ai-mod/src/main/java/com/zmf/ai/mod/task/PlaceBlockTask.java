@@ -22,6 +22,14 @@ public final class PlaceBlockTask extends Task {
     private NavigateTask nav;
     private int attempts;
     private int settle;
+    private int aimTicks;
+
+    static boolean visible(Agent a, Vec3 eye, Vec3 point, BlockPos expect, Direction face) {
+        Vec3 to = point.add(point.subtract(eye).normalize().scale(0.05));
+        var r = a.level().clip(new net.minecraft.world.level.ClipContext(eye, to, net.minecraft.world.level.ClipContext.Block.OUTLINE,
+                net.minecraft.world.level.ClipContext.Fluid.NONE, a.player()));
+        return r.getType() == HitResult.Type.BLOCK && r.getBlockPos().equals(expect) && r.getDirection() == face;
+    }
 
     public PlaceBlockTask(BlockPos target, String itemId) { this.target = target; this.itemId = itemId; }
 
@@ -42,13 +50,17 @@ public final class PlaceBlockTask extends Task {
         Direction face = null; BlockPos against = null;
         Vec3 eye = a.player().getEyePosition();
         double best = Double.MAX_VALUE;
+        boolean bestVisible = false;
+        double reachNow = a.player().blockInteractionRange() - 0.3;
         for (Direction d : Direction.values()) {
             BlockPos n = target.relative(d);
             BlockState ns = a.level().getBlockState(n);
             if (ns.isAir() || ns.canBeReplaced() || ns.getCollisionShape(a.level(), n).isEmpty()) continue;
-            Vec3 hitPoint = Vec3.atCenterOf(n).add(Vec3.atLowerCornerOf(d.getOpposite().getUnitVec3i()).scale(0.5));
+            Vec3 hitPoint = Vec3.atCenterOf(n).add(Vec3.atLowerCornerOf(d.getUnitVec3i()).scale(-0.5));
             double dist = eye.distanceTo(hitPoint);
-            if (dist < best) { best = dist; face = d.getOpposite(); against = n; }
+            // Prefer faces the crosshair can actually reach (leaves or other blocks may be in the way).
+            boolean visible = dist <= reachNow && visible(a, eye, hitPoint, n, d.getOpposite());
+            if (visible && !bestVisible || visible == bestVisible && dist < best) { best = dist; face = d.getOpposite(); against = n; bestVisible = visible; }
         }
         if (against == null) return fail("nothing to place against at " + target.toShortString());
         double reach = a.player().blockInteractionRange();
@@ -68,7 +80,7 @@ public final class PlaceBlockTask extends Task {
             a.player().swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
             settle = 4;
             if (++attempts > 5) return fail("placement was rejected");
-        } else if (ticks > 80) return fail("could not aim at a face to place against");
+        } else if (++aimTicks > 40) return fail("could not aim at a face to place against");
         return Status.RUNNING;
     }
 

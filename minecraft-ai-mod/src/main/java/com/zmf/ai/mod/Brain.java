@@ -192,9 +192,17 @@ public final class Brain {
                 rt.feed().log("mission", "Stage " + stage.name().toLowerCase() + ": " + next.size() + " new objective(s)");
                 return;
             }
-            m.status = Mission.Status.COMPLETED;
-            rt.finishMission(m, "completed");
-            status = "Mission complete: " + m.title;
+            long failed = m.objectives.stream().filter(x -> x.status == Objective.Status.FAILED || x.status == Objective.Status.BLOCKED).count();
+            if (failed == 0) {
+                m.status = Mission.Status.COMPLETED;
+                rt.finishMission(m, "completed");
+                status = "Mission complete: " + m.title;
+            } else {
+                m.status = failed == m.objectives.size() ? Mission.Status.FAILED : Mission.Status.COMPLETED;
+                String outcome = failed == m.objectives.size() ? "failed" : "finished with " + failed + " of " + m.objectives.size() + " objectives not done";
+                rt.finishMission(m, outcome);
+                status = "Mission " + outcome + ": " + m.title;
+            }
             return;
         }
         if (o.type == Objective.Type.STOP) { o.status = Objective.Status.DONE; emergencyStop("STOP objective"); return; }
