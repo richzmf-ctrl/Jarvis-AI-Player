@@ -107,13 +107,32 @@ public final class NavigateTask extends Task {
         a.input.jump(needUp && (node.move() == MoveType.STEP_UP || node.move() == MoveType.CLIMB || a.player().horizontalCollision)
                 || a.player().isInWater() && node.move() != MoveType.DROP || a.player().isInLava());
         boolean straight = index + 2 < path.size() && path.get(index + 1).move() == MoveType.WALK && path.get(index + 2).move() == MoveType.WALK;
-        a.input.sprint(straight && a.player().getFoodData().getFoodLevel() > 6 && !a.player().isInWater());
-        a.input.sneak(false);
+        // Next to a ledge deeper than a safe fall (ravine, cave opening): no sprinting, and sneak
+        // so the game itself keeps us from walking off the edge. Intended drops are separate moves.
+        boolean ledge = node.move() != MoveType.DROP && ledgeNear(a);
+        a.input.sprint(!ledge && straight && a.player().getFoodData().getFoodLevel() > 6 && !a.player().isInWater());
+        a.input.sneak(ledge && a.player().onGround() && !a.player().isInWater());
 
         if (lastPos != null && lastPos.distanceTo(pos) < 0.02) stuckTicks++; else stuckTicks = Math.max(0, stuckTicks - 1);
         lastPos = pos;
         if (stuckTicks > 40) { a.input.clearMovement(); path = null; stuckTicks = 0; }
         return Status.RUNNING;
+    }
+
+    /** True if a horizontally adjacent column drops more than 4 blocks below our feet. */
+    private static boolean ledgeNear(Agent a) {
+        BlockPos feet = a.player().blockPosition();
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            if (dx == 0 && dz == 0) continue;
+            int depth = 0;
+            for (int k = 1; k <= 5; k++) {
+                var st = a.level().getBlockState(feet.offset(dx, -k, dz));
+                if (!st.getCollisionShape(a.level(), feet.offset(dx, -k, dz)).isEmpty() || !st.getFluidState().isEmpty()) break;
+                depth = k;
+            }
+            if (depth >= 5) return true;
+        }
+        return false;
     }
 
     private Status pillar(Agent a, PathNode node, Vec3 pos) {

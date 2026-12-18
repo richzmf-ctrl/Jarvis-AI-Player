@@ -32,6 +32,15 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 class BrainTest {
+    @Test @DisplayName("Utility AI: badly hurt with distant hostiles eats to heal; flees only when they are close")
+    void lowHealthEatsUnlessThreatIsClose() {
+        PlayerSnapshot p = new PlayerSnapshot();
+        p.health = 2; p.food = 15; p.foodItems = 3; p.hostilesNear = 2; p.nearestHostile = 16; p.nearestHostileType = "minecraft:creeper";
+        assertEquals(Drive.EAT, new UtilityReasoner().decide(p, true).drive(), "a creeper 16 m away must not stop us from eating to regenerate");
+        p.nearestHostile = 3;
+        assertEquals(Drive.FLEE, new UtilityReasoner().decide(p, true).drive());
+    }
+
     @Test @DisplayName("Utility AI: flee when weak and outnumbered, eat when hungry, shelter at night")
     void utility() {
         UtilityReasoner u = new UtilityReasoner();

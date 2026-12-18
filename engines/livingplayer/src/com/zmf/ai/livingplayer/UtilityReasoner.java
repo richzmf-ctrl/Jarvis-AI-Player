@@ -26,13 +26,17 @@ public final class UtilityReasoner {
             c.add(new Choice(Drive.ESCAPE_HAZARD, 1.0, p.inLava ? "In lava - escaping immediately" : p.onFire ? "On fire - finding water or safe ground" : "Running out of air - surfacing"));
         if (p.hostilesNear > 0) {
             double threat = (0.5 + 0.5 * Math.min(1, p.hostilesNear / 4.0)) * (1 - Math.min(1, p.nearestHostile / 16.0));
-            double flee = threat * (1 - hp) * (0.6 + caution) + (hp < 0.3 ? 0.5 : 0);
+            double proximity = 1 - Math.min(1, p.nearestHostile / 16.0);
+            // Low health makes retreating more urgent, but only while a hostile is actually close.
+            double flee = threat * (1 - hp) * (0.6 + caution) + (hp < 0.3 ? 0.5 * proximity : 0);
             double fight = threat * hp * (0.8 + aggression) * Math.min(1, 0.4 + p.weaponDamage / 8 + p.armorPoints / 20);
             c.add(new Choice(Drive.FLEE, clamp(flee), String.format("%d hostile(s), nearest %s at %.0fm, health %.0f%% - retreating", p.hostilesNear, p.nearestHostileType, p.nearestHostile, hp * 100)));
             c.add(new Choice(Drive.FIGHT, clamp(fight), String.format("Hostile %s at %.0fm - defending (weapon %.0f dmg, armor %.0f)", p.nearestHostileType, p.nearestHostile, p.weaponDamage, p.armorPoints)));
         }
         if (p.foodItems > 0) {
-            double eat = p.food <= 6 ? 0.95 : p.food <= 14 ? 0.35 + (14 - p.food) * 0.06 : (hp < 0.6 && p.food < 20 ? 0.4 : 0);
+            double eat = p.food <= 6 ? 0.95 : p.food <= 14 ? 0.35 + (14 - p.food) * 0.06 : 0;
+            // Hurt and not full: eat so natural regeneration (needs 18+ food) can heal us.
+            if (hp < 0.6 && p.food < 20) eat = Math.max(eat, 0.4 + (0.6 - hp));
             c.add(new Choice(Drive.EAT, clamp(eat), "Hunger " + p.food + "/20 - eating"));
         } else {
             double find = p.food <= 8 ? 0.85 : p.food <= 14 ? 0.5 : 0.05;
