@@ -67,7 +67,7 @@ matrix = [
     (6, "The AI can collect wood", "In-game T03 + planner unit tests.", combine(game("T03"), unit("wooden pickaxe"))),
     (7, "The AI can craft basic tools", "In-game T03 (wooden pickaxe) and T04 (stone pickaxe) + planner unit tests.", combine(game("T03", "T04"), unit("iron pickaxe", "plannable from scratch"))),
     (8, "The AI can locate food", "In-game T07 (hunting / harvesting).", combine(game("T07"))),
-    (9, "The AI can establish basic shelter", "In-game T09 (starter base blueprint built block by block) + ArchitectureDNA unit tests.", combine(game("T09"))),
+    (9, "The AI can establish basic shelter", "In-game T09 (starter base blueprint built block by block; the build only passes when every block is verified in the world) + ArchitectureDNA unit tests.", combine(game("T09"))),
     (10, "The AI can inspect vanilla item registries", "In-game T01 (live registry) + ItemDNA unit tests.", combine(game("T01"), unit("Acceptance 10"))),
     (11, "The AI can recognize compatible modded items", "ItemDNA unit test with an unfamiliar modded item + ModDNA adapter tests. No third-party 26.4 content mod was installed in the in-game run.", combine(unit("Acceptance 11", "Common-tag adapter"))),
     (12, "All six Avengers presets are selectable", "In-game T02 + HeroDNA unit tests.", combine(game("T02"), unit("Acceptance 12/13"))),
@@ -96,8 +96,8 @@ if ingame:
     L.append("| ID | Test | Result | Time (s) | Notes |")
     L.append("|---|---|---|---|---|")
     for r in ingame["results"]:
-        notes = "; ".join(f"{k}: {str(v)[:160]}" for k, v in r.items() if k in ("prompt", "moved", "aiDriving", "pausedWithin4Ticks", "resumedAfterIdle", "afterStop", "planningInterval", "progress", "inventory", "error"))
-        L.append(f"| {r['id']} | {r['name']} | **{r['result']}** | {r.get('seconds', 0):.0f} | {notes.replace('|', '/')} |")
+        notes = "; ".join(f"{k}: {str(v)[:160]}" for k, v in r.items() if k in ("prompt", "finalStatus", "moved", "aiDriving", "pausedWithin4Ticks", "resumedAfterIdle", "afterStop", "planningInterval", "progress", "inventory", "error"))
+        L.append(f"| {r['id']} | {r['name']} | **{r['result']}** | {r.get('seconds', 0):.0f} | {' '.join(notes.replace('|', '/').split())} |")
 else:
     L.append("No in-game run results were found.\n")
 
