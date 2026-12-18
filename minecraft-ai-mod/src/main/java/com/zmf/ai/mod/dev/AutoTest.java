@@ -85,15 +85,18 @@ public final class AutoTest {
         }, (t, k) -> {
             var brain = LivingPlayerMod.brain();
             var input = LivingPlayerMod.agent().input;
-            if (k >= 20 && k < 100 && input.active()) drivingTicks++;
-            if (k == 100) {
+            // Start 7 s in: T05's real key presses end right before this step, and the AI
+            // correctly treats a still-held key as a takeover and waits 5 s before resuming.
+            final int o0 = 140;
+            if (k >= o0 + 20 && k < o0 + 100 && input.active()) drivingTicks++;
+            if (k == o0 + 100) {
                 aiWasDriving = drivingTicks >= 40;
                 note("aiDriving", aiWasDriving + " (AI held the controls on " + drivingTicks + "/80 ticks; now: " + brain.status() + ")");
                 xdo("keydown", "d");
             }
-            if (k == 104) { pausedOnInput = brain.pausedByUser(); note("pausedWithin4Ticks", String.valueOf(pausedOnInput) + " / status=" + brain.status()); xdo("keyup", "d"); }
-            if (k == 240) { resumed = !brain.pausedByUser(); note("resumedAfterIdle", String.valueOf(resumed) + " / status=" + brain.status()); }
-            if (k < 245) return null;
+            if (k == o0 + 104) { pausedOnInput = brain.pausedByUser(); note("pausedWithin4Ticks", String.valueOf(pausedOnInput) + " / status=" + brain.status()); xdo("keyup", "d"); }
+            if (k == o0 + 240) { resumed = !brain.pausedByUser(); note("resumedAfterIdle", String.valueOf(resumed) + " / status=" + brain.status()); }
+            if (k < o0 + 245) return null;
             brain.emergencyStop("autotest");
             var o = mc.options;
             boolean anyDown = o.keyUp.isDown() || o.keyDown.isDown() || o.keyLeft.isDown() || o.keyRight.isDown() || o.keyJump.isDown()

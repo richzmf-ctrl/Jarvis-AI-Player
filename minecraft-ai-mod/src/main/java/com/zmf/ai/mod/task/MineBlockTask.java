@@ -30,6 +30,7 @@ public final class MineBlockTask extends Task {
         if (initialId == null) initialId = Agent.id(st);
         if (st.isAir() || !st.getFluidState().isEmpty() && st.getCollisionShape(a.level(), target).isEmpty()) { a.input.attack(false); return Status.SUCCESS; }
         if (st.getDestroySpeed(a.level(), target) < 0) return fail(initialId + " is unbreakable");
+        if (lavaBehind(a, target)) return fail("lava next to " + initialId + " - not breaking it");
         double reach = a.player().blockInteractionRange();
         double d = a.player().getEyePosition().distanceTo(Agent.center(target));
         if (d > reach - 0.3) {
@@ -58,6 +59,13 @@ public final class MineBlockTask extends Task {
         if (holdTicks > 20 * 30) return fail("took too long to break " + initialId);
         if (++reachTicks > 20 * 40) return fail("could not break " + initialId + " from here");
         return Status.RUNNING;
+    }
+
+    /** True if breaking this block would open it to lava (lava touching any face). */
+    public static boolean lavaBehind(Agent a, BlockPos p) {
+        for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values())
+            if (a.level().getFluidState(p.relative(d)).is(net.minecraft.tags.FluidTags.LAVA)) return true;
+        return false;
     }
 
     @Override public void stop(Agent a) { if (nav != null) nav.stop(a); a.input.attack(false); super.stop(a); }

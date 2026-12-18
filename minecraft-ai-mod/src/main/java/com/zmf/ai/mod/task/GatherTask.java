@@ -71,7 +71,7 @@ public final class GatherTask extends Task {
                                 && (rule.method != GatherRule.Method.HARVEST || !(st.getBlock() instanceof CropBlock c) || c.isMaxAge(st))
                                 && a.canHarvest(st)
                                 && dimensionOk(a, Agent.id(st));
-                java.util.function.Predicate<BlockPos> ok = b -> !failed.contains(b) && (!fair || a.exposed(b));
+                java.util.function.Predicate<BlockPos> ok = b -> !failed.contains(b) && (!fair || a.exposed(b)) && !MineBlockTask.lavaBehind(a, b);
                 // Prefer sources near our own level (tunnel sideways instead of digging straight down).
                 BlockPos feet = a.player().blockPosition();
                 BlockPos p = a.findBlock(want, 12, 1, b -> ok.test(b) && b.getY() >= feet.getY() && b.getY() <= feet.getY() + 1);
