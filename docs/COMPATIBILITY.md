@@ -28,6 +28,16 @@ chests, hero loadouts from PowerDNA, open-ended progression.
 * Modded items: recognised and scored from the live registry, tags and components; modded
   machines with custom menus are not operated.
 
+## Known gameplay limits
+* The starter shelter is a small 5x5 hut (2-block walls, flat roof). A build is only reported
+  as complete when every block has been checked in the world; otherwise the AI reports how
+  many blocks are missing instead of claiming success.
+* The AI can still die (e.g. ambushes at night, falls in caves). It does not press
+  Respawn for you and does not go back for dropped items: respawn yourself, then give it a
+  new goal.
+* Pathfinding is local (searches a bounded area); very long trips go in stages and can fail
+  in complex terrain, in which case the task is reported as failed.
+
 ## Platform limits
 * iOS suspends background apps: the AI only runs while the game is in the foreground.
 * JIT must be enabled for usable performance (see INSTALLATION.md).

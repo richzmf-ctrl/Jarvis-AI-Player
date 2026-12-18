@@ -20,7 +20,12 @@ public final class MineBlockTask extends Task {
     private final BlockState initial;
     private String initialId;
 
+    /** Blocks that must never be broken as obstructions (e.g. parts of a structure being built). */
+    private java.util.function.Predicate<BlockPos> protectedPos = p -> false;
+
     public MineBlockTask(BlockPos target, boolean approach) { this.target = target; this.approach = approach; this.initial = null; }
+
+    public MineBlockTask protect(java.util.function.Predicate<BlockPos> p) { this.protectedPos = p; return this; }
 
     @Override public String describe() { return "Mine " + (initialId == null ? "block" : initialId.replace("minecraft:", "")) + " at " + target.toShortString() + (nav != null && nav.ticks > 0 && !nav.done ? " > " + nav.describe() : ""); }
 
@@ -51,6 +56,7 @@ public final class MineBlockTask extends Task {
             else if (++aimTicks > 10) {
                 // Something is in the way: mine the obstruction first if it is safe to do so.
                 BlockState ob = a.level().getBlockState(hp);
+                if (protectedPos.test(hp)) return fail("line of sight blocked by part of the structure");
                 if (ob.getDestroySpeed(a.level(), hp) >= 0 && ob.getFluidState().isEmpty()) {
                     a.input.attack(true); holdTicks++;
                 } else return fail("line of sight blocked by " + Agent.id(ob));

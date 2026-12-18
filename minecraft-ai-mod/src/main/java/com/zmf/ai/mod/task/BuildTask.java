@@ -39,6 +39,23 @@ public final class BuildTask extends Task {
     private int travelFailures;
     private int repairPasses;
 
+    /** A block counts as placed if it is the blueprint block or a placed form of it
+     *  (a torch placed against a wall becomes minecraft:wall_torch, whose item is minecraft:torch). */
+    static boolean matches(BlockState cur, String block) {
+        if (Agent.id(cur).equals(block)) return true;
+        var item = cur.getBlock().asItem();
+        return item != net.minecraft.world.item.Items.AIR
+            && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).toString().equals(block);
+    }
+
+    /** True if this position holds a non-clear block of the structure being built. */
+    private boolean isStructure(BlockPos p) {
+        if (placements == null) return false;
+        for (Placement q : placements)
+            if (!q.isClear() && origin.offset(q.dx(), q.dy(), q.dz()).equals(p)) return true;
+        return false;
+    }
+
     /** Placements whose block is not in the world right now (air placements must be clear). */
     private int missingBlocks(Agent a) {
         int n = 0;
@@ -46,7 +63,7 @@ public final class BuildTask extends Task {
             BlockState cur = a.level().getBlockState(origin.offset(q.dx(), q.dy(), q.dz()));
             if (q.isClear()) { if (!cur.isAir() && cur.getFluidState().isEmpty() && !cur.canBeReplaced()) n++; continue; }
             String block = materials.roleToBlock().get(q.role());
-            if (block != null && !Agent.id(cur).equals(block)) n++;
+            if (block != null && !matches(cur, block)) n++;
         }
         return n;
     }
@@ -158,12 +175,12 @@ public final class BuildTask extends Task {
         BlockState cur = a.level().getBlockState(at);
         if (p.isClear()) {
             if (cur.isAir() || !cur.getFluidState().isEmpty()) { index++; return Status.RUNNING; }
-            sub = new MineBlockTask(at, true);
+            sub = new MineBlockTask(at, true).protect(this::isStructure);
             return Status.RUNNING;
         }
         String block = materials.roleToBlock().get(p.role());
-        if (block == null || Agent.id(cur).equals(block)) { index++; return Status.RUNNING; }
-        if (!cur.canBeReplaced()) { sub = new MineBlockTask(at, true); return Status.RUNNING; }
+        if (block == null || matches(cur, block)) { index++; return Status.RUNNING; }
+        if (!cur.canBeReplaced()) { sub = new MineBlockTask(at, true).protect(this::isStructure); return Status.RUNNING; }
         sub = new PlaceBlockTask(at, block);
         return Status.RUNNING;
     }
