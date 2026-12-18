@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class HeroDnaTest {
     @Test void bundledPresetsLoadAndResolveByAlias() {
         HeroRegistry r = new HeroRegistry();
-        assertEquals(6, r.loadBundled(getClass().getClassLoader(), "avengers"), r.errors().toString());
+        assertEquals(11, r.loadBundled(getClass().getClassLoader(), "avengers"), r.errors().toString());
         assertEquals("iron_man", r.find("Tony Stark").id);
         assertEquals("captain_america", r.find("cap").id);
         assertEquals("hulk", r.find("hulk using the items available in this modpack").id);

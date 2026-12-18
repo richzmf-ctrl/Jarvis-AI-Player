@@ -1,51 +1,50 @@
-# Compatibility and limitations - V0.1.0
+# Compatibility and limitations — V0.1.1
 
 ## Supported
 | Component | Version |
 |---|---|
-| Minecraft: Java Edition | 26.4 (the AI mod targets this version only) |
+| Minecraft: Java Edition | **26.4.1** (the runtime targets this version only) |
 | Fabric loader | 0.20.1 or newer |
-| Fabric API | 0.169.4+26.4 or newer for 26.4 |
-| Java in game | 25 (bundled iOS runtime from the upstream launcher) |
-| iOS/iPadOS | 16+ (launcher); built with Xcode 16.4 on macOS 15 |
-| Other Minecraft versions | The launcher still installs and plays any version it supported upstream, without the AI. |
+| Fabric API | 0.169.5+26.4.1 or newer |
+| Java in game | 25 (the iOS runtime bundled by the upstream launcher) |
+| iOS/iPadOS | 16+ (launcher). Built with Xcode on macOS in GitHub Actions. |
+| Other Minecraft versions | The launcher still installs and plays any version it supported upstream, without the Marvel runtime. |
 
-## What the AI does in V0.1.0 (verified in a real 26.4 client, see TEST-REPORT.md)
-Walk/sprint/jump/swim, A* navigation with digging, pillaring and bridging, mining with the right
-tool, collecting drops, crafting in inventory and at a crafting table, furnace smelting and
-cooking in real time, smithing upgrades, equipping armour/shield, eating, hunting and
-harvesting crops (with replanting), fighting hostile mobs, escaping lava/fire/drowning,
-sleeping or sheltering at night, building blueprints block by block, remembering bases and
-chests, hero loadouts from PowerDNA, open-ended progression.
+The runtime jar contains both sides. In single-player everything runs in your game. On a server, powers and AI players need the jar on the server too. Without it, the client features that need the server show "Marvel runtime not active on this server" and stay disabled instead of pretending.
 
-## Not automated yet (the AI tells you instead of pretending)
-* Enchanting, brewing, villager trading, animal breeding, fishing.
-* Nether/End travel (portals are not built or used automatically); returning to a base in
-  another dimension.
-* Items that only exist as structure loot (e.g. elytra, totems, trident): the planner reports
-  the limitation. `find a village` etc. explores using observable block signatures only.
-* Optional local language model: interface present, no model bundled (local-ai/README.md).
-* Modded items: recognised and scored from the live registry, tags and components; modded
-  machines with custom menus are not operated.
+## Systems in V0.1.1 and how far they go
 
-## Known gameplay limits
-* The starter shelter is a small 5x5 hut (2-block walls, flat roof). A build is only reported
-  as complete when every block has been checked in the world; otherwise the AI reports how
-  many blocks are missing instead of claiming success.
-* The AI can still die (e.g. ambushes at night, falls in caves). It does not press
-  Respawn for you and does not go back for dropped items: respawn yourself, then give it a
-  new goal.
-* Pathfinding is local (searches a bounded area); very long trips go in stages and can fail
-  in complex terrain, in which case the task is reported as failed.
+| System | State |
+|---|---|
+| AI SMP (5 AI players, 7 presets) | Working: see AI-SMP-GUIDE.md. Tested in-game (V02, V13, V16, V17). |
+| Character Creator / Collection / Relationships | Working: saved per world and in `zmf-ai/`. |
+| Power Cores: Sacrifice Chamber, XP Reactor, modes 1×/5×/25×/100×, God Emperor | Working: server-side, saved with the world. |
+| 30 powers | 25 implemented, 5 partial (Gamma, Water, Water Walking, Telekinesis, Reality Pulse). See POWER-GUIDE.md. |
+| 13 effects | Working: real Minecraft status effects. |
+| 11 hero presets + character switching | Working: switching keeps cores, unlocks and per-hero loadouts. |
+| RealitySKIN | Detects the armor you really wear and shows the matching suit name and coverage. It does **not** change your model's appearance: there are no custom suit textures yet. |
+| HollywoodDNA / cinematics | Particle and sound effects for every power and sacrifice, title cards and the Observer camera. Scaled by the performance preset. There are no custom 3D models or animations. |
+| ModuleDNA power wheel (R) | Working. |
+| Cinematic Observer | Working: the camera follows an AI player. |
+| Universe History | Working: records real events only. |
+| PerformanceDNA presets | Working: they change particles, AI planning interval, render distance and the effect budget. See PERFORMANCE-REPORT.md. |
+| LivingPlayer AI V4 + Autonomous Ascension | `@ai ascend`: converts spare XP, sacrifices surplus non-tool items, gathers basics and unlocks the cheapest locked power. Other LivingPlayer abilities are as in V0.1.0. |
+| Speech | On iPhone, AI chat lines are spoken with on-device AVSpeechSynthesizer voices. There is no voice cloning. |
+
+## Not in V0.1.1 (documented, not faked)
+* Custom player skins from PNG files, and hero suit textures/models. The AI players use the vanilla default skins.
+* Hulk-sized custom model (Gamma uses Minecraft's real scale attribute instead).
+* Moving water or terrain with powers, telekinesis on blocks, and weather or time changes by Reality Pulse.
+* AI players: iron tools, armour, smelting, farming replant, enchanting, Nether/End travel.
+* A local language model. Chat uses fixed, validated intents, and nothing generated is ever executed.
+* Multiplayer was not tested with a second client in this build.
 
 ## Platform limits
-* iOS suspends background apps: the AI only runs while the game is in the foreground.
-* JIT must be enabled for usable performance (see INSTALLATION.md).
-* Multiplayer: automation is off by default per server; it uses only normal client input
-  and never sends commands, bypasses anti-cheat or fakes permissions. On servers the AI does
-  not use X-ray-like knowledge: it only targets ores it can see exposed to air.
-* The game clock is never accelerated; smelting and growth take their normal time.
+* JIT: iOS does not let an app enable JIT for itself. The launcher requests it automatically from TrollStore, StikDebug or SideStore when you tap Play (INSTALLATION.md). Without one of them the game is very slow.
+* iOS suspends background apps. The game, the AI players and the speech stop when the app is not in the foreground. Nothing is simulated while it is suspended, and nothing is "caught up" later.
+* The game clock is never accelerated, and no power changes time.
+* No Minecraft files are bundled. Account sign-in and ownership checks are unchanged.
+* On servers: no anti-cheat bypass and no fabricated permissions. Rule changes are limited to the world owner or operators. LivingPlayer automation of *your* player still needs `/zmf permit` per server.
 
 ## Not tested on a device
-The IPA was built in CI only. Installation, JIT, touch takeover and performance on an
-iPhone/iPad have not been verified by the developer of this build; see TEST-REPORT.md.
+Every in-game test ran on a Linux desktop JVM with a software renderer. Installing, launching, JIT, touch controls, speech, frame rate, memory and battery on an iPhone or iPad were **not** verified. See TEST-REPORT.md.

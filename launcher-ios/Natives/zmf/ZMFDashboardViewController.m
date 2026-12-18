@@ -509,7 +509,7 @@ static NSString *const kTabTitles[] = {
     NSArray *ids = @[@"EFFICIENCY", @"BALANCED", @"ADVANCED", @"ADAPTIVE"];
     NSArray *desc = @[@"Plans every 5 s, short paths, small task queue, status updates every 3 s. Best battery life.",
                       @"Plans every 2 s, medium path search. Recommended for iPhone 16 Pro.",
-                      @"Plans every second, long path search, larger queue. Uses an on-device language model if one is installed (none ships in V0.1.0).",
+                      @"Plans every second, long path search, larger queue. Uses an on-device language model if one is installed (none ships in V0.1.1).",
                       @"Starts from Balanced and scales down automatically when FPS, free memory, battery or thermal state drop."];
     NSString *cur = self.config[@"performanceMode"];
     for (NSInteger i = 0; i < ids.count; i++) {
@@ -544,7 +544,7 @@ static NSString *const kTabTitles[] = {
     [sw addTarget:self action:@selector(hudToggled:) forControlEvents:UIControlEventValueChanged];
     hud.accessory = sw;
     [ui.rows addObject:hud];
-    [ui.rows addObject:[ZMFRow title:@"On-device language model" detail:@"Not bundled in V0.1.0 - the built-in PromptDNA parser understands requests offline" action:nil]];
+    [ui.rows addObject:[ZMFRow title:@"On-device language model" detail:@"Not bundled in V0.1.1 - the built-in PromptDNA parser understands requests offline" action:nil]];
     ZMFSection *srv = [ZMFSection header:@"Servers allowed to use AI control"];
     for (NSString *s in self.config[@"permittedServers"]) {
         [srv.rows addObject:[ZMFRow title:s detail:@"Tap to revoke" action:^{
@@ -555,7 +555,7 @@ static NSString *const kTabTitles[] = {
     if (srv.rows.count == 0) [srv.rows addObject:[ZMFRow title:@"None - AI control works in singleplayer" detail:nil action:nil]];
     srv.footer = @"Only allow servers you own or whose rules permit automated play (/zmf permit in game). The AI never sends server commands and does not bypass anti-cheat.";
     ZMFSection *about = [ZMFSection header:@"About"];
-    [about.rows addObject:[ZMFRow title:@"Minecraft: Marvel AI V0.1.0" detail:@"ZMF Technologies · founder Zachary Froelicher" action:nil]];
+    [about.rows addObject:[ZMFRow title:@"Minecraft: Marvel AI V0.1.1 — Avengers Evolved" detail:@"ZMF Technologies · founder Zachary Froelicher" action:nil]];
     [about.rows addObject:[ZMFRow title:@"Based on Zenith Launcher v1.0.3 (GPL-3.0)" detail:@"PojavLauncher / Amethyst lineage" action:nil]];
     [about.rows addObject:[ZMFRow title:@"Unofficial fan project" detail:@"Not affiliated with Mojang, Microsoft or Marvel. Minecraft must be owned." action:nil]];
     return @[ui, srv, about];

@@ -91,8 +91,22 @@ public class AiPlayerEntity extends PathfinderMob {
             brain = new AiBrain(this, c);
         }
         brain.tick(level);
+        if (tickCount % 20 == 0) keepAreaLoaded(level);
         pickUpNearby(level);
         hunger(level);
+    }
+
+    /**
+     * Like a real SMP player, an AI player keeps the chunks around it loaded and simulated while it lives
+     * (a short ticket, refreshed every second, that expires by itself when the character dies or is dismissed).
+     */
+    private void keepAreaLoaded(ServerLevel level) {
+        level.getChunkSource().addTicketWithRadius(net.minecraft.server.level.TicketType.ENDER_PEARL, chunkPosition(), 2);
+        CharacterProfile c = SmpManager.get().character(characterId());
+        if (c != null) {
+            c.lastPos = new int[]{blockPosition().getX(), blockPosition().getY(), blockPosition().getZ()};
+            c.lastDim = level.dimension().identifier().toString();
+        }
     }
 
     private void pickUpNearby(ServerLevel level) {

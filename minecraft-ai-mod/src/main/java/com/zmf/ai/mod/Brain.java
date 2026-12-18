@@ -26,6 +26,7 @@ import java.util.List;
  * the instant the user touches the controls, and implements the emergency stop.
  */
 public final class Brain {
+    private int deathTicks;
     private final ZmfRuntime rt;
     private final Agent agent;
     private final UtilityReasoner reasoner = new UtilityReasoner();
@@ -88,6 +89,19 @@ public final class Brain {
             status = "Automation disabled on this server (use /zmf permit only on servers you own or may automate)";
             return;
         }
+        // Death while the AI is driving: press Respawn the way a player would (never in hardcore), then keep going.
+        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen && mc.player != null && !mc.level.getLevelData().isHardcore()) {
+            if (agent.input.active()) agent.input.releaseAll();
+            if (++deathTicks == 60) {
+                mc.player.respawn();
+                mc.gui.setScreen(null);
+                deathTicks = 0;
+                rt.feed().log("safety", "AI died and pressed Respawn; the current objective will be retried from the spawn point");
+            }
+            status = "Died - respawning";
+            return;
+        }
+        deathTicks = 0;
         // The user is typing / in a menu that the AI did not open: hands off.
         if (mc.gui.screen() != null && !(mc.gui.screen() instanceof AbstractContainerScreen<?> && missionOwnsContainer())) {
             if (agent.input.active()) agent.input.releaseAll();

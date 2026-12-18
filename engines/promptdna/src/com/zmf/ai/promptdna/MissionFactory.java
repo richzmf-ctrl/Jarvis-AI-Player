@@ -86,6 +86,11 @@ public final class MissionFactory {
             case EXPLORE -> m.objectives.add(new Objective(Type.EXPLORE, "Explore the surroundings").arg("radius", 160)
                     .spec("food", "new chunks visited and resources recorded", "turn back at the radius", "return to base"));
             case SURPRISE -> surprise(m, ctx);
+            case ASCEND -> {
+                m.objectives.add(obtain("minecraft:stone_pickaxe", 1, true));
+                m.objectives.add(new Objective(Type.ASCEND, "Autonomous Ascension: earn Power Cores and unlock a power").arg("powers", 1)
+                        .spec("Marvel runtime on the server", "a new power unlocked with earned Power Cores", "gather more sacrificial material", "convert spare XP"));
+            }
             case STOP -> m.objectives.add(new Objective(Type.STOP, "Stop and return control"));
             case RESUME, STATUS, SET_MODE, UNKNOWN -> {}
         }

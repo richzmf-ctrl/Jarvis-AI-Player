@@ -618,10 +618,15 @@ public final class AiBrain {
     /** Hunts a passive animal or harvests ripe crops/berries, then collects the food. */
     final class FindFood extends Job {
         LivingEntity prey; Walker walk; int attackCd; BlockPos crop; Breaker brk; int collect;
-        FindFood() { super("food", "hunt"); working = true; timeout = 20 * 120; }
+        Walker scout; int legs; // nothing nearby: walk to a new area (up to 3 legs of ~40 blocks) and search again
+        FindFood() { super("food", "hunt"); working = true; timeout = 20 * 180; }
         Status tick(ServerLevel l) {
             if (self.count(s -> s.has(net.minecraft.core.component.DataComponents.FOOD)) > 0) return Status.DONE;
             if (collect > 0) { collect--; return Status.RUNNING; }
+            if (prey == null && crop == null && scout != null && ticks % 20 != 0) { // searching is throttled while walking
+                if (scout.step(l) != Status.RUNNING) scout = null;
+                return Status.RUNNING;
+            }
             if (prey == null && crop == null) {
                 crop = findBlock(l, 14, 4, s -> (s.getBlock() instanceof CropBlock c && c.isMaxAge(s)) || (s.is(Blocks.SWEET_BERRY_BUSH) && s.getValue(SweetBerryBushBlock.AGE) >= 2));
                 if (crop != null) { strategy = "harvest"; walk = new Walker(crop, 3); }
@@ -629,7 +634,21 @@ public final class AiBrain {
                     prey = l.getEntitiesOfClass(Animal.class, self.getBoundingBox().inflate(24), a -> a.isAlive() && !a.isBaby()
                             && !BuiltInRegistries.ENTITY_TYPE.getKey(a.getType()).getPath().matches("wolf|cat|horse|donkey|mule|llama|parrot|fox|axolotl|frog|bee|camel|sniffer|turtle|armadillo|goat|ocelot|panda|polar_bear|strider|hoglin|happy_ghast|nautilus"))
                             .stream().min((a, b) -> Double.compare(a.distanceToSqr(self), b.distanceToSqr(self))).orElse(null);
-                    if (prey == null) { reason = "no animals or ripe crops nearby"; return Status.FAILED; }
+                    if (prey == null) {
+                        if (scout == null) {
+                            if (legs >= 3) { reason = "no animals or ripe crops found after searching three areas"; return Status.FAILED; }
+                            double a = l.getRandom().nextDouble() * Math.PI * 2;
+                            BlockPos t = self.blockPosition().offset((int) (Math.cos(a) * 40), 0, (int) (Math.sin(a) * 40));
+                            scout = new Walker(l.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, t), 4);
+                            legs++;
+                            strategy = "scout";
+                            if (legs == 1) say(l, "Nothing to eat around here. I'll look further out.");
+                        }
+                        Status w = scout.step(l);
+                        if (w != Status.RUNNING) scout = null; // arrived or blocked: search here, then pick a new direction
+                        return Status.RUNNING;
+                    }
+                    scout = null;
                     strategy = "hunt";
                 }
             }
@@ -661,7 +680,7 @@ public final class AiBrain {
             else if (attackCd-- <= 0) { self.lookAt(EntityAnchorArgument.Anchor.EYES, prey.getEyePosition()); self.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true); self.doHurtTarget(l, prey); attackCd = 12; }
             return Status.RUNNING;
         }
-        String describe() { return crop != null ? "harvesting food" : prey != null ? "hunting " + name(prey) : "looking for food"; }
+        String describe() { return crop != null ? "harvesting food" : prey != null ? "hunting " + name(prey) : scout != null ? "searching further for food" : "looking for food"; }
     }
 
     /** Melee combat plus any active powers the character may use. */

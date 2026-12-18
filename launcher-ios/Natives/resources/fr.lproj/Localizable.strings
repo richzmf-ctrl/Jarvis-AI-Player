@@ -192,3 +192,6 @@
 "preference.title.debug_show_layout_overlap" = "Afficher le chevauchement de la mise en page";
 "preference.detail.debug_show_layout_overlap" = "Superposez chaque vue avec une couleur transparente pour révéler des vues qui se chevauchent.";
 "controller_configurator.playstation.title.named_back" = "Sélectionner";
+
+"preference.title.download_mirror_fallback" = "Mirror fallback (verified)";
+"preference.detail.download_mirror_fallback" = "If a download from Mojang fails with a TLS or connection error, retry and then try the BMCLAPI mirror. A mirrored file is only kept when its SHA-1 matches Mojang's official manifest.";

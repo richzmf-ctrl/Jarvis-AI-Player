@@ -4,7 +4,7 @@ plugins {
 
 version = rootProject.property('zmf_version')
 group = 'com.zmf.ai'
-base { archivesName = 'zmf-livingplayer-ai' }
+base { archivesName = 'zmf-marvel-runtime' }
 
 repositories {
     mavenCentral()
@@ -43,6 +43,13 @@ loom {
             name = 'ZMF Autotest'
             vmArgs '-Dzmf.autotest=true', '-Xmx3G'
             runDir 'run-autotest'
+        }
+        // V0.1.1 acceptance suite: xvfb-run ./gradlew :minecraft-ai-mod:runAutotest011
+        autotest011 {
+            client()
+            name = 'ZMF Autotest V0.1.1'
+            vmArgs '-Dzmf.autotest=true', '-Dzmf.autotest.suite=v011', '-Xmx3G'
+            runDir 'run-autotest011'
         }
     }
 }

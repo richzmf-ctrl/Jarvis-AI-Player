@@ -49,6 +49,9 @@ public final class CharacterProfile {
     public Memory memory = new Memory();
     public Stats stats = new Stats();
     public int[] home;
+    /** Last known block position and dimension, so the character's area can be loaded again when the world reopens. */
+    public int[] lastPos;
+    public String lastDim;
     public long created = System.currentTimeMillis();
     public String universeId = "";
     /** Genesis Reborn preparation. */

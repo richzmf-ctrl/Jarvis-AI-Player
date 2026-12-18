@@ -284,3 +284,6 @@
 "controller_configurator.section.footer.menu_mappings" = "Các ràng buộc khi chuột không bị khóa, chẳng hạn như trên màn hình tiêu đề hoặc trong menu tạm dừng.";
 "controller_configurator.section.controller_style" = "Loại Bộ điều khiển";
 "controller_configurator.section.footer.controller_style" = "Hiển thị các tên nút điều khiển khác nhau trong bộ cấu hình này.";
+
+"preference.title.download_mirror_fallback" = "Mirror fallback (verified)";
+"preference.detail.download_mirror_fallback" = "If a download from Mojang fails with a TLS or connection error, retry and then try the BMCLAPI mirror. A mirrored file is only kept when its SHA-1 matches Mojang's official manifest.";

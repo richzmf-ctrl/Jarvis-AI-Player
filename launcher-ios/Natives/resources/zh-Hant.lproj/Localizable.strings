@@ -191,3 +191,6 @@
 "preference.title.debug_show_layout_overlap" = "顯示重複的佈局";
 "preference.detail.debug_show_layout_overlap" = "通過用透明顏色來覆蓋所有視圖，來顯示重複的視圖";
 "controller_configurator.playstation.title.named_back" = "選擇";
+
+"preference.title.download_mirror_fallback" = "Mirror fallback (verified)";
+"preference.detail.download_mirror_fallback" = "If a download from Mojang fails with a TLS or connection error, retry and then try the BMCLAPI mirror. A mirrored file is only kept when its SHA-1 matches Mojang's official manifest.";

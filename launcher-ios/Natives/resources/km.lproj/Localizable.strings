@@ -277,3 +277,6 @@
 "profile.title.install_fabric_quilt"="ដំឡើង Fabric\/Quilt";
 "profile.title.separate_preference"="ញែកការកំណត់";
 "welcome.version"="កំណែ";
+
+"preference.title.download_mirror_fallback" = "Mirror fallback (verified)";
+"preference.detail.download_mirror_fallback" = "If a download from Mojang fails with a TLS or connection error, retry and then try the BMCLAPI mirror. A mirrored file is only kept when its SHA-1 matches Mojang's official manifest.";

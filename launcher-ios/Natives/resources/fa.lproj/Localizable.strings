@@ -187,3 +187,6 @@
 "preference.title.debug_show_layout_overlap" = "نمایش همپوشانی طرح";
 "preference.detail.debug_show_layout_overlap" = "هر نما را با یک رنگ شفاف پوشش دهید تا نماهای همپوشانی نشان داده شود.";
 "controller_configurator.playstation.title.named_back" = "انتخاب";
+
+"preference.title.download_mirror_fallback" = "Mirror fallback (verified)";
+"preference.detail.download_mirror_fallback" = "If a download from Mojang fails with a TLS or connection error, retry and then try the BMCLAPI mirror. A mirrored file is only kept when its SHA-1 matches Mojang's official manifest.";

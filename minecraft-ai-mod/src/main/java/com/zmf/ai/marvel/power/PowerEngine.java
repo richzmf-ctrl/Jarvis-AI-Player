@@ -277,22 +277,16 @@ public final class PowerEngine {
     /** World-level work: projectiles, delayed cinematic steps, telekinesis holds. */
     public void tickWorld(ServerLevel l) {
         long t = l.getGameTime();
+        List<Scheduled> due = new ArrayList<>();
         for (Iterator<Scheduled> it = scheduled.iterator(); it.hasNext(); ) {
             Scheduled s = it.next();
             if (s.level != l || s.at > t) continue;
             it.remove();
-            try { s.run.run(); } catch (RuntimeException ex) { System.err.println("[ZMF] power step failed: " + ex); }
+            due.add(s);
         }
-        for (Iterator<Bolt> it = bolts.iterator(); it.hasNext(); ) {
-            Bolt b = it.next();
-            if (b.level != l) continue;
-            if (b.step()) it.remove();
-        }
-        for (Iterator<Hold> it = holds.iterator(); it.hasNext(); ) {
-            Hold h = it.next();
-            if (h.level != l) continue;
-            if (h.step(t)) it.remove();
-        }
+        for (Scheduled s : due) try { s.run.run(); } catch (RuntimeException ex) { System.err.println("[ZMF] power step failed: " + ex); }
+        for (Bolt b : List.copyOf(bolts)) if (b.level == l && b.step()) bolts.remove(b);
+        for (Hold h : List.copyOf(holds)) if (h.level == l && h.step(t)) holds.remove(h);
     }
 
     private void schedule(ServerLevel l, int delay, Runnable r) { scheduled.add(new Scheduled(l, l.getGameTime() + delay, r)); }
@@ -863,7 +857,8 @@ public final class PowerEngine {
 
         boolean step(long t) {
             if (!owner.isAlive() || !target.isAlive()) return true;
-            Vec3 point = owner.getEyePosition().add(owner.getLookAngle().scale(4));
+            // Held one block above the caster's line of sight so the creature visibly floats off the ground.
+            Vec3 point = owner.getEyePosition().add(owner.getLookAngle().scale(4)).add(0, 1.0, 0);
             if (t >= until) {
                 Vec3 throwV = owner.getLookAngle().scale(1.6).add(0, 0.3, 0);
                 target.setDeltaMovement(throwV);

@@ -38,9 +38,9 @@ class PowerDnaTest {
         return sb.toString();
     }
 
-    @Test @DisplayName("Acceptance 12/13: all six presets selectable and produce different acquisition plans")
+    @Test @DisplayName("Acceptance 12/13: all eleven presets selectable and produce different acquisition plans")
     void sixDistinctLoadouts() {
-        assertEquals(6, heroes.all().size(), heroes.errors().toString());
+        assertEquals(11, heroes.all().size(), heroes.errors().toString());
         Set<String> signatures = new HashSet<>();
         for (HeroPreset h : heroes.all()) {
             HeroLoadout lo = new PowerMatcher(kb).match(h, Map.of(), new PowerWeights());
@@ -48,7 +48,7 @@ class PowerDnaTest {
             assertFalse(lo.obtainGoals.isEmpty(), h.id);
             signatures.add(lo.obtainGoals.keySet().toString());
         }
-        assertEquals(6, signatures.size(), "every hero must produce a different equipment plan");
+        assertEquals(11, signatures.size(), "every hero must produce a different equipment plan");
     }
 
     @Test @DisplayName("Thor: lightning comes from a trident; Hulk transformation is reported unavailable in vanilla")

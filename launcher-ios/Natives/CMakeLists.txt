@@ -191,6 +191,7 @@ add_executable(AngelAuraAmethyst
 
   zmf/ZMFBridge.m
   zmf/ZMFDashboardViewController.m
+  zmf/ZMFSpeech.m
   installer/FabricUtils.m
   installer/modpack/ModpackUtils.m
   installer/modpack/ModpackAPI.m

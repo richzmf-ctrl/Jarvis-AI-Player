@@ -65,6 +65,18 @@ public final class SmpManager {
         }
     }
 
+    /** World reopened: load the areas where the AI players were, so they continue instead of freezing far away. */
+    public void reloadAreas(net.minecraft.server.MinecraftServer server) {
+        for (CharacterProfile c : characters.values()) {
+            if (c.lastPos == null || c.lastPos.length != 3) continue;
+            ServerLevel l = null;
+            for (ServerLevel sl : server.getAllLevels()) if (sl.dimension().identifier().toString().equals(c.lastDim)) l = sl;
+            if (l == null) l = server.overworld();
+            l.getChunkSource().addTicketAndLoadWithRadius(net.minecraft.server.level.TicketType.PORTAL,
+                    new net.minecraft.world.level.ChunkPos(c.lastPos[0] >> 4, c.lastPos[2] >> 4), 2);
+        }
+    }
+
     public void saveAll() {
         if (universe == null) return;
         for (CharacterProfile c : characters.values()) Universe.writeJson(universe.charactersDir().resolve(Universe.safe(c.id) + ".json"), c);
@@ -377,7 +389,10 @@ public final class SmpManager {
             e.deaths = c.stats.deaths; e.mobsKilled = c.stats.mobsKilled; e.blocksMined = c.stats.blocksMined; e.blocksPlaced = c.stats.blocksPlaced;
             Universe.writeJson(file(), m);
         }
-        public static void saveCreated(CharacterProfile c) { Universe.writeJson(createdDir().resolve(Universe.safe(c.id) + ".json"), c); }
+        public static void saveCreated(CharacterProfile c) {
+            Universe.writeJson(createdDir().resolve(Universe.safe(c.id) + ".json"), c);
+            record(c, "", System.currentTimeMillis()); // created characters join the collection before their first universe
+        }
         public static List<CharacterProfile> created() {
             List<CharacterProfile> out = new ArrayList<>();
             if (!Files.isDirectory(createdDir())) return out;

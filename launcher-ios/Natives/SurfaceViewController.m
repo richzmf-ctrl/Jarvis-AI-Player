@@ -20,6 +20,8 @@
 #import "TrackedTextField.h"
 #import "UIKit+hook.h"
 #import "ios_uikit_bridge.h"
+#import "zmf/ZMFBridge.h"
+#import "zmf/ZMFSpeech.h"
 
 #include "glfw_keycodes.h"
 #include "utils.h"
@@ -73,6 +75,8 @@ static GameSurfaceView* pojavWindow;
 {
     [super viewDidLoad];
     isControlModifiable = NO;
+    // Speak AI character chat with on-device voices while the game is in the foreground.
+    [[ZMFSpeech shared] startWithGameDirectory:[ZMFBridge currentGameDirectory]];
     self.isMacCatalystApp = NSProcessInfo.processInfo.isMacCatalystApp;
     // Load MetalHUD library
     dlopen("/usr/lib/libMTLHud.dylib", 0);

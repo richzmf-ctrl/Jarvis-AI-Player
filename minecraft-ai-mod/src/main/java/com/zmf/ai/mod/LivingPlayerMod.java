@@ -43,6 +43,7 @@ public final class LivingPlayerMod implements ClientModInitializer {
     private KeyMapping stopKey, promptKey, modeKey, hudKey;
     private int tick;
     private com.zmf.ai.mod.dev.AutoTest autotest;
+    private com.zmf.ai.marvel.dev.MarvelAutoTest marvelTest;
 
     public static ZmfRuntime runtime() { return runtime; }
     public static Brain brain() { return brain; }
@@ -59,7 +60,10 @@ public final class LivingPlayerMod implements ClientModInitializer {
             runtime = new ZmfRuntime(mc);
             agent = new Agent(mc, new Input(mc), runtime);
             brain = new Brain(runtime, agent);
-            if (Boolean.getBoolean("zmf.autotest")) autotest = new com.zmf.ai.mod.dev.AutoTest(mc);
+            if (Boolean.getBoolean("zmf.autotest")) {
+                if ("v011".equals(System.getProperty("zmf.autotest.suite"))) marvelTest = new com.zmf.ai.marvel.dev.MarvelAutoTest(mc);
+                else autotest = new com.zmf.ai.mod.dev.AutoTest(mc);
+            }
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> { if (brain != null) { brain.cancelTasks(); agent.input.releaseAll(); } if (runtime != null) runtime.saveMemory(); });
         ClientPlayConnectionEvents.JOIN.register((handler, sender, mc) -> mc.execute(() -> {
@@ -132,6 +136,7 @@ public final class LivingPlayerMod implements ClientModInitializer {
         if (runtime == null) return;
         tick++;
         if (autotest != null) autotest.tick();
+        if (marvelTest != null) marvelTest.tick();
         while (stopKey.consumeClick()) brain.emergencyStop("J key");
         while (promptKey.consumeClick()) mc.setScreenAndShow(new ChatScreen("@ai ", false));
         while (hudKey.consumeClick()) { runtime.config.showHud = !runtime.config.showHud; runtime.saveConfig(); }

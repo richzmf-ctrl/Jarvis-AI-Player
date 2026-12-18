@@ -86,6 +86,7 @@ public final class ObjectiveTasks {
                 return new FoodTask(food);
             }
             case SURVIVE_NIGHT -> { return new MiscTasks.SurviveNight(); }
+            case ASCEND -> { return new com.zmf.ai.mod.task.AscendTask(Integer.parseInt(o.args.getOrDefault("powers", "1"))); }
             case FARM -> { return new HarvestTask(Integer.parseInt(o.args.getOrDefault("count", "24"))); }
             case UPGRADE -> {
                 HeroPreset hero = rt.heroes().get(rt.activeHero());

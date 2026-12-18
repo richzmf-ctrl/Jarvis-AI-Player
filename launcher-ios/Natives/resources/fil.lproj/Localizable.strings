@@ -186,3 +186,6 @@
 "preference.title.debug_show_layout_overlap" = "Ipakita ang layout na magkakapatong";
 "preference.detail.debug_show_layout_overlap" = "I-overlay ang bawat view gamit ang isang transparent na kulay upang ipakita ang mga magkakapatong na view.";
 "controller_configurator.playstation.title.named_back" = "Iselekta";
+
+"preference.title.download_mirror_fallback" = "Mirror fallback (verified)";
+"preference.detail.download_mirror_fallback" = "If a download from Mojang fails with a TLS or connection error, retry and then try the BMCLAPI mirror. A mirrored file is only kept when its SHA-1 matches Mojang's official manifest.";

@@ -1,15 +1,22 @@
 # In-game acceptance run
 
-`results.json` in this folder is copied from a real run of the Fabric mod inside Minecraft
-Java Edition 26.4 (Fabric loader 0.20.1, Fabric API 0.169.4+26.4). It is the input for the
-"In-game acceptance run" section of TEST-REPORT.md.
+Both files in this folder are copied from real runs of the mod inside Minecraft Java Edition
+26.4.1 (Fabric loader 0.20.1, Fabric API 0.169.5+26.4.1). They are the input for TEST-REPORT.md
+(`tests/v011_report.py`).
+
+* `results.json`: the V0.1.0 LivingPlayer suite (T01-T11), `:minecraft-ai-mod:runAutotest`.
+* `results-v011.json`: the V0.1.1 suite (V01-V17), `:minecraft-ai-mod:runAutotest011`.
+  It covers the AI SMP, Character Creator, presets, RealitySKIN, Sacrifice Chamber, XP Reactor,
+  unlocks, God Emperor Mode, all 30 powers one by one (`marvel/dev/PowerTester.java`), Water
+  Walking, performance presets, Universe History, Collection, world close/reopen and SMP dismissal.
+  The harness is `minecraft-ai-mod/src/main/java/com/zmf/ai/marvel/dev/MarvelAutoTest.java`.
 
 How it was produced (Linux, no GPU):
 
 ```sh
 export SDL_VIDEO_FORCE_EGL=1 SDL_VIDEO_X11_FORCE_EGL=1
 xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render -noreset" \
-  ./gradlew :minecraft-ai-mod:runAutotest
+  ./gradlew :minecraft-ai-mod:runAutotest      # or :runAutotest011
 ```
 
 `runAutotest` starts the real game client with `-Dzmf.autotest=true`. The harness

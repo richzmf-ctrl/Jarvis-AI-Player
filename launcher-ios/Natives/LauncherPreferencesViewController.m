@@ -63,6 +63,12 @@
               @"type": self.typeSwitch,
               @"enableCondition": whenNotInGame
             },
+            @{@"key": @"download_mirror_fallback",
+              @"hasDetail": @YES,
+              @"icon": @"arrow.triangle.2.circlepath",
+              @"type": self.typeSwitch,
+              @"enableCondition": whenNotInGame
+            },
             @{@"key": @"cosmetica",
               @"hasDetail": @YES,
               @"icon": @"eyeglasses",

@@ -65,6 +65,7 @@ public final class PromptParser {
         }
         boolean watch = c.matches(".*\\bwhile i (watch|observe)\\b.*");
         if (c.matches(".*\\b(continue|resume|keep going|carry on|pick up where)\\b.*")) { out.add(new Intent(Intent.Type.RESUME)); return out; }
+        if (c.matches(".*\\b(ascend|ascension|power cores?|unlock (my |new |a |some )?(super)?powers?|earn (my |new |some )?(super)?powers?)\\b.*")) { out.add(new Intent(Intent.Type.ASCEND)); return out; }
         if (c.contains("surprise me")) { out.add(new Intent(Intent.Type.SURPRISE)); return out; }
         if (c.matches(".*\\b(status|what are you doing|report|progress)\\b.*") && out.isEmpty()) { out.add(new Intent(Intent.Type.STATUS)); return out; }
 

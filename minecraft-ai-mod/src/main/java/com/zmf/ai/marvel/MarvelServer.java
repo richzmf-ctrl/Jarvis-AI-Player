@@ -64,6 +64,7 @@ public final class MarvelServer {
         engine = new PowerEngine(this::profileOf, (e, msg, err) -> { if (e instanceof ServerPlayer p) p.sendSystemMessage(Component.literal(msg).withStyle(err ? net.minecraft.ChatFormatting.RED : net.minecraft.ChatFormatting.GOLD), true); });
         progression = new Progression(this::later);
         SmpManager.get().load(universe);
+        SmpManager.get().reloadAreas(s);
         if (universe.history.isEmpty()) history("universe", "Universe \"" + universe.info.name + "\" was created", List.of());
         else history("session", "Universe \"" + universe.info.name + "\" was reopened", List.of());
     }
@@ -86,12 +87,15 @@ public final class MarvelServer {
         if (universe == null) return;
         for (ServerLevel l : s.getAllLevels()) {
             long t = l.getGameTime();
+            List<Later> due = new ArrayList<>();
             for (Iterator<Later> it = later.iterator(); it.hasNext(); ) {
                 Later x = it.next();
                 if (x.level != l || x.at > t) continue;
                 it.remove();
-                try { x.run.run(); } catch (RuntimeException ex) { System.err.println("[ZMF] scheduled step failed: " + ex); }
+                due.add(x);
             }
+            // Run after collecting: a step may schedule further steps.
+            for (Later x : due) try { x.run.run(); } catch (RuntimeException ex) { System.err.println("[ZMF] scheduled step failed: " + ex); }
             engine.tickWorld(l);
             SmpManager.get().tick(l);
             for (AiPlayerEntity a : SmpManager.get().living(l)) {
@@ -212,6 +216,12 @@ public final class MarvelServer {
                 }
             }
             case "ai_use" -> prof.aiUse.put(str(o, "id"), bool(o, "on"));
+            case "loadout" -> {
+                String id = str(o, "id");
+                if (!prof.unlocked.contains(id)) err = "Locked";
+                else if (bool(o, "on")) { if (!prof.loadout.contains(id) && prof.loadout.size() < 8) prof.loadout.add(id); }
+                else prof.loadout.remove(id);
+            }
             case "sacrifice" -> {
                 var r = progression.sacrifice(p, prof, str(o, "item"), (int) num(o, "count"), str(o, "nonce"), prof.skipCinematics);
                 err = r.error();
