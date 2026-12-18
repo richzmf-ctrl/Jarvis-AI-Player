@@ -43,9 +43,9 @@ Legend:
 
 | # | Test | Status |
 |---|---|---|
-| 1 | Windows launcher builds | PASS (local) / CI |
-| 2 | EXE installer generated | PASS (makensis locally) / CI with bundled runtime |
-| 3 | Portable launcher generated | PASS (local) / CI |
+| 1 | Windows launcher builds | PASS (local and CI on windows-latest) |
+| 2 | EXE installer generated | PASS (CI on windows-latest, bundled Java runtime; bundled runtime ran the launcher self-test) |
+| 3 | Portable launcher generated | PASS (CI) |
 | 4 | Microsoft authentication remains functional | NOT VERIFIED. By design it is handled entirely by the official Minecraft Launcher; this app never touches credentials |
 | 5 | Minecraft 26.4 launches | NOT VERIFIED on Windows. The dedicated/integrated server code path runs 26.4 with the mod in the GameTests; the client jar compiles |
 | 6 | Supported versions selectable | PASS (rules unit-tested; live check in Minecraft Versions) |
@@ -82,7 +82,7 @@ Legend:
 | 37 | Reopening restores AI state | PASS (store round trip incl. memories and strategies); live reopen is CODE |
 | 38 | Performance settings change workloads | PASS (options.txt / runtime.json unit tests); the effect on FPS was not measured |
 | 39 | Ordinary multiplayer functional | NOT VERIFIED |
-| 40 | GitHub Actions produces artifacts | See the workflow run |
+| 40 | GitHub Actions produces artifacts | PASS: run 50248046409 succeeded (both jobs); artifact `Minecraft-Marvel-AI-Windows-x64` (~80 MB) and `test-reports`. Not yet installed on a Windows PC |
 
 ## Not tested / not claimed
 - No benchmarks on a GT 1030 or any Windows PC. No FPS numbers are claimed.
