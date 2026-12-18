@@ -10,6 +10,8 @@ public final class PlaceStationTask extends Task {
     private PlaceBlockTask place;
     private final java.util.Set<BlockPos> tried = new java.util.HashSet<>();
     private NavigateTask descend;
+    private MineBlockTask dig;
+    private int digs;
 
     public PlaceStationTask(String item) { this.item = item; }
 
@@ -17,6 +19,11 @@ public final class PlaceStationTask extends Task {
 
     @Override
     protected Status run(Agent a) {
+        if (dig != null) {
+            Status d = dig.tick(a);
+            if (d == Status.RUNNING) return d;
+            dig.stop(a); dig = null;
+        }
         if (descend != null) {
             Status d = descend.tick(a);
             if (d == Status.RUNNING) return d;
@@ -25,6 +32,23 @@ public final class PlaceStationTask extends Task {
         if (place == null) {
             if (a.findBlock(st -> Agent.id(st).equals(item), 6, 3, null) != null) return Status.SUCCESS;
             BlockPos spot = findSpot(a, tried);
+            if (spot == null && digs < 3) {
+                // Enclosed (tunnel, shaft): dig out a block beside us at foot level and use that space.
+                BlockPos feet = a.player().blockPosition();
+                for (Direction d : Direction.Plane.HORIZONTAL) {
+                    BlockPos p = feet.relative(d);
+                    var st = a.level().getBlockState(p);
+                    if (st.isAir() || st.getDestroySpeed(a.level(), p) < 0 || !st.getFluidState().isEmpty()) continue;
+                    if (!a.level().getBlockState(p.below()).isCollisionShapeFullBlock(a.level(), p.below())) continue;
+                    boolean fluidNear = false;
+                    for (Direction n : Direction.values()) if (!a.level().getFluidState(p.relative(n)).isEmpty()) fluidNear = true;
+                    if (fluidNear) continue;
+                    digs++;
+                    a.rt.feed().log("place", "No room for the " + item.replace("minecraft:", "").replace('_', ' ') + " - digging out a spot");
+                    dig = new MineBlockTask(p, false);
+                    return Status.RUNNING;
+                }
+            }
             if (spot == null) {
                 if (tried.size() < 12 && a.player().blockPosition().getY() > groundY(a) + 1 && descendTries++ < 2) {
                     // Probably standing on a tree or a pillar: get down to the ground and try there.
@@ -74,5 +98,5 @@ public final class PlaceStationTask extends Task {
         return null;
     }
 
-    @Override public void stop(Agent a) { if (place != null) place.stop(a); super.stop(a); }
+    @Override public void stop(Agent a) { if (place != null) place.stop(a); if (dig != null) dig.stop(a); if (descend != null) descend.stop(a); super.stop(a); }
 }

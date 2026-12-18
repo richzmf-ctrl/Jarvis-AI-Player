@@ -74,7 +74,7 @@ public final class GatherTask extends Task {
                 java.util.function.Predicate<BlockPos> ok = b -> !failed.contains(b) && (!fair || a.exposed(b));
                 // Prefer sources near our own level (tunnel sideways instead of digging straight down).
                 BlockPos feet = a.player().blockPosition();
-                BlockPos p = a.findBlock(want, 12, 1, b -> ok.test(b) && b.getY() >= feet.getY() - 1);
+                BlockPos p = a.findBlock(want, 12, 1, b -> ok.test(b) && b.getY() >= feet.getY() && b.getY() <= feet.getY() + 1);
                 if (p == null) p = a.findBlock(want, 48, 24, ok);
                 if (p == null) {
                     if (!rule.tool.isEmpty() && !hasTierFor(a)) return fail("needs a " + rule.tool + " of tier " + rule.minTier + "+");
