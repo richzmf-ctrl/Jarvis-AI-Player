@@ -32,6 +32,14 @@ NS_ASSUME_NONNULL_BEGIN
 /// Installs/updates the bundled ZMF LivingPlayer AI jar into <gameDir>/mods when the profile is a
 /// Fabric profile. Returns a human readable result, or nil if nothing was needed.
 + (nullable NSString *)installBundledModIntoGameDir:(NSString *)gameDir versionId:(nullable NSString *)versionId;
+/// Minecraft version the bundled runtime targets.
++ (NSString *)targetMinecraftVersion;
+/// One-tap setup: creates the "Marvel AI" profile (Fabric loader for the target version),
+/// downloads Fabric API from Modrinth and installs the bundled runtime. Calls back on the main
+/// queue with a human-readable summary; ok is NO if any step failed (the summary says which).
++ (void)setupMarvelAIWithCompletion:(void (^)(BOOL ok, NSString *summary))completion;
+/// YES once setupMarvelAI has completed successfully on this device.
++ (BOOL)isMarvelAISetUp;
 /// Path of the AI jar shipped inside the app bundle (nil if the build did not include it).
 + (nullable NSString *)bundledModPath;
 

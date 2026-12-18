@@ -423,56 +423,103 @@ static void *ProgressObserverContext = &ProgressObserverContext;
 }
 
 - (void)invokeAfterJITEnabled:(void(^)(void))handler {
-    localVersionList = remoteVersionList = nil;
     BOOL hasTrollStoreJIT = getEntitlementValue(@"jb.pmap_cs.custom_trust");
-    BOOL isLiveContainer = getenv("LC_HOME_PATH") != NULL;
+    void (^run)(void) = ^{
+        localVersionList = remoteVersionList = nil;
+        handler();
+    };
 
     if (isJITEnabled(false)) {
         [ALTServerManager.sharedManager stopDiscovering];
-        handler();
+        run();
         return;
-    } else if (hasTrollStoreJIT) {
-        NSURL *jitURL = [NSURL URLWithString:[NSString stringWithFormat:@"apple-magnifier://enable-jit?bundle-id=%@", NSBundle.mainBundle.bundleIdentifier]];
-        [UIApplication.sharedApplication openURL:jitURL options:@{} completionHandler:nil];
-        // Do not return, wait for TrollStore to enable JIT and jump back
-    } else if (getPrefBool(@"debug.debug_skip_wait_jit")) {
+    } else if (!hasTrollStoreJIT && getPrefBool(@"debug.debug_skip_wait_jit")) {
         NSLog(@"Debug option skipped waiting for JIT. Java might not work.");
-        handler();
+        run();
         return;
-    } else if (@available(iOS 17.4, *)) {
+    }
+
+    // ZMF: ask the JIT helper that is actually installed, automatically, and never leave the user
+    // stuck on an endless "Waiting for JIT" dialog. iOS does not let an app enable JIT for itself:
+    // TrollStore, StikDebug or SideStore must do it (see docs/INSTALLATION.md, "JIT").
+    NSString *helper = [self zmf_requestJIT];
+
+    self.progressText.text = localize(@"launcher.wait_jit.title", nil);
+    NSString *message;
+    if (hasTrollStoreJIT) {
+        message = localize(@"launcher.wait_jit_trollstore.message", nil);
+    } else if (helper) {
+        message = [NSString stringWithFormat:@"Asked %@ to enable JIT. The game starts automatically as soon as JIT is on - you do not need to do anything else here.\n\nIf %@ shows an error, open it once, make sure its pairing file is imported and its VPN/connection is on, then tap \"Ask again\".", helper, helper];
+    } else {
+        message = @"No JIT helper was found on this iPhone.\n\niOS only allows JIT when a helper app attaches to the game. Install StikDebug (iOS 17.4 and later, including iOS 26) and import its pairing file once - after that, JIT is enabled automatically every time you tap Play, in a few seconds.\n\nIf you use TrollStore, install the .tipa instead and JIT is fully automatic.";
+    }
+
+    __block BOOL cancelled = NO;
+    UIAlertController* alert = [UIAlertController alertControllerWithTitle:localize(@"launcher.wait_jit.title", nil)
+        message:message preferredStyle:UIAlertControllerStyleAlert];
+    __weak UIAlertController *weakAlert = alert;
+    __weak LauncherNavigationController *weakSelf = self;
+    // A UIAlertAction always dismisses the alert, so "Ask again" re-presents it.
+    __block void (^present)(void);
+    present = ^{
+        UIAlertController *strongAlert = weakAlert;
+        if (!strongAlert || cancelled || isJITEnabled(false)) return;
+        [weakSelf presentViewController:strongAlert animated:YES completion:nil];
+    };
+    [alert addAction:[UIAlertAction actionWithTitle:@"Ask again" style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        [weakSelf zmf_requestJIT];
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)), dispatch_get_main_queue(), present);
+    }]];
+    [alert addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:^(UIAlertAction *action) {
+        cancelled = YES;
+        weakSelf.progressText.text = @"";
+    }]];
+    [self presentViewController:alert animated:YES completion:nil];
+
+    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
+        while (!isJITEnabled(false)) {
+            if (cancelled) return;
+            // Perform check for every 200ms
+            usleep(1000*200);
+        }
+        dispatch_async(dispatch_get_main_queue(), ^{
+            [ALTServerManager.sharedManager stopDiscovering];
+            if (weakAlert.presentingViewController) {
+                [weakAlert dismissViewControllerAnimated:YES completion:run];
+            } else {
+                run();
+            }
+        });
+    });
+}
+
+/// Opens the installed JIT helper with this process id. Returns its name, or nil if none is installed.
+- (NSString *)zmf_requestJIT {
+    UIApplication *app = UIApplication.sharedApplication;
+    NSString *bundleID = NSBundle.mainBundle.bundleIdentifier;
+    if (getEntitlementValue(@"jb.pmap_cs.custom_trust")) {
+        [app openURL:[NSURL URLWithString:[NSString stringWithFormat:@"apple-magnifier://enable-jit?bundle-id=%@", bundleID]] options:@{} completionHandler:nil];
+        return @"TrollStore";
+    }
+    if (@available(iOS 17.4, *)) {
         NSString *scriptDataString = @"";
         if (DeviceNeedsDebugJITMapping()) {
             NSData *scriptData = [NSData dataWithContentsOfFile:[NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"UniversalJIT26.js"]];
             scriptDataString = [@"&script-data=" stringByAppendingString:[scriptData base64EncodedStringWithOptions:0]];
         }
-        [UIApplication.sharedApplication openURL:[NSURL URLWithString:[NSString stringWithFormat:@"stikjit://enable-jit?bundle-id=%@&pid=%d%@", NSBundle.mainBundle.bundleIdentifier, getpid(), scriptDataString]] options:@{} completionHandler:nil];
-    } else {
-        // Assuming 16.7-17.3.1. SideStore still lacks this URL scheme at the time of writing, so it only jumps to SideStore.
-        [UIApplication.sharedApplication openURL:[NSURL URLWithString:[NSString stringWithFormat:@"sidestore://sidejit-enable?pid=%d", getpid()]] options:@{} completionHandler:nil];
-    }
-
-    self.progressText.text = localize(@"launcher.wait_jit.title", nil);
-
-    UIAlertController* alert = [UIAlertController alertControllerWithTitle:localize(@"launcher.wait_jit.title", nil)
-        message:hasTrollStoreJIT ? localize(@"launcher.wait_jit_trollstore.message", nil) : localize(@"launcher.wait_jit.message", nil)
-        preferredStyle:UIAlertControllerStyleAlert];
-/* TODO:
-    UIAlertAction *cancel = [UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:^{
-        
-    }];
-    [alert addAction:cancel];
-*/
-    [self presentViewController:alert animated:YES completion:nil];
-
-    dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
-        while (!isJITEnabled(false)) {
-            // Perform check for every 200ms
-            usleep(1000*200);
+        NSURL *stik = [NSURL URLWithString:[NSString stringWithFormat:@"stikjit://enable-jit?bundle-id=%@&pid=%d%@", bundleID, getpid(), scriptDataString]];
+        if ([app canOpenURL:stik]) {
+            [app openURL:stik options:@{} completionHandler:nil];
+            return @"StikDebug";
         }
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [alert dismissViewControllerAnimated:YES completion:handler];
-        });
-    });
+    }
+    NSURL *side = [NSURL URLWithString:[NSString stringWithFormat:@"sidestore://sidejit-enable?pid=%d", getpid()]];
+    if ([app canOpenURL:side]) {
+        // SideStore (iOS 16.7-17.3) only opens; enable JIT for this app from its list.
+        [app openURL:side options:@{} completionHandler:nil];
+        return @"SideStore";
+    }
+    return nil;
 }
 
 #pragma mark - UIPopoverPresentationControllerDelegate

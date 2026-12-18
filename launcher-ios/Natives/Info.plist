@@ -114,6 +114,9 @@
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>filza</string>
+		<string>stikjit</string>
+		<string>sidestore</string>
+		<string>apple-magnifier</string>
 		<string>santander</string>
 		<string>shareddocuments</string>
 	</array>

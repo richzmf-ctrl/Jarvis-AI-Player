@@ -28,6 +28,43 @@
     return self;
 }
 
+// ZMF: errors that are worth retrying (flaky Wi-Fi, TLS handshakes cut off by the network, timeouts).
+static BOOL ZMFIsTransientError(NSError *error) {
+    if (![error.domain isEqualToString:NSURLErrorDomain]) return NO;
+    switch (error.code) {
+        case NSURLErrorSecureConnectionFailed:      // -1200 "A TLS error caused the secure connection to fail"
+        case NSURLErrorNetworkConnectionLost:       // -1005
+        case NSURLErrorTimedOut:                    // -1001
+        case NSURLErrorCannotConnectToHost:         // -1004
+        case NSURLErrorCannotFindHost:              // -1003
+        case NSURLErrorDNSLookupFailed:             // -1006
+        case NSURLErrorCannotLoadFromNetwork:       // -2000
+        case NSURLErrorBackgroundSessionWasDisconnected:
+            return YES;
+        default:
+            return NO;
+    }
+}
+
+// ZMF: public mirror of Mojang's download servers (BMCLAPI). Only used for files that have a
+// SHA-1 from Mojang's own manifests, so a mirrored file is accepted only if it is byte-identical.
+static NSString *ZMFMirrorURL(NSString *url) {
+    NSArray<NSArray<NSString *> *> *map = @[
+        @[@"https://piston-data.mojang.com/", @"https://bmclapi2.bangbang93.com/"],
+        @[@"https://piston-meta.mojang.com/", @"https://bmclapi2.bangbang93.com/"],
+        @[@"https://launchermeta.mojang.com/", @"https://bmclapi2.bangbang93.com/"],
+        @[@"https://launcher.mojang.com/", @"https://bmclapi2.bangbang93.com/"],
+        @[@"https://libraries.minecraft.net/", @"https://bmclapi2.bangbang93.com/maven/"],
+        @[@"https://resources.download.minecraft.net/", @"https://bmclapi2.bangbang93.com/assets/"],
+    ];
+    for (NSArray<NSString *> *pair in map) {
+        if ([url hasPrefix:pair[0]]) {
+            return [pair[1] stringByAppendingString:[url substringFromIndex:pair[0].length]];
+        }
+    }
+    return nil;
+}
+
 // Add file to the queue
 - (NSURLSessionDownloadTask *)createDownloadTask:(NSString *)url size:(NSUInteger)size sha:(NSString *)sha altName:(NSString *)altName toPath:(NSString *)path success:(void (^)())success {
     BOOL fileExists = [NSFileManager.defaultManager fileExistsAtPath:path];
@@ -38,17 +75,23 @@
     } else if (![self checkAccessWithDialog:YES]) {
         return nil;
     }
+    return [self zmf_downloadTask:url originalURL:url size:size sha:sha altName:altName toPath:path success:success attempt:0 trackedProgress:nil];
+}
 
+- (NSURLSessionDownloadTask *)zmf_downloadTask:(NSString *)url originalURL:(NSString *)originalURL size:(NSUInteger)size sha:(NSString *)sha altName:(NSString *)altName toPath:(NSString *)path success:(void (^)())success attempt:(int)attempt trackedProgress:(NSProgress *)tracked {
     NSString *name = altName ?: path.lastPathComponent;
+    BOOL isRetry = attempt > 0;
     NSURLRequest *request = [NSURLRequest requestWithURL:[NSURL URLWithString:url]];
-    __block NSProgress *progress;
+    __block NSProgress *progress = tracked;
     __block NSURLSessionDownloadTask *task = [self.manager downloadTaskWithRequest:request progress:nil
     destination:^NSURL * _Nonnull(NSURL * _Nonnull targetPath, NSURLResponse * _Nonnull response) {
-        NSLog(@"[MCDL] Downloading %@", name);
-        progress = [self.manager downloadProgressForTask:task];
-        if (!size && task) {
-            [self addDownloadTaskToProgress:task size:response.expectedContentLength];
-            [self.fileList addObject:name];
+        NSLog(@"[MCDL] Downloading %@%@", name, isRetry ? [NSString stringWithFormat:@" (attempt %d from %@)", attempt + 1, task.originalRequest.URL.host] : @"");
+        if (!isRetry) {
+            progress = [self.manager downloadProgressForTask:task];
+            if (!size && task) {
+                [self addDownloadTaskToProgress:task size:response.expectedContentLength];
+                [self.fileList addObject:name];
+            }
         }
         [NSFileManager.defaultManager createDirectoryAtPath:path.stringByDeletingLastPathComponent withIntermediateDirectories:YES attributes:nil error:nil];
         [NSFileManager.defaultManager removeItemAtPath:path error:nil];
@@ -56,17 +99,39 @@
     } completionHandler:^(NSURLResponse * _Nonnull response, NSURL * _Nullable filePath, NSError * _Nullable error) {
         if (self.progress.cancelled) {
             // Ignore any further errors
-        } else if (error != nil) {
+            return;
+        }
+        if (!progress && !isRetry) progress = [self.manager downloadProgressForTask:task];
+        NSString *retryURL = nil;
+        BOOL shaFailed = error == nil && ![self checkSHA:sha forFile:path altName:altName];
+        if ((error != nil && ZMFIsTransientError(error)) || (shaFailed && ![url isEqualToString:originalURL])) {
+            // Attempts 1-2: same Mojang URL again. Attempts 3-4: verified mirror (if allowed).
+            NSString *mirror = sha.length > 0 && getPrefBool(@"general.download_mirror_fallback") ? ZMFMirrorURL(originalURL) : nil;
+            if (attempt < 2) retryURL = originalURL;
+            else if (attempt < 4 && mirror) retryURL = mirror;
+        }
+        if (retryURL) {
+            NSLog(@"[MCDL] %@ failed (%@ %ld); retrying from %@", name, error.domain ?: @"SHA1", (long)error.code, [NSURL URLWithString:retryURL].host);
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)((attempt + 1) * NSEC_PER_SEC)), dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+                if (self.progress.cancelled) return;
+                [[self zmf_downloadTask:retryURL originalURL:originalURL size:size sha:sha altName:altName toPath:path success:success attempt:attempt + 1 trackedProgress:progress] resume];
+            });
+            return;
+        }
+        if (error != nil) {
             [self finishDownloadWithError:error file:name];
-        } else if (![self checkSHA:sha forFile:path altName:altName]) {
+        } else if (shaFailed) {
             [self finishDownloadWithErrorString:[NSString stringWithFormat:@"Failed to verify file %@: SHA1 mismatch", path.lastPathComponent]];
         } else {
-            progress.totalUnitCount = progress.completedUnitCount;
+            if (progress) {
+                if (progress.totalUnitCount <= 0) progress.totalUnitCount = 1;
+                progress.completedUnitCount = progress.totalUnitCount;
+            }
             if (success) success();
         }
     }];
 
-    if (size && task) {
+    if (!isRetry && size && task) {
         [self addDownloadTaskToProgress:task size:size];
         [self.fileList addObject:name];
     }
@@ -308,6 +373,12 @@
 
 - (void)finishDownloadWithError:(NSError *)error file:(NSString *)file {
     NSString *errorStr = [NSString stringWithFormat:localize(@"launcher.mcl.error_download", NULL), file, error.localizedDescription];
+    // ZMF: say which server failed and how, so network problems can be told apart from app bugs.
+    NSURL *failingURL = error.userInfo[NSURLErrorFailingURLErrorKey];
+    errorStr = [errorStr stringByAppendingFormat:@"\n\n(%@ error %ld%@, after retries%@.) Check Wi-Fi, VPN, DNS filters or content blockers, then try again.",
+        error.domain, (long)error.code,
+        failingURL.host ? [@" from " stringByAppendingString:failingURL.host] : @"",
+        getPrefBool(@"general.download_mirror_fallback") ? @" and the verified mirror" : @""];
     NSLog(@"[MCDL] Error: %@ %@", errorStr, NSThread.callStackSymbols);
     [self finishDownloadWithErrorString:errorStr];
 }

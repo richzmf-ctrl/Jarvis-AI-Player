@@ -38,13 +38,13 @@ jobs:
         if: hashFiles('settings.gradle') != ''
         uses: gradle/actions/setup-gradle@v5
 
-      - name: Fetch Minecraft 26.4 client jar for tests (not redistributed)
+      - name: Fetch Minecraft 26.4.1 client jar for tests (not redistributed)
         if: hashFiles('settings.gradle') != ''
         run: |
           python3 - <<'PY'
           import json, urllib.request, os
           m = json.load(urllib.request.urlopen("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"))
-          v = next(x for x in m["versions"] if x["id"] == "26.4")
+          v = next(x for x in m["versions"] if x["id"] == "26.4.1")
           meta = json.load(urllib.request.urlopen(v["url"]))
           os.makedirs("/tmp/mc", exist_ok=True)
           urllib.request.urlretrieve(meta["downloads"]["client"]["url"], "/tmp/mc/client.jar")

@@ -96,7 +96,10 @@
         NSDictionary *general = @{
             @"game_directory": @"default",
             @"hidden_sidebar": @(realUIIdiom == UIUserInterfaceIdiomPhone),
-            @"appicon": @"AppIcon-Light"
+            @"appicon": @"AppIcon-Light",
+            // ZMF: if Mojang's servers fail (TLS/connection errors), retry and then fall back to a
+            // public mirror. Every file is still verified against Mojang's SHA-1 before use.
+            @"download_mirror_fallback": @YES
         };
         [defaults[@"general"] addEntriesFromDictionary:general];
 

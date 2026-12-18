@@ -1,6 +1,8 @@
 #import "ZMFDashboardViewController.h"
 #import "ZMFBridge.h"
 #import "PLProfiles.h"
+#import "utils.h"
+#import "LauncherPreferences.h"
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
 #define ZMF_RED   [UIColor colorWithRed:0.69 green:0.07 blue:0.07 alpha:1]
@@ -67,6 +69,13 @@ static NSString *const kTabTitles[] = {
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.view.backgroundColor = ZMF_NAVY;
+    // First open: set up the Marvel AI profile automatically (Fabric + Fabric API + runtime).
+    if (![ZMFBridge isMarvelAISetUp]) {
+        [ZMFBridge setupMarvelAIWithCompletion:^(BOOL ok, NSString *summary) {
+            NSLog(@"[ZMF] Automatic setup %@:\n%@", ok ? @"done" : @"incomplete", summary);
+            [self rebuildSections];
+        }];
+    }
     self.overrideUserInterfaceStyle = UIUserInterfaceStyleDark;
 
     UILabel *title = [UILabel new];
@@ -74,7 +83,7 @@ static NSString *const kTabTitles[] = {
     title.font = [UIFont systemFontOfSize:22 weight:UIFontWeightHeavy];
     title.textColor = ZMF_GOLD;
     UILabel *subtitle = [UILabel new];
-    subtitle.text = @"AVENGERS ASSEMBLE  ·  V0.1.0  ·  ZMF Technologies";
+    subtitle.text = @"AVENGERS EVOLVED  ·  V0.1.1  ·  ZMF Technologies";
     subtitle.font = [UIFont systemFontOfSize:12 weight:UIFontWeightSemibold];
     subtitle.textColor = UIColor.lightGrayColor;
     self.liveLabel = [UILabel new];
@@ -233,10 +242,33 @@ static NSString *const kTabTitles[] = {
     BOOL fabric = [version rangeOfString:@"fabric" options:NSCaseInsensitiveSearch].location != NSNotFound;
     NSArray *mods = [ZMFBridge installedMods];
     BOOL aiMod = NO, api = NO;
-    for (NSString *m in mods) { if ([m.lowercaseString hasPrefix:@"zmf-livingplayer-ai"]) aiMod = YES; if ([m hasPrefix:@"fabric-api"]) api = YES; }
-    [p.rows addObject:[ZMFRow title:@"Fabric loader" detail:fabric ? @"Yes" : @"No - install Fabric for 26.4 (Profiles > + > Fabric)" action:nil]];
-    [p.rows addObject:[ZMFRow title:@"ZMF LivingPlayer AI mod" detail:aiMod ? @"Installed" : ([ZMFBridge bundledModPath] ? @"Installed automatically at launch" : @"Not bundled in this build") action:nil]];
-    [p.rows addObject:[ZMFRow title:@"Fabric API" detail:api ? @"Installed" : @"Missing - get it in Mod Manager" action:nil]];
+    for (NSString *m in mods) { NSString *l = m.lowercaseString; if ([l hasPrefix:@"zmf-livingplayer-ai"] || [l hasPrefix:@"zmf-marvel-runtime"]) aiMod = YES; if ([m hasPrefix:@"fabric-api"]) api = YES; }
+    ZMFRow *setup = [ZMFRow title:(fabric && aiMod && api) ? @"Marvel AI is set up ✓ (tap to repair/update)" : @"ONE-TAP SETUP: Minecraft 26.4.1 + Fabric + Marvel Runtime"
+        detail:@"Creates the \"Marvel AI\" profile, downloads Fabric loader + Fabric API and installs the runtime. Minecraft itself downloads from Mojang when you tap Play." action:^{
+        [self toast:@"Setting up Marvel AI…"];
+        [ZMFBridge setupMarvelAIWithCompletion:^(BOOL ok, NSString *summary) {
+            UIAlertController *a = [UIAlertController alertControllerWithTitle:ok ? @"Marvel AI is ready" : @"Setup incomplete" message:summary preferredStyle:UIAlertControllerStyleAlert];
+            [a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+            [self dismissViewControllerAnimated:NO completion:nil];
+            [self presentViewController:a animated:YES completion:nil];
+            [self rebuildSections];
+        }];
+    }];
+    setup.color = ZMF_GOLD;
+    [p.rows insertObject:setup atIndex:0];
+    [p.rows addObject:[ZMFRow title:@"Fabric loader" detail:fabric ? @"Yes" : @"No - use One-tap setup above" action:nil]];
+    [p.rows addObject:[ZMFRow title:@"ZMF Marvel Runtime" detail:aiMod ? @"Installed" : ([ZMFBridge bundledModPath] ? @"Installed automatically at launch" : @"Not bundled in this build") action:nil]];
+    [p.rows addObject:[ZMFRow title:@"Fabric API" detail:api ? @"Installed" : @"Missing - use One-tap setup above" action:nil]];
+    BOOL jit = isJITEnabled(false);
+    BOOL troll = getEntitlementValue(@"jb.pmap_cs.custom_trust");
+    BOOL stik = [UIApplication.sharedApplication canOpenURL:[NSURL URLWithString:@"stikjit://"]];
+    BOOL side = [UIApplication.sharedApplication canOpenURL:[NSURL URLWithString:@"sidestore://"]];
+    NSString *jitDetail = jit ? @"Enabled for this session" :
+        troll ? @"TrollStore: enabled automatically when you tap Play" :
+        stik ? @"StikDebug found: enabled automatically when you tap Play (a few seconds)" :
+        side ? @"SideStore found: it opens when you tap Play" :
+        @"No JIT helper found. iOS does not let apps enable JIT for themselves: install StikDebug once (see INSTALLATION.md), then it is automatic.";
+    [p.rows addObject:[ZMFRow title:@"JIT" detail:jitDetail action:nil]];
     ZMFRow *play = [ZMFRow title:@"Open launcher to Play" detail:@"Uses your Microsoft account and owned copy of Minecraft" action:^{
         UIViewController *menu = [(UINavigationController *)self.splitViewController.viewControllers.firstObject viewControllers].firstObject;
         if ([menu respondsToSelector:@selector(tableView:didSelectRowAtIndexPath:)])
@@ -426,21 +458,21 @@ static NSString *const kTabTitles[] = {
     if (inst.rows.count == 0) [inst.rows addObject:[ZMFRow title:@"No mods installed" detail:nil action:nil]];
     inst.footer = @"ModDNA rebuilds the equipment database automatically when this list changes.";
     ZMFSection *act = [ZMFSection header:@"Install"];
-    [act.rows addObject:[ZMFRow title:@"Install ZMF LivingPlayer AI into this profile" detail:nil action:^{
+    [act.rows addObject:[ZMFRow title:@"Install ZMF Marvel Runtime into this profile" detail:nil action:^{
         NSString *r = [ZMFBridge installBundledModIntoGameDir:[ZMFBridge currentGameDirectory] versionId:nil];
         [self toast:r ?: @"Already up to date"]; [self rebuildSections];
     }]];
-    [act.rows addObject:[ZMFRow title:@"Download Fabric API for 26.4 (Modrinth)" detail:nil action:^{ [self downloadFabricApi]; }]];
+    [act.rows addObject:[ZMFRow title:@"Download Fabric API for 26.4.1 (Modrinth)" detail:nil action:^{ [self downloadFabricApi]; }]];
     return @[inst, act];
 }
 
 - (void)downloadFabricApi {
-    NSString *q = @"https://api.modrinth.com/v2/project/fabric-api/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%2226.4%22%5D";
+    NSString *q = @"https://api.modrinth.com/v2/project/fabric-api/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%2226.4.1%22%5D";
     [self toast:@"Contacting Modrinth…"];
     [[NSURLSession.sharedSession dataTaskWithURL:[NSURL URLWithString:q] completionHandler:^(NSData *data, NSURLResponse *resp, NSError *err) {
         NSArray *versions = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
         NSDictionary *file = [versions isKindOfClass:NSArray.class] && versions.count ? [versions.firstObject[@"files"] firstObject] : nil;
-        if (!file) { dispatch_async(dispatch_get_main_queue(), ^{ [self toast:@"No Fabric API build for 26.4 found"]; }); return; }
+        if (!file) { dispatch_async(dispatch_get_main_queue(), ^{ [self toast:@"No Fabric API build for 26.4.1 found"]; }); return; }
         [[NSURLSession.sharedSession downloadTaskWithURL:[NSURL URLWithString:file[@"url"]] completionHandler:^(NSURL *loc, NSURLResponse *r2, NSError *e2) {
             NSString *mods = [[ZMFBridge currentGameDirectory] stringByAppendingPathComponent:@"mods"];
             [NSFileManager.defaultManager createDirectoryAtPath:mods withIntermediateDirectories:YES attributes:nil error:nil];
