@@ -75,7 +75,8 @@ public final class ObtainTask extends Task {
     private Task toTask(Agent a, PlanStep st, int targetCount) {
         RecipeRecord r = st.recipeId == null ? null : a.rt.kb().recipe(st.recipeId);
         return switch (st.type) {
-            case GATHER -> st.rule == null ? null : new GatherTask(st.rule, st.item, targetCount);
+            // Interchangeable materials only for recipe ingredients; the requested item itself must be exact.
+            case GATHER -> st.rule == null ? null : new GatherTask(st.rule, st.item, targetCount, !st.item.equals(item));
             case CRAFT -> r == null ? null : new CraftTask(r, Integer.parseInt(st.args.getOrDefault("times", "1")));
             case SMELT -> r == null ? null : new FurnaceTask(r, st.count, st.fuel, st.fuelCount);
             case SMITH -> r == null ? null : new SmithTask(r, Math.max(1, st.count / Math.max(1, r.count)));

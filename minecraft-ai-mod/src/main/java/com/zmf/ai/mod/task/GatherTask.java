@@ -37,7 +37,10 @@ public final class GatherTask extends Task {
     /** Tags whose members are interchangeable for planning purposes (the planner re-plans after each step). */
     static final Set<String> INTERCHANGEABLE = Set.of("minecraft:logs", "minecraft:stone_tool_materials", "minecraft:stone_crafting_materials");
 
-    public GatherTask(GatherRule rule, String item, int target) { this.rule = rule; this.item = item; this.target = target; }
+    private final boolean allowFamily;
+
+    public GatherTask(GatherRule rule, String item, int target) { this(rule, item, target, true); }
+    public GatherTask(GatherRule rule, String item, int target, boolean allowFamily) { this.rule = rule; this.item = item; this.target = target; this.allowFamily = allowFamily; }
 
     @Override public String describe() { return "Gather " + item.replace("minecraft:", "").replace('_', ' ') + " (" + rule.method.name().toLowerCase() + ")" + (sub != null ? " > " + sub.describe() : ""); }
 
@@ -94,7 +97,7 @@ public final class GatherTask extends Task {
     private void initFamily(Agent a) {
         family = new HashSet<>(Set.of(item));
         var rec = a.rt.kb().item(item);
-        if (rec != null && rule.method == GatherRule.Method.MINE) {
+        if (allowFamily && rec != null && rule.method == GatherRule.Method.MINE) {
             for (String tag : rec.tags) {
                 if (!INTERCHANGEABLE.contains(tag)) continue;
                 for (var other : a.rt.kb().items()) {
