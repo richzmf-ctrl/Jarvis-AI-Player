@@ -38,6 +38,7 @@ The runtime jar contains both sides. In single-player everything runs in your ga
 * AI players: iron tools, armour, smelting, farming replant, enchanting, Nether/End travel.
 * A local language model. Chat uses fixed, validated intents, and nothing generated is ever executed.
 * Multiplayer was not tested with a second client in this build.
+* LivingPlayer AI driving *your* player on 26.4.1: in the recorded regression run, finding food at night (T07: killed by mobs, respawned, no food found in 6 minutes) and the starter base (T09: 81 of 84 blocks, then timed out) failed. The other 9 V0.1.0 tests passed. See TEST-REPORT.md.
 
 ## Platform limits
 * JIT: iOS does not let an app enable JIT for itself. The launcher requests it automatically from TrollStore, StikDebug or SideStore when you tap Play (INSTALLATION.md). Without one of them the game is very slow.

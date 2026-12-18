@@ -247,7 +247,7 @@ public final class AutoTest {
             Path dir = mc.gameDirectory.toPath().resolve("zmf-autotest");
             Files.createDirectories(dir);
             JsonObject root = new JsonObject();
-            root.addProperty("minecraft", "26.4");
+            root.addProperty("minecraft", net.minecraft.SharedConstants.getCurrentVersion().name());
             root.addProperty("seed", seed);
             root.addProperty("renderer", "Mesa llvmpipe (software) under Xvfb");
             root.add("results", results);

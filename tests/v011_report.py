@@ -132,6 +132,13 @@ counts = {}
 for *_, s in rows:
     counts[s.split(" ")[0]] = counts.get(s.split(" ")[0], 0) + 1
 L += ["", "Totals: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items())), ""]
+reg = [r for r in (v010 or {}).get("results", []) if r["result"] != "PASS"]
+if reg:
+    L += ["**Regression failures in the V0.1.0 LivingPlayer suite** (the AI driving *your* player, re-run on 26.4.1). These are not part of the §31 list above, but they are real failures of this build:", ""]
+    for r in reg:
+        last = (r.get("finalStatus") or (r.get("activity") or [""])[0])
+        L.append(f"* {r['id']} {r['name']}: FAIL after {r.get('seconds', 0):.0f}s ({str(last)[:160]})")
+    L.append("")
 
 L += ["## The 30 powers, tested one by one (V10)", "",
       "Each power was activated by the server with an empty inventory. The check is what happened in the game: health lost by a zombie, the push or lift distance, attribute values, damage reduction, abilities or effects. Status: implemented = works as described; partial = works with the stated limitation (see POWER-GUIDE.md).", "",

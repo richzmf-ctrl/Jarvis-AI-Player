@@ -1,0 +1,292 @@
+{
+  "suite": "v011",
+  "minecraft": "26.4.1",
+  "seed": 4242,
+  "renderer": "Mesa llvmpipe (software) under Xvfb, Linux desktop JVM (not an iPhone)",
+  "results": [
+    {
+      "id": "V01",
+      "acceptance": "13",
+      "name": "Character Creator: a custom character validates, saves and reloads with its traits",
+      "invalidRejected": "Name must be 1-32 characters",
+      "reloaded": "Robin Vale (AI simulation) creativity\u003d0.8 relation\u003dsibling",
+      "result": "PASS",
+      "seconds": 0.05
+    },
+    {
+      "id": "V02",
+      "acceptance": "2, 3",
+      "name": "Create AI SMP (Avengers) through the menu request: five AI players exist at once",
+      "characters": "iron_man, captain_america, thor, hulk, black_widow",
+      "result": "PASS",
+      "seconds": 0.1,
+      "smpEvidence": {}
+    },
+    {
+      "id": "V03",
+      "acceptance": "12",
+      "name": "AI players answer chat with their real state and accept validated orders",
+      "repliedCount": "5",
+      "ironManOrder": "follow",
+      "result": "PASS",
+      "seconds": 10.0,
+      "smpEvidence": {}
+    },
+    {
+      "id": "V04",
+      "acceptance": "17, 18",
+      "name": "Ten hero presets switch instantly and progression is preserved",
+      "result": "PASS",
+      "seconds": 3.0,
+      "smpEvidence": {
+        "setup.hunger": "Hulk\u0027s food set to 8/20 with no food carried (t\u003d10s)"
+      }
+    },
+    {
+      "id": "V05",
+      "acceptance": "19",
+      "name": "RealitySKIN detects the real armor worn",
+      "setup": "server equipped iron helmet/chestplate/leggings and diamond boots",
+      "detected": "{HEAD\u003diron, CHEST\u003diron, LEGS\u003diron, FEET\u003ddiamond} overall\u003diron suit\u003dClassic Director coat",
+      "result": "PASS",
+      "seconds": 1.0,
+      "smpEvidence": {
+        "setup.hunger": "Hulk\u0027s food set to 8/20 with no food carried (t\u003d10s)"
+      }
+    },
+    {
+      "id": "V06",
+      "acceptance": "20, 21, 27",
+      "name": "Sacrifice Chamber: items are removed, Power Cores credited once, cinematic plays",
+      "setup": "server gave 16 oak logs",
+      "result": "PASS",
+      "seconds": 5.0,
+      "smpEvidence": {
+        "setup.hunger": "Hulk\u0027s food set to 8/20 with no food carried (t\u003d10s)"
+      }
+    },
+    {
+      "id": "V07",
+      "acceptance": "22",
+      "name": "XP Reactor deducts exactly the converted experience",
+      "setup": "server gave 300 XP points",
+      "result": "PASS",
+      "seconds": 2.0,
+      "smpEvidence": {
+        "setup.hunger": "Hulk\u0027s food set to 8/20 with no food carried (t\u003d10s)",
+        "8 find food": "20s Hulk ate 1 food item(s) it found"
+      }
+    },
+    {
+      "id": "V08",
+      "acceptance": "23",
+      "name": "Unlocking a power spends cores and is written to the universe save",
+      "result": "PASS",
+      "seconds": 2.0,
+      "smpEvidence": {
+        "setup.hunger": "Hulk\u0027s food set to 8/20 with no food carried (t\u003d10s)",
+        "8 find food": "20s Hulk ate 1 food item(s) it found"
+      }
+    },
+    {
+      "id": "V09",
+      "acceptance": "28, 17",
+      "name": "God Emperor Mode needs confirmation, then unlocks every implemented power; the 11th preset becomes selectable",
+      "withoutConfirm": "survival",
+      "result": "PASS",
+      "seconds": 6.0,
+      "smpEvidence": {
+        "setup.hunger": "Hulk\u0027s food set to 8/20 with no food carried (t\u003d10s)",
+        "8 find food": "20s Hulk ate 1 food item(s) it found",
+        "5 independent objectives": "25s {thor\u003d[exploring, Idle], black_widow\u003d[exploring, gathering wood, Idle], iron_man\u003d[exploring, Idle, following], captain_america\u003d[exploring, Idle], hulk\u003d[exploring, searching further for food, Idle, hunting, eating, looking for food]}"
+      }
+    },
+    {
+      "id": "V10",
+      "acceptance": "24, 25, 26, 27, 29",
+      "name": "Every power activated for real with an empty inventory (per-power results below)",
+      "setup": "flat stone test pad 48 blocks east; God Emperor sandbox with damage immunity, free flight and level limits off; inventory emptied; a slowed zombie target per power",
+      "powers": {
+        "repulsor": "PASS: target lost 18.00 health | activations +3, particles +85 | status implemented",
+        "fire": "PASS: target lost 11.88 health | activations +1, particles +103 | status implemented",
+        "ice": "PASS: target lost 10.88 health | activations +1, particles +179 | status implemented",
+        "water": "PASS: target lost 12.88 health | activations +1, particles +83 | status partial",
+        "chaos_magic": "PASS: target lost 14.94 health | activations +1, particles +108 | status implemented",
+        "unibeam": "PASS: target lost 13.94 health | activations +1, particles +154 | status implemented",
+        "energy_pulse": "PASS: target lost 9.88 health | activations +1, particles +126 | status implemented",
+        "lightning": "PASS: target lost 10.84 health | activations +1, particles +36 | status implemented",
+        "life_drain": "PASS: target lost 5.00 health, caster healed to 15.00 | activations +1, particles +71 | status implemented",
+        "reality_pulse": "PASS: target glowing and weakened, levitation true | activations +1, particles +158 | status partial",
+        "wind": "PASS: target pushed 4.21 blocks | activations +1, particles +58 | status implemented",
+        "telekinesis": "PASS: target lifted 1.64 blocks | activations +1, particles +35 | status partial",
+        "teleport": "PASS: moved 8.97 blocks | activations +1, particles +84 | status implemented",
+        "super_strength": "PASS: attack_damage \u003d 5.00 | activations +1, particles +10 | status implemented",
+        "super_speed": "PASS: movement_speed \u003d 0.16 | activations +1, particles +10 | status implemented",
+        "super_jump": "PASS: jump_strength \u003d 0.87 | activations +1, particles +10 | status implemented",
+        "gamma": "PASS: scale \u003d 1.60, max health 40.00 | activations +1, particles +48 | status partial",
+        "durability": "PASS: 8.0 damage reduced to 2.40 | activations +1, particles +10 | status implemented",
+        "energy_shield": "PASS: 10.0 damage reduced to 2.20 | activations +2, particles +51 | status implemented",
+        "mystic_shield": "PASS: 10.0 damage reduced to 2.50 | activations +2, particles +79 | status implemented",
+        "immortality": "PASS: 30 damage blocked | activations +2, particles +46 | status implemented",
+        "energy_absorption": "PASS: fire absorbed, energy 30.00 | activations +2, particles +34 | status implemented",
+        "regeneration": "PASS: health 10 -\u003e 12.00 in 3.5s with food below the natural-regen level | activations +3, particles +50 | status implemented",
+        "water_breathing": "PASS: water breathing effect active | activations +1, particles +10 | status implemented",
+        "invisibility": "PASS: player invisible | activations +1, particles +16 | status implemented",
+        "flight": "PASS: may fly, flying speed 0.05 | activations +1, particles +28 | status implemented",
+        "cosmic_flight": "PASS: may fly, flying speed 0.1 | activations +1, particles +26 | status implemented",
+        "magic_flight": "PASS: may fly, flying speed 0.075 | activations +1, particles +28 | status implemented",
+        "water_walking": "PASS: enabled (movement is applied by the client; checked by the client harness) | activations +1, particles +10 | status partial",
+        "power_fusion": "PASS: plan [Repulsor Blast, Superhuman Flight (conflicts with Cosmic Flight, skipped), Cosmic Flight, Super Strength]; enabled [cosmic_flight, super_strength] | activations +0, particles +106 | status implemented"
+      },
+      "passed": "30/30",
+      "result": "PASS",
+      "seconds": 49.8,
+      "smpEvidence": {
+        "setup.hunger": "Hulk\u0027s food set to 8/20 with no food carried (t\u003d10s)",
+        "8 find food": "20s Hulk ate 1 food item(s) it found",
+        "5 independent objectives": "25s {thor\u003d[exploring, Idle], black_widow\u003d[exploring, gathering wood, Idle], iron_man\u003d[exploring, Idle, following], captain_america\u003d[exploring, Idle], hulk\u003d[exploring, searching further for food, Idle, hunting, eating, looking for food]}",
+        "11 recover from failed tasks": "39s iron_man failures\u003d2 recoveries\u003d0; captain_america failures\u003d3 recoveries\u003d0; thor failures\u003d3 recoveries\u003d0; hulk failures\u003d4 recoveries\u003d0; black_widow failures\u003d2 recoveries\u003d1; ",
+        "setup.zombie": "zombie spawned 3 blocks from Captain America (t\u003d60s)",
+        "10 fight hostile mobs": "66s zombie killed; kills iron_man\u003d7 captain_america\u003d1 thor\u003d0 hulk\u003d2 black_widow\u003d0 "
+      }
+    },
+    {
+      "id": "V11",
+      "acceptance": "partial: water_walking",
+      "name": "Water Walking keeps you on the water surface (client movement)",
+      "setup": "5x5 water pool next to the pad; baseline without the power first",
+      "baselineY": "70.00 (surface 71.00)",
+      "enable": "enabled",
+      "withPowerY": "70.12 (surface 70.00)",
+      "result": "PASS",
+      "seconds": 6.5,
+      "smpEvidence": {
+        "setup.hunger": "Hulk\u0027s food set to 8/20 with no food carried (t\u003d10s)",
+        "8 find food": "20s Hulk ate 1 food item(s) it found",
+        "5 independent objectives": "25s {thor\u003d[exploring, Idle], black_widow\u003d[exploring, gathering wood, Idle], iron_man\u003d[exploring, Idle, following], captain_america\u003d[exploring, Idle], hulk\u003d[exploring, searching further for food, Idle, hunting, eating, looking for food]}",
+        "11 recover from failed tasks": "39s iron_man failures\u003d2 recoveries\u003d0; captain_america failures\u003d3 recoveries\u003d0; thor failures\u003d3 recoveries\u003d0; hulk failures\u003d4 recoveries\u003d0; black_widow failures\u003d2 recoveries\u003d1; ",
+        "setup.zombie": "zombie spawned 3 blocks from Captain America (t\u003d60s)",
+        "10 fight hostile mobs": "66s zombie killed; kills iron_man\u003d7 captain_america\u003d1 thor\u003d0 hulk\u003d2 black_widow\u003d0 "
+      }
+    },
+    {
+      "id": "V12",
+      "acceptance": "33",
+      "name": "Performance presets change real workloads (particle budget, AI budget, render distance)",
+      "measured": "particles per energy pulse: 56 (Battery Saver budget) vs 315 (Hollywood Ultra); render distance 6 vs 16; AI planning interval 100 vs 20 ticks (was render distance 10)",
+      "result": "PASS",
+      "seconds": 0.5,
+      "smpEvidence": {
+        "setup.hunger": "Hulk\u0027s food set to 8/20 with no food carried (t\u003d10s)",
+        "8 find food": "20s Hulk ate 1 food item(s) it found",
+        "5 independent objectives": "25s {thor\u003d[exploring, Idle], black_widow\u003d[exploring, gathering wood, Idle], iron_man\u003d[exploring, Idle, following], captain_america\u003d[exploring, Idle], hulk\u003d[exploring, searching further for food, Idle, hunting, eating, looking for food]}",
+        "11 recover from failed tasks": "39s iron_man failures\u003d2 recoveries\u003d0; captain_america failures\u003d3 recoveries\u003d0; thor failures\u003d3 recoveries\u003d0; hulk failures\u003d4 recoveries\u003d0; black_widow failures\u003d2 recoveries\u003d1; ",
+        "setup.zombie": "zombie spawned 3 blocks from Captain America (t\u003d60s)",
+        "10 fight hostile mobs": "66s zombie killed; kills iron_man\u003d7 captain_america\u003d1 thor\u003d0 hulk\u003d2 black_widow\u003d0 "
+      }
+    },
+    {
+      "id": "V13",
+      "acceptance": "4-11",
+      "name": "AI SMP life: independent objectives, gathering, crafting, food, shelter, combat, recovery, separate inventories",
+      "progress@60s": "{setup.hunger\u003dHulk\u0027s food set to 8/20 with no food carried (t\u003d10s), 8 find food\u003d20s Hulk ate 1 food item(s) it found, 5 independent objectives\u003d25s {thor\u003d[exploring, Idle], black_widow\u003d[exploring, gathering wood, Idle], iron_man\u003d[exploring, Idle, following], captain_america\u003d[exploring, Idle], hulk\u003d[exploring, searching further for food, Idle, hunting, eating, looking for food]}, 11 recover from failed tasks\u003d39s iron_man failures\u003d2 recoveries\u003d0; captain_america failures\u003d3 recoveries\u003d0; thor failures\u003d3 recoveries\u003d0; hulk failures\u003d4 recoveries\u003d0; black_widow failures\u003d2 recoveries\u003d1; , setup.zombie\u003dzombie spawned 3 blocks from Captain America (t\u003d60s), 10 fight hostile mobs\u003d66s zombie killed; kills iron_man\u003d7 captain_america\u003d1 thor\u003d0 hulk\u003d2 black_widow\u003d0 , 6 gather resources\u003d89s mined\u003diron_man\u003d3 captain_america\u003d0 thor\u003d1 hulk\u003d0 black_widow\u003d14 , 4 independent inventories\u003d90s 4 distinct inventories, 7 craft tools\u003d93s iron_man\u003d[crafting_table, stick, wooden_pickaxe, wooden_axe] captain_america\u003d[] thor\u003d[] hulk\u003d[] black_widow\u003d[crafting_table, stick, wooden_pickaxe, wooden_axe] } | iron_man: gathering wood (0/14 logs) | captain_america: exploring | thor: gathering wood (0/15 logs) | hulk: looking for food | black_widow: mining stone (0/5)",
+      "performance": "11 samples: server tick avg 7.96 ms (max 9.82 ms, budget 50 ms); client 19 fps avg; JVM heap used avg 728 MB (max 855 MB, limit 3072 MB)",
+      "result": "PASS",
+      "seconds": 114.7,
+      "smpEvidence": {
+        "setup.hunger": "Hulk\u0027s food set to 8/20 with no food carried (t\u003d10s)",
+        "8 find food": "20s Hulk ate 1 food item(s) it found",
+        "5 independent objectives": "25s {thor\u003d[exploring, Idle], black_widow\u003d[exploring, gathering wood, Idle], iron_man\u003d[exploring, Idle, following], captain_america\u003d[exploring, Idle], hulk\u003d[exploring, searching further for food, Idle, hunting, eating, looking for food]}",
+        "11 recover from failed tasks": "39s iron_man failures\u003d2 recoveries\u003d0; captain_america failures\u003d3 recoveries\u003d0; thor failures\u003d3 recoveries\u003d0; hulk failures\u003d4 recoveries\u003d0; black_widow failures\u003d2 recoveries\u003d1; ",
+        "setup.zombie": "zombie spawned 3 blocks from Captain America (t\u003d60s)",
+        "10 fight hostile mobs": "66s zombie killed; kills iron_man\u003d7 captain_america\u003d1 thor\u003d0 hulk\u003d2 black_widow\u003d0 ",
+        "6 gather resources": "89s mined\u003diron_man\u003d3 captain_america\u003d0 thor\u003d1 hulk\u003d0 black_widow\u003d14 ",
+        "4 independent inventories": "90s 4 distinct inventories",
+        "7 craft tools": "93s iron_man\u003d[crafting_table, stick, wooden_pickaxe, wooden_axe] captain_america\u003d[] thor\u003d[] hulk\u003d[] black_widow\u003d[crafting_table, stick, wooden_pickaxe, wooden_axe] ",
+        "9 build shelter": "200s Black Widow home -17 64 -102"
+      }
+    },
+    {
+      "id": "V14",
+      "acceptance": "30",
+      "name": "Universe History contains the real events of this session",
+      "types": "[mode, unlock, build, universe, xp, craft, sacrifice, join, switch]",
+      "result": "PASS",
+      "seconds": 0.05,
+      "smpEvidence": {
+        "setup.hunger": "Hulk\u0027s food set to 8/20 with no food carried (t\u003d10s)",
+        "8 find food": "20s Hulk ate 1 food item(s) it found",
+        "5 independent objectives": "25s {thor\u003d[exploring, Idle], black_widow\u003d[exploring, gathering wood, Idle], iron_man\u003d[exploring, Idle, following], captain_america\u003d[exploring, Idle], hulk\u003d[exploring, searching further for food, Idle, hunting, eating, looking for food]}",
+        "11 recover from failed tasks": "39s iron_man failures\u003d2 recoveries\u003d0; captain_america failures\u003d3 recoveries\u003d0; thor failures\u003d3 recoveries\u003d0; hulk failures\u003d4 recoveries\u003d0; black_widow failures\u003d2 recoveries\u003d1; ",
+        "setup.zombie": "zombie spawned 3 blocks from Captain America (t\u003d60s)",
+        "10 fight hostile mobs": "66s zombie killed; kills iron_man\u003d7 captain_america\u003d1 thor\u003d0 hulk\u003d2 black_widow\u003d0 ",
+        "6 gather resources": "89s mined\u003diron_man\u003d3 captain_america\u003d0 thor\u003d1 hulk\u003d0 black_widow\u003d14 ",
+        "4 independent inventories": "90s 4 distinct inventories",
+        "7 craft tools": "93s iron_man\u003d[crafting_table, stick, wooden_pickaxe, wooden_axe] captain_america\u003d[] thor\u003d[] hulk\u003d[] black_widow\u003d[crafting_table, stick, wooden_pickaxe, wooden_axe] ",
+        "9 build shelter": "200s Black Widow home -17 64 -102"
+      }
+    },
+    {
+      "id": "V15",
+      "acceptance": "31",
+      "name": "Character Collection persists on disk across universes",
+      "collection": "[robin_vale-test, iron_man, captain_america, thor, hulk, black_widow]",
+      "result": "PASS",
+      "seconds": 0.05,
+      "smpEvidence": {
+        "setup.hunger": "Hulk\u0027s food set to 8/20 with no food carried (t\u003d10s)",
+        "8 find food": "20s Hulk ate 1 food item(s) it found",
+        "5 independent objectives": "25s {thor\u003d[exploring, Idle], black_widow\u003d[exploring, gathering wood, Idle], iron_man\u003d[exploring, Idle, following], captain_america\u003d[exploring, Idle], hulk\u003d[exploring, searching further for food, Idle, hunting, eating, looking for food]}",
+        "11 recover from failed tasks": "39s iron_man failures\u003d2 recoveries\u003d0; captain_america failures\u003d3 recoveries\u003d0; thor failures\u003d3 recoveries\u003d0; hulk failures\u003d4 recoveries\u003d0; black_widow failures\u003d2 recoveries\u003d1; ",
+        "setup.zombie": "zombie spawned 3 blocks from Captain America (t\u003d60s)",
+        "10 fight hostile mobs": "66s zombie killed; kills iron_man\u003d7 captain_america\u003d1 thor\u003d0 hulk\u003d2 black_widow\u003d0 ",
+        "6 gather resources": "89s mined\u003diron_man\u003d3 captain_america\u003d0 thor\u003d1 hulk\u003d0 black_widow\u003d14 ",
+        "4 independent inventories": "90s 4 distinct inventories",
+        "7 craft tools": "93s iron_man\u003d[crafting_table, stick, wooden_pickaxe, wooden_axe] captain_america\u003d[] thor\u003d[] hulk\u003d[] black_widow\u003d[crafting_table, stick, wooden_pickaxe, wooden_axe] ",
+        "9 build shelter": "200s Black Widow home -17 64 -102"
+      }
+    },
+    {
+      "id": "V16",
+      "acceptance": "14, 32, 23",
+      "name": "Closing and reopening the universe restores AI players, inventories, relationships and unlocks",
+      "before": "{iron_man.inventory\u003d{hand:minecraft:wooden_pickaxe\u003d1, minecraft:cobblestone\u003d5, minecraft:wooden_axe\u003d1}, iron_man.relationships\u003d{black_widow\u003d250, captain_america\u003d250, hulk\u003d250, player-3959aa12-3a9d-3fc4-84ad-d0d3c7c6550b\u003d145, thor\u003d250}, captain_america.inventory\u003d{minecraft:spruce_log\u003d1, minecraft:stick\u003d3, minecraft:wooden_axe\u003d1, minecraft:wooden_pickaxe\u003d1, minecraft:wooden_sword\u003d1}, captain_america.relationships\u003d{black_widow\u003d250, hulk\u003d250, iron_man\u003d250, player-3959aa12-3a9d-3fc4-84ad-d0d3c7c6550b\u003d244, thor\u003d250}, thor.inventory\u003d{hand:minecraft:wooden_axe\u003d1, minecraft:dirt\u003d1, minecraft:spruce_log\u003d8, minecraft:stick\u003d3, minecraft:wooden_pickaxe\u003d1, minecraft:wooden_sword\u003d1}, thor.relationships\u003d{black_widow\u003d250, captain_america\u003d250, hulk\u003d250, iron_man\u003d250, player-3959aa12-3a9d-3fc4-84ad-d0d3c7c6550b\u003d205}, hulk.inventory\u003d{}, hulk.relationships\u003d{black_widow\u003d250, captain_america\u003d250, iron_man\u003d250, player-3959aa12-3a9d-3fc4-84ad-d0d3c7c6550b\u003d205, thor\u003d250}, black_widow.inventory\u003d{hand:minecraft:wooden_axe\u003d1, minecraft:spruce_log\u003d1, minecraft:spruce_planks\u003d1, minecraft:stick\u003d3, minecraft:sugar_cane\u003d2, minecraft:wooden_pickaxe\u003d1, minecraft:wooden_sword\u003d1}, black_widow.relationships\u003d{captain_america\u003d250, hulk\u003d250, iron_man\u003d250, player-3959aa12-3a9d-3fc4-84ad-d0d3c7c6550b\u003d205, thor\u003d250}, player.unlocked\u003d[chaos_magic, cosmic_flight, durability, energy_absorption, energy_pulse, energy_shield, fire, flight, gamma, ice, immortality, invisibility, life_drain, lightning, magic_flight, mystic_shield, power_fusion, reality_pulse, regeneration, repulsor, super_jump, super_speed, super_strength, telekinesis, teleport, unibeam, water, water_breathing, water_walking, wind]}",
+      "reopen": "zmf-v011-1797570196351",
+      "after": "{iron_man.inventory\u003d{hand:minecraft:wooden_pickaxe\u003d1, minecraft:cobblestone\u003d5, minecraft:wooden_axe\u003d1}, iron_man.relationships\u003d{black_widow\u003d250, captain_america\u003d250, hulk\u003d250, player-3959aa12-3a9d-3fc4-84ad-d0d3c7c6550b\u003d145, thor\u003d250}, black_widow.inventory\u003d{hand:minecraft:wooden_axe\u003d1, minecraft:spruce_log\u003d1, minecraft:spruce_planks\u003d1, minecraft:stick\u003d3, minecraft:sugar_cane\u003d2, minecraft:wooden_pickaxe\u003d1, minecraft:wooden_sword\u003d1}, black_widow.relationships\u003d{captain_america\u003d250, hulk\u003d250, iron_man\u003d250, player-3959aa12-3a9d-3fc4-84ad-d0d3c7c6550b\u003d205, thor\u003d250}, captain_america.inventory\u003d{minecraft:spruce_log\u003d1, minecraft:stick\u003d3, minecraft:wooden_axe\u003d1, minecraft:wooden_pickaxe\u003d1, minecraft:wooden_sword\u003d1}, captain_america.relationships\u003d{black_widow\u003d250, hulk\u003d250, iron_man\u003d250, player-3959aa12-3a9d-3fc4-84ad-d0d3c7c6550b\u003d244, thor\u003d250}, hulk.inventory\u003d{}, hulk.relationships\u003d{black_widow\u003d250, captain_america\u003d250, iron_man\u003d250, player-3959aa12-3a9d-3fc4-84ad-d0d3c7c6550b\u003d205, thor\u003d250}, thor.inventory\u003d{hand:minecraft:wooden_axe\u003d1, minecraft:dirt\u003d1, minecraft:spruce_log\u003d8, minecraft:stick\u003d3, minecraft:wooden_pickaxe\u003d1, minecraft:wooden_sword\u003d1}, thor.relationships\u003d{black_widow\u003d250, captain_america\u003d250, hulk\u003d250, iron_man\u003d250, player-3959aa12-3a9d-3fc4-84ad-d0d3c7c6550b\u003d205}, player.unlocked\u003d[chaos_magic, cosmic_flight, durability, energy_absorption, energy_pulse, energy_shield, fire, flight, gamma, ice, immortality, invisibility, life_drain, lightning, magic_flight, mystic_shield, power_fusion, reality_pulse, regeneration, repulsor, super_jump, super_speed, super_strength, telekinesis, teleport, unibeam, water, water_breathing, water_walking, wind]}",
+      "matching": "11/11",
+      "result": "PASS",
+      "seconds": 2.5,
+      "smpEvidence": {
+        "setup.hunger": "Hulk\u0027s food set to 8/20 with no food carried (t\u003d10s)",
+        "8 find food": "20s Hulk ate 1 food item(s) it found",
+        "5 independent objectives": "25s {thor\u003d[exploring, Idle], black_widow\u003d[exploring, gathering wood, Idle], iron_man\u003d[exploring, Idle, following], captain_america\u003d[exploring, Idle], hulk\u003d[exploring, searching further for food, Idle, hunting, eating, looking for food]}",
+        "11 recover from failed tasks": "39s iron_man failures\u003d2 recoveries\u003d0; captain_america failures\u003d3 recoveries\u003d0; thor failures\u003d3 recoveries\u003d0; hulk failures\u003d4 recoveries\u003d0; black_widow failures\u003d2 recoveries\u003d1; ",
+        "setup.zombie": "zombie spawned 3 blocks from Captain America (t\u003d60s)",
+        "10 fight hostile mobs": "66s zombie killed; kills iron_man\u003d7 captain_america\u003d1 thor\u003d0 hulk\u003d2 black_widow\u003d0 ",
+        "6 gather resources": "89s mined\u003diron_man\u003d3 captain_america\u003d0 thor\u003d1 hulk\u003d0 black_widow\u003d14 ",
+        "4 independent inventories": "90s 4 distinct inventories",
+        "7 craft tools": "93s iron_man\u003d[crafting_table, stick, wooden_pickaxe, wooden_axe] captain_america\u003d[] thor\u003d[] hulk\u003d[] black_widow\u003d[crafting_table, stick, wooden_pickaxe, wooden_axe] ",
+        "9 build shelter": "200s Black Widow home -17 64 -102"
+      }
+    },
+    {
+      "id": "V17",
+      "acceptance": "13",
+      "name": "Dismiss the SMP (profiles archived, never deleted) and start Friends and Family with the created character",
+      "result": "PASS",
+      "seconds": 5.0,
+      "smpEvidence": {
+        "setup.hunger": "Hulk\u0027s food set to 8/20 with no food carried (t\u003d10s)",
+        "8 find food": "20s Hulk ate 1 food item(s) it found",
+        "5 independent objectives": "25s {thor\u003d[exploring, Idle], black_widow\u003d[exploring, gathering wood, Idle], iron_man\u003d[exploring, Idle, following], captain_america\u003d[exploring, Idle], hulk\u003d[exploring, searching further for food, Idle, hunting, eating, looking for food]}",
+        "11 recover from failed tasks": "39s iron_man failures\u003d2 recoveries\u003d0; captain_america failures\u003d3 recoveries\u003d0; thor failures\u003d3 recoveries\u003d0; hulk failures\u003d4 recoveries\u003d0; black_widow failures\u003d2 recoveries\u003d1; ",
+        "setup.zombie": "zombie spawned 3 blocks from Captain America (t\u003d60s)",
+        "10 fight hostile mobs": "66s zombie killed; kills iron_man\u003d7 captain_america\u003d1 thor\u003d0 hulk\u003d2 black_widow\u003d0 ",
+        "6 gather resources": "89s mined\u003diron_man\u003d3 captain_america\u003d0 thor\u003d1 hulk\u003d0 black_widow\u003d14 ",
+        "4 independent inventories": "90s 4 distinct inventories",
+        "7 craft tools": "93s iron_man\u003d[crafting_table, stick, wooden_pickaxe, wooden_axe] captain_america\u003d[] thor\u003d[] hulk\u003d[] black_widow\u003d[crafting_table, stick, wooden_pickaxe, wooden_axe] ",
+        "9 build shelter": "200s Black Widow home -17 64 -102"
+      }
+    }
+  ]
+}

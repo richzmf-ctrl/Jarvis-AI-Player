@@ -525,7 +525,7 @@ public final class MarvelAutoTest {
             Files.createDirectories(dir);
             JsonObject root = new JsonObject();
             root.addProperty("suite", "v011");
-            root.addProperty("minecraft", "26.4.1");
+            root.addProperty("minecraft", net.minecraft.SharedConstants.getCurrentVersion().name());
             root.addProperty("seed", seed);
             root.addProperty("renderer", "Mesa llvmpipe (software) under Xvfb, Linux desktop JVM (not an iPhone)");
             root.add("results", results);
