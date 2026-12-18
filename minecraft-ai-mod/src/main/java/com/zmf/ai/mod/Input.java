@@ -71,11 +71,13 @@ public final class Input {
     /** True if the user is physically holding a movement key (keyboard or the launcher's touch controls). */
     public boolean userMovementKeyHeld() {
         var o = mc.options;
-        for (KeyMapping k : List.of(o.keyUp, o.keyDown, o.keyLeft, o.keyRight, o.keyJump)) {
-            InputConstants.Key key = KeyMappingHelper.getBoundKeyOf(k);
-            if (key.getType() == InputConstants.Type.KEYBOARD && key.getValue() > 0 && InputConstants.isKeyDown(key.getValue())) return true;
-        }
+        for (KeyMapping k : List.of(o.keyUp, o.keyDown, o.keyLeft, o.keyRight, o.keyJump)) if (physicallyHeld(k)) return true;
         return false;
+    }
+
+    public static boolean physicallyHeld(KeyMapping k) {
+        InputConstants.Key key = KeyMappingHelper.getBoundKeyOf(k);
+        return key.getType() == InputConstants.Type.KEYBOARD && key.getValue() > 0 && InputConstants.isKeyDown(key.getValue());
     }
 
     /** Apply the requested state to the key mappings. Called once per client tick while the AI drives. */
@@ -98,7 +100,9 @@ public final class Input {
         clearAll();
         if (!active) return;
         var o = mc.options;
-        for (KeyMapping k : List.of(o.keyUp, o.keyDown, o.keyLeft, o.keyRight, o.keyJump, o.keyShift, o.keySprint, o.keyAttack, o.keyUse)) k.setDown(false);
+        // Release what the AI pressed, but keep any key the user is physically holding right now
+        // (otherwise a takeover would swallow the user's own key press).
+        for (KeyMapping k : List.of(o.keyUp, o.keyDown, o.keyLeft, o.keyRight, o.keyJump, o.keyShift, o.keySprint, o.keyAttack, o.keyUse)) k.setDown(physicallyHeld(k));
         if (mc.gameMode != null && mc.player != null) {
             if (mc.player.isUsingItem()) mc.gameMode.releaseUsingItem(mc.player);
             if (mc.gameMode.isDestroying()) mc.gameMode.stopDestroyBlock();

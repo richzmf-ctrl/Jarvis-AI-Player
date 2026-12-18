@@ -57,21 +57,25 @@ public final class AutoTest {
         steps.add(new Step("T05", "Manual gameplay works with the mod installed (real keyboard input, AI in manual mode)", 20 * 20, () -> {
             rt.get().setMode(ControlMode.MANUAL);
             startPos = mc.player.position();
-            maxMoved = 0; keySeen = 0;
-            xdo("keydown", "w");
+            maxMoved = 0; keySeen = 0; physSeen = 0;
         }, (t, k) -> {
+            if (k == 2) xdo("keydown", "w");
+            if (k == 10) note("state", "screen=" + (mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName())
+                    + " paused=" + mc.isPaused() + " windowActive=" + mc.isWindowActive() + " mode=" + rt.get().mode());
             // W, then S, A, D for 1 s each (the player may be facing a wall after mining).
             String[] keys = {"w", "s", "a", "d"};
             int phase = k / 20;
             maxMoved = Math.max(maxMoved, mc.player.position().distanceTo(startPos));
             var o = mc.options;
+            if (k % 20 == 10 && (com.zmf.ai.mod.Input.physicallyHeld(o.keyUp) || com.zmf.ai.mod.Input.physicallyHeld(o.keyDown)
+                    || com.zmf.ai.mod.Input.physicallyHeld(o.keyLeft) || com.zmf.ai.mod.Input.physicallyHeld(o.keyRight))) physSeen++;
             if (k % 20 == 10 && (o.keyUp.isDown() || o.keyDown.isDown() || o.keyLeft.isDown() || o.keyRight.isDown())) keySeen++;
             if (k % 20 == 0 && k > 0) {
                 xdo("keyup", keys[phase - 1]);
                 if (phase < 4) xdo("keydown", keys[phase]);
             }
             if (k < 80) return null;
-            note("moved", String.format("max %.2f blocks from start; movement keys registered in %d/4 phases", maxMoved, keySeen));
+            note("moved", String.format("max %.2f blocks from start; key mappings down in %d/4 phases; physical key down in %d/4", maxMoved, keySeen, physSeen));
             note("aiDriving", String.valueOf(LivingPlayerMod.agent().input.active()));
             return maxMoved > 1.0 && keySeen == 4 && !LivingPlayerMod.agent().input.active();
         }));
@@ -149,7 +153,7 @@ public final class AutoTest {
 
     private net.minecraft.world.phys.Vec3 startPos;
     private double maxMoved;
-    private int keySeen;
+    private int keySeen, physSeen;
     private boolean aiWasDriving, pausedOnInput, resumed;
     private int foodStart;
 

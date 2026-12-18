@@ -17,6 +17,7 @@ public final class ExploreTask extends Task {
     private final Predicate<net.minecraft.world.level.block.state.BlockState> lookFor;
     private NavigateTask nav;
     private int legs;
+    private boolean climbTried;
     private double angle = Double.NaN;
     public BlockPos found;
 
@@ -33,6 +34,13 @@ public final class ExploreTask extends Task {
         }
         if (nav == null) {
             if (legs * 32 >= distance) return lookFor == null ? Status.SUCCESS : fail("not found within " + distance + " blocks");
+            if (!climbTried && TravelTask.underground(a)) {
+                // Underground (cave or a mine): get back to the surface first, digging/pillaring up.
+                climbTried = true;
+                a.rt.feed().log("explore", "Underground - climbing back to the surface first");
+                nav = TravelTask.toSurfaceNav(a);
+                return Status.RUNNING;
+            }
             if (Double.isNaN(angle)) angle = a.player().getRandom().nextDouble() * Math.PI * 2;
             else angle += (a.player().getRandom().nextDouble() - 0.5) * 0.8;
             BlockPos here = a.player().blockPosition();
@@ -46,6 +54,7 @@ public final class ExploreTask extends Task {
         if (s != Status.RUNNING) {
             nav.stop(a); nav = null;
             if (s == Status.FAILURE) angle += Math.PI / 2; // blocked: turn
+            else climbTried = false;
         }
         return Status.RUNNING;
     }

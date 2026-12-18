@@ -34,6 +34,8 @@ public final class BuildTask extends Task {
     private Task sub;
     private int skipped;
     private BlockPos origin;
+    private boolean climbed;
+    private int travelFailures;
 
     public BuildTask(Blueprint bp, int scale, String structureId, boolean markBase) {
         this.bp = bp; this.scale = Math.max(bp.minScale, Math.min(bp.maxScale, scale)); this.structureId = structureId; this.markBase = markBase;
@@ -47,18 +49,25 @@ public final class BuildTask extends Task {
 
     @Override
     protected Status run(Agent a) {
-        if (placements == null && !setup(a)) return Status.FAILURE;
+        if (placements == null && sub == null && !climbed && TravelTask.underground(a)) {
+            // Choose the site from the surface, not from inside a cave or mine.
+            climbed = true;
+            a.rt.feed().log("build", "Underground - climbing to the surface before choosing a site");
+            sub = TravelTask.toSurface(a);
+        }
+        if (placements == null && sub == null && !setup(a)) return Status.FAILURE;
         if (sub != null) {
             Status s = sub.tick(a);
             if (s == Status.RUNNING) return s;
             sub.stop(a);
             if (s == Status.FAILURE) {
                 if (sub instanceof ObtainWrapper) { Task t = sub; sub = null; return fail("could not gather materials: " + t.failure()); }
+                if (sub instanceof TravelTask t && placements != null) { sub = null; if (++travelFailures > 3) return fail("cannot get back to the build site: " + t.failure()); return Status.RUNNING; }
                 skipped++;
                 a.rt.feed().log("build", "Skipped placement: " + sub.failure());
                 if (skipped > Math.max(12, placements.size() / 4)) { sub = null; return fail("too many placements failed (" + skipped + ")"); }
             }
-            if (!(sub instanceof ObtainWrapper)) { index++; record.placementsDone = index; }
+            if (!(sub instanceof ObtainWrapper) && !(sub instanceof TravelTask)) { index++; record.placementsDone = index; }
             sub = null;
             return Status.RUNNING;
         }
@@ -96,6 +105,12 @@ public final class BuildTask extends Task {
             }
         }
         BlockPos at = origin.offset(p.dx(), p.dy(), p.dz());
+        // Back from gathering (e.g. deep in a mine): return to the site before placing anything.
+        BlockPos me = a.player().blockPosition();
+        if (me.getY() < origin.getY() - 3 || me.distSqr(at) > 24 * 24) {
+            sub = TravelTask.to(at.above(), 4, "the build site");
+            return Status.RUNNING;
+        }
         BlockState cur = a.level().getBlockState(at);
         if (p.isClear()) {
             if (cur.isAir() || !cur.getFluidState().isEmpty()) { index++; return Status.RUNNING; }
