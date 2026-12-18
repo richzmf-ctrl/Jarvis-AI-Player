@@ -1,0 +1,109 @@
+{
+ "schemaVersion": 1,
+ "effects": [
+  {
+   "num": 1,
+   "id": "strength",
+   "name": "Strength",
+   "effect": "minecraft:strength",
+   "cost": 2,
+   "maxAmplifier": 4
+  },
+  {
+   "num": 2,
+   "id": "speed",
+   "name": "Speed",
+   "effect": "minecraft:speed",
+   "cost": 2,
+   "maxAmplifier": 4
+  },
+  {
+   "num": 3,
+   "id": "resistance",
+   "name": "Resistance",
+   "effect": "minecraft:resistance",
+   "cost": 2,
+   "maxAmplifier": 4
+  },
+  {
+   "num": 4,
+   "id": "regeneration",
+   "name": "Regeneration",
+   "effect": "minecraft:regeneration",
+   "cost": 2,
+   "maxAmplifier": 4
+  },
+  {
+   "num": 5,
+   "id": "night_vision",
+   "name": "Night Vision",
+   "effect": "minecraft:night_vision",
+   "cost": 1,
+   "maxAmplifier": 4
+  },
+  {
+   "num": 6,
+   "id": "water_breathing",
+   "name": "Water Breathing",
+   "effect": "minecraft:water_breathing",
+   "cost": 2,
+   "maxAmplifier": 4
+  },
+  {
+   "num": 7,
+   "id": "fire_resistance",
+   "name": "Fire Resistance",
+   "effect": "minecraft:fire_resistance",
+   "cost": 2,
+   "maxAmplifier": 4
+  },
+  {
+   "num": 8,
+   "id": "jump_boost",
+   "name": "Jump Boost",
+   "effect": "minecraft:jump_boost",
+   "cost": 2,
+   "maxAmplifier": 4
+  },
+  {
+   "num": 9,
+   "id": "invisibility",
+   "name": "Invisibility",
+   "effect": "minecraft:invisibility",
+   "cost": 2,
+   "maxAmplifier": 4
+  },
+  {
+   "num": 10,
+   "id": "slow_falling",
+   "name": "Slow Falling",
+   "effect": "minecraft:slow_falling",
+   "cost": 1,
+   "maxAmplifier": 4
+  },
+  {
+   "num": 11,
+   "id": "absorption",
+   "name": "Absorption",
+   "effect": "minecraft:absorption",
+   "cost": 2,
+   "maxAmplifier": 4
+  },
+  {
+   "num": 12,
+   "id": "haste",
+   "name": "Haste",
+   "effect": "minecraft:haste",
+   "cost": 2,
+   "maxAmplifier": 4
+  },
+  {
+   "num": 13,
+   "id": "luck",
+   "name": "Luck",
+   "effect": "minecraft:luck",
+   "cost": 1,
+   "maxAmplifier": 4
+  }
+ ]
+}

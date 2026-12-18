@@ -34,6 +34,9 @@ sourceSets {
 processResources {
     from("${rootDir}/presets/avengers") { into 'zmf/presets/avengers' }
     from("${rootDir}/blueprints") { into 'zmf/blueprints' }
+    from("${rootDir}/presets/powers") { into 'zmf/marvel/powers' }
+    from("${rootDir}/presets/heroes") { into 'zmf/marvel/heroes' }
+    from("${rootDir}/presets/universes") { into 'zmf/marvel/universes' }
 }
 
 test {

@@ -1,0 +1,61 @@
+{
+ "schemaVersion": 1,
+ "presets": [
+  {
+   "id": "original_survival",
+   "name": "Original Survival SMP",
+   "characters": "survivors",
+   "powers": false,
+   "mode": "survival",
+   "description": "Five survivalists, no starting powers."
+  },
+  {
+   "id": "avengers",
+   "name": "Avengers SMP",
+   "characters": "avengers",
+   "powers": true,
+   "mode": "enhanced",
+   "description": "Five Avengers with their suggested starting powers."
+  },
+  {
+   "id": "friends_family",
+   "name": "Friends and Family SMP",
+   "characters": "custom",
+   "powers": false,
+   "mode": "survival",
+   "description": "Your own characters from the Character Creator (fictional AI simulations)."
+  },
+  {
+   "id": "lifesteal",
+   "name": "Superpowered Lifesteal SMP",
+   "characters": "survivors",
+   "powers": true,
+   "mode": "cosmic",
+   "description": "Killing a player-like character grants a heart; dying costs one (AI characters only)."
+  },
+  {
+   "id": "villains",
+   "name": "Villains SMP",
+   "characters": "villains",
+   "powers": true,
+   "mode": "enhanced",
+   "description": "Five original villains with rival relationships."
+  },
+  {
+   "id": "god_emperor",
+   "name": "God Emperor Doom SMP",
+   "characters": "avengers",
+   "powers": true,
+   "mode": "god_emperor",
+   "description": "Sandbox: you start as God Emperor Doom with every implemented power."
+  },
+  {
+   "id": "custom",
+   "name": "Custom Cinematic Universe",
+   "characters": "mixed",
+   "powers": true,
+   "mode": "enhanced",
+   "description": "Mixed cast; edit everything later."
+  }
+ ]
+}

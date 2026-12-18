@@ -1,0 +1,230 @@
+{
+  "id": "falcon",
+  "name": "Falcon",
+  "character": "Sam Wilson",
+  "alignment": "hero",
+  "team": "Avengers",
+  "description": "Aerial combat specialist with wing harness and drone support.",
+  "aliases": [
+    "sam",
+    "sam wilson",
+    "the falcon"
+  ],
+  "abilities": [
+    {
+      "id": "flight",
+      "name": "Wing flight",
+      "primary": true,
+      "tags": [
+        "flight",
+        "glide"
+      ],
+      "weight": 2.0
+    },
+    {
+      "id": "aerial_combat",
+      "name": "Aerial combat",
+      "primary": true,
+      "tags": [
+        "ranged_precision",
+        "agility"
+      ],
+      "weight": 1.5
+    },
+    {
+      "id": "recon",
+      "name": "Redwing recon",
+      "primary": false,
+      "tags": [
+        "precision",
+        "technology"
+      ],
+      "weight": 0.8
+    }
+  ],
+  "signatureWeapons": [
+    "EXO-7 wings",
+    "Redwing drone"
+  ],
+  "armor": {
+    "weight": "medium",
+    "preferredMaterials": [
+      "iron",
+      "diamond"
+    ],
+    "colors": [
+      "red",
+      "grey"
+    ]
+  },
+  "combat": {
+    "range": "ranged",
+    "aggression": 0.5,
+    "caution": 0.5,
+    "useShield": false,
+    "preferStealth": false,
+    "style": "Strike from the air, then reposition"
+  },
+  "movement": {
+    "preferred": [
+      "flight",
+      "glide"
+    ],
+    "style": "flight, glide"
+  },
+  "vanillaEquivalents": [
+    {
+      "item": "minecraft:elytra",
+      "count": 1,
+      "slot": "support",
+      "purpose": "Wing harness",
+      "abilities": [
+        "flight",
+        "glide"
+      ],
+      "enchantments": [],
+      "priority": 1,
+      "requirement": "End city loot after defeating the Ender Dragon",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:firework_rocket",
+      "count": 32,
+      "slot": "support",
+      "purpose": "Thrust",
+      "abilities": [
+        "flight"
+      ],
+      "enchantments": [],
+      "priority": 1,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:crossbow",
+      "count": 1,
+      "slot": "ranged",
+      "purpose": "Wrist launchers",
+      "abilities": [
+        "ranged_precision"
+      ],
+      "enchantments": [
+        "minecraft:quick_charge"
+      ],
+      "priority": 2,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:iron_chestplate",
+      "count": 1,
+      "slot": "chest",
+      "purpose": "Flight vest",
+      "abilities": [
+        "durability"
+      ],
+      "enchantments": [],
+      "priority": 2,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:spyglass",
+      "count": 1,
+      "slot": "support",
+      "purpose": "Redwing recon",
+      "abilities": [
+        "precision"
+      ],
+      "enchantments": [],
+      "priority": 3,
+      "requirement": "",
+      "notes": ""
+    }
+  ],
+  "moddedPriorities": [],
+  "headquarters": {
+    "name": "Falcon's Nest",
+    "blueprint": "starter_base",
+    "alternatives": [],
+    "rooms": [
+      "armory",
+      "briefing room",
+      "quarters"
+    ],
+    "siteType": "surface"
+  },
+  "progression": [
+    {
+      "stage": "origin",
+      "description": "Basic tools",
+      "goals": [
+        "minecraft:stone_pickaxe",
+        "minecraft:furnace"
+      ]
+    },
+    {
+      "stage": "training",
+      "description": "First gear",
+      "goals": [
+        "minecraft:crossbow"
+      ]
+    },
+    {
+      "stage": "identity",
+      "description": "Signature gear",
+      "goals": [
+        "minecraft:spyglass"
+      ]
+    },
+    {
+      "stage": "powers",
+      "description": "Signature abilities",
+      "goals": [
+        "minecraft:elytra"
+      ]
+    },
+    {
+      "stage": "headquarters",
+      "description": "Headquarters",
+      "goals": []
+    },
+    {
+      "stage": "avenger",
+      "description": "Field ready",
+      "goals": [
+        "minecraft:firework_rocket"
+      ]
+    },
+    {
+      "stage": "evolution",
+      "description": "Netherite upgrades",
+      "goals": [
+        "minecraft:netherite_chestplate"
+      ]
+    }
+  ],
+  "generations": [],
+  "personality": {
+    "riskTolerance": 0.5,
+    "buildPreference": 0.6,
+    "explorePreference": 0.6,
+    "motto": "On your left."
+  },
+  "visual": {
+    "colors": [
+      "red",
+      "grey"
+    ],
+    "keywords": [
+      "iron",
+      "diamond"
+    ]
+  },
+  "limitations": [
+    "Vanilla flight needs an elytra from End cities; V0.1.1 powers (Superhuman Flight) replace it in your own universe."
+  ],
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "author": "ZMF Technologies"
+}

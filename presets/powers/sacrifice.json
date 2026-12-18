@@ -1,0 +1,35 @@
+{
+ "schemaVersion": 1,
+ "comment": "Power Cores per single item (the assignment's table divided by stack size). Unlisted items: value from rarity and rough acquisition depth, see SacrificeDNA.",
+ "values": {
+  "minecraft:dirt": 0.00390625,
+  "minecraft:diamond": 5,
+  "minecraft:emerald": 2,
+  "minecraft:netherite_ingot": 25,
+  "minecraft:nether_star": 100,
+  "minecraft:dragon_egg": 250,
+  "minecraft:iron_ingot": 0.125,
+  "minecraft:gold_ingot": 0.25,
+  "#minecraft:logs": 0.015625,
+  "minecraft:cobblestone": 0.00390625,
+  "minecraft:stone": 0.00390625,
+  "minecraft:coal": 0.02,
+  "minecraft:copper_ingot": 0.05,
+  "minecraft:redstone": 0.02,
+  "minecraft:lapis_lazuli": 0.05,
+  "minecraft:quartz": 0.05,
+  "minecraft:diamond_block": 45,
+  "minecraft:emerald_block": 18,
+  "minecraft:iron_block": 1.125,
+  "minecraft:gold_block": 2.25,
+  "minecraft:netherite_block": 225,
+  "minecraft:ancient_debris": 6,
+  "minecraft:netherite_scrap": 6
+ },
+ "fallback": {
+  "common": 0.003,
+  "uncommon": 0.25,
+  "rare": 2,
+  "epic": 10
+ }
+}

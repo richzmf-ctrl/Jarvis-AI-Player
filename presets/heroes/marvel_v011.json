@@ -1,0 +1,425 @@
+{
+ "schemaVersion": 1,
+ "version": "0.1.1",
+ "heroes": [
+  {
+   "id": "black_widow",
+   "number": "001",
+   "name": "Black Widow",
+   "theme": "#B11313",
+   "energy": "#4FC3FF",
+   "suggestedPowers": [
+    "super_speed",
+    "invisibility",
+    "energy_pulse"
+   ],
+   "personality": {
+    "friendliness": 0.6,
+    "courage": 0.9,
+    "ambition": 0.6,
+    "loyalty": 0.9,
+    "curiosity": 0.6,
+    "humor": 0.5,
+    "creativity": 0.5,
+    "patience": 0.8,
+    "independence": 0.7,
+    "competitiveness": 0.6,
+    "cooperation": 0.8,
+    "cautiousness": 0.7
+   },
+   "combatPreference": "Stealth and close combat",
+   "headquarters": "Red Room safehouse",
+   "realitySkin": {
+    "leather": "Recruit suit",
+    "copper": "Experimental widow's bite suit",
+    "chainmail": "Reinforced tactical suit",
+    "iron": "Classic black suit",
+    "gold": "Gold-trim stealth suit",
+    "diamond": "White snow suit",
+    "netherite": "Ultimate widow suit"
+   }
+  },
+  {
+   "id": "iron_man",
+   "number": "002",
+   "name": "Iron Man",
+   "theme": "#B11313",
+   "energy": "#FFE27A",
+   "suggestedPowers": [
+    "flight",
+    "repulsor",
+    "unibeam",
+    "durability"
+   ],
+   "personality": {
+    "friendliness": 0.6,
+    "courage": 0.8,
+    "ambition": 0.9,
+    "loyalty": 0.7,
+    "curiosity": 0.9,
+    "humor": 0.9,
+    "creativity": 1,
+    "patience": 0.4,
+    "independence": 0.8,
+    "competitiveness": 0.8,
+    "cooperation": 0.6,
+    "cautiousness": 0.4
+   },
+   "combatPreference": "Ranged from the air",
+   "headquarters": "Stark Tower",
+   "realitySkin": {
+    "leather": "Mark I-inspired prototype",
+    "copper": "Experimental prototype",
+    "chainmail": "Reinforced early suit",
+    "iron": "Classic red and gold suit",
+    "gold": "Specialized golden suit",
+    "diamond": "Nanotechnology-inspired suit",
+    "netherite": "Ultimate Iron Man suit"
+   }
+  },
+  {
+   "id": "captain_america",
+   "number": "003",
+   "name": "Captain America",
+   "theme": "#1F4FB1",
+   "energy": "#E8F1FF",
+   "suggestedPowers": [
+    "super_strength",
+    "durability",
+    "energy_shield"
+   ],
+   "personality": {
+    "friendliness": 0.8,
+    "courage": 1,
+    "ambition": 0.6,
+    "loyalty": 1,
+    "curiosity": 0.5,
+    "humor": 0.5,
+    "creativity": 0.5,
+    "patience": 0.8,
+    "independence": 0.5,
+    "competitiveness": 0.5,
+    "cooperation": 1,
+    "cautiousness": 0.6
+   },
+   "combatPreference": "Shield and melee",
+   "headquarters": "Avengers Compound",
+   "realitySkin": {
+    "leather": "Brooklyn recruit",
+    "copper": "Experimental serum suit",
+    "chainmail": "WWII uniform",
+    "iron": "Classic star-spangled suit",
+    "gold": "Golden Age suit",
+    "diamond": "Stealth suit",
+    "netherite": "Ultimate captain suit"
+   }
+  },
+  {
+   "id": "thor",
+   "number": "004",
+   "name": "Thor",
+   "theme": "#2F3B52",
+   "energy": "#9FD8FF",
+   "suggestedPowers": [
+    "lightning",
+    "flight",
+    "super_strength",
+    "durability"
+   ],
+   "personality": {
+    "friendliness": 0.8,
+    "courage": 1,
+    "ambition": 0.7,
+    "loyalty": 0.9,
+    "curiosity": 0.6,
+    "humor": 0.8,
+    "creativity": 0.5,
+    "patience": 0.4,
+    "independence": 0.6,
+    "competitiveness": 0.8,
+    "cooperation": 0.8,
+    "cautiousness": 0.3
+   },
+   "combatPreference": "Lightning and melee",
+   "headquarters": "New Asgard",
+   "realitySkin": {
+    "leather": "Exiled prince",
+    "copper": "Experimental Asgardian mail",
+    "chainmail": "Warrior's chainmail",
+    "iron": "Classic Asgardian armor",
+    "gold": "Golden royal armor",
+    "diamond": "Thunder god armor",
+    "netherite": "Ultimate God of Thunder"
+   }
+  },
+  {
+   "id": "hulk",
+   "number": "005",
+   "name": "Hulk",
+   "theme": "#3BD13B",
+   "energy": "#3BD13B",
+   "suggestedPowers": [
+    "gamma",
+    "super_strength",
+    "super_jump",
+    "regeneration"
+   ],
+   "personality": {
+    "friendliness": 0.4,
+    "courage": 1,
+    "ambition": 0.4,
+    "loyalty": 0.7,
+    "curiosity": 0.4,
+    "humor": 0.3,
+    "creativity": 0.3,
+    "patience": 0.2,
+    "independence": 0.8,
+    "competitiveness": 0.7,
+    "cooperation": 0.5,
+    "cautiousness": 0.2
+   },
+   "combatPreference": "Smash up close",
+   "headquarters": "Gamma lab",
+   "realitySkin": {
+    "leather": "Bruce Banner",
+    "copper": "Experimental gamma suit",
+    "chainmail": "Gladiator mail",
+    "iron": "Classic Hulk",
+    "gold": "Golden gladiator",
+    "diamond": "Professor Hulk",
+    "netherite": "Ultimate World Breaker"
+   }
+  },
+  {
+   "id": "hawkeye",
+   "number": "006",
+   "name": "Hawkeye",
+   "theme": "#6A1FB1",
+   "energy": "#C9A0FF",
+   "suggestedPowers": [
+    "super_speed",
+    "repulsor"
+   ],
+   "personality": {
+    "friendliness": 0.7,
+    "courage": 0.8,
+    "ambition": 0.5,
+    "loyalty": 0.9,
+    "curiosity": 0.5,
+    "humor": 0.8,
+    "creativity": 0.6,
+    "patience": 0.9,
+    "independence": 0.6,
+    "competitiveness": 0.6,
+    "cooperation": 0.8,
+    "cautiousness": 0.6
+   },
+   "combatPreference": "Precision at range",
+   "headquarters": "Barton Farmhouse",
+   "realitySkin": {
+    "leather": "Farmhand",
+    "copper": "Experimental quiver rig",
+    "chainmail": "Reinforced archer gear",
+    "iron": "Classic purple suit",
+    "gold": "Golden ronin",
+    "diamond": "Hawkeye tactical",
+    "netherite": "Ultimate marksman"
+   }
+  },
+  {
+   "id": "falcon",
+   "number": "007",
+   "name": "Falcon",
+   "theme": "#B11313",
+   "energy": "#C0C0C0",
+   "suggestedPowers": [
+    "flight",
+    "super_speed",
+    "repulsor"
+   ],
+   "personality": {
+    "friendliness": 0.9,
+    "courage": 0.9,
+    "ambition": 0.6,
+    "loyalty": 0.9,
+    "curiosity": 0.6,
+    "humor": 0.8,
+    "creativity": 0.6,
+    "patience": 0.7,
+    "independence": 0.5,
+    "competitiveness": 0.5,
+    "cooperation": 0.9,
+    "cautiousness": 0.6
+   },
+   "combatPreference": "Aerial strikes",
+   "headquarters": "Falcon's Nest",
+   "realitySkin": {
+    "leather": "Pararescue",
+    "copper": "Experimental wing harness",
+    "chainmail": "Reinforced EXO-7",
+    "iron": "Classic Falcon",
+    "gold": "Golden wings",
+    "diamond": "Captain-Falcon suit",
+    "netherite": "Ultimate Falcon"
+   }
+  },
+  {
+   "id": "war_machine",
+   "number": "008",
+   "name": "War Machine",
+   "theme": "#4A4F57",
+   "energy": "#FF9F1C",
+   "suggestedPowers": [
+    "flight",
+    "repulsor",
+    "unibeam",
+    "durability"
+   ],
+   "personality": {
+    "friendliness": 0.7,
+    "courage": 0.9,
+    "ambition": 0.6,
+    "loyalty": 1,
+    "curiosity": 0.4,
+    "humor": 0.7,
+    "creativity": 0.5,
+    "patience": 0.6,
+    "independence": 0.5,
+    "competitiveness": 0.6,
+    "cooperation": 0.9,
+    "cautiousness": 0.5
+   },
+   "combatPreference": "Heavy firepower",
+   "headquarters": "Air Force Armory",
+   "realitySkin": {
+    "leather": "Pilot",
+    "copper": "Experimental armor",
+    "chainmail": "Reinforced Mark I",
+    "iron": "Classic War Machine",
+    "gold": "Gold-plated Iron Patriot",
+    "diamond": "Stealth War Machine",
+    "netherite": "Ultimate War Machine"
+   }
+  },
+  {
+   "id": "winter_soldier",
+   "number": "009",
+   "name": "Winter Soldier",
+   "theme": "#2A2A2A",
+   "energy": "#B5C7D8",
+   "suggestedPowers": [
+    "super_strength",
+    "super_speed",
+    "durability"
+   ],
+   "personality": {
+    "friendliness": 0.4,
+    "courage": 0.9,
+    "ambition": 0.4,
+    "loyalty": 0.9,
+    "curiosity": 0.4,
+    "humor": 0.4,
+    "creativity": 0.4,
+    "patience": 0.8,
+    "independence": 0.8,
+    "competitiveness": 0.5,
+    "cooperation": 0.6,
+    "cautiousness": 0.8
+   },
+   "combatPreference": "Ambush and melee",
+   "headquarters": "Safehouse",
+   "realitySkin": {
+    "leather": "Soldier",
+    "copper": "Experimental cryo suit",
+    "chainmail": "Reinforced HYDRA gear",
+    "iron": "Classic Winter Soldier",
+    "gold": "Golden White Wolf",
+    "diamond": "Wakandan suit",
+    "netherite": "Ultimate Winter Soldier"
+   }
+  },
+  {
+   "id": "nick_fury",
+   "number": "010",
+   "name": "Nick Fury",
+   "theme": "#111111",
+   "energy": "#4FC3FF",
+   "suggestedPowers": [
+    "invisibility",
+    "teleport",
+    "energy_shield"
+   ],
+   "personality": {
+    "friendliness": 0.5,
+    "courage": 0.9,
+    "ambition": 0.8,
+    "loyalty": 0.8,
+    "curiosity": 0.8,
+    "humor": 0.5,
+    "creativity": 0.6,
+    "patience": 0.9,
+    "independence": 0.8,
+    "competitiveness": 0.6,
+    "cooperation": 0.7,
+    "cautiousness": 0.9
+   },
+   "combatPreference": "Tactics and precision",
+   "headquarters": "S.H.I.E.L.D. Helicarrier",
+   "realitySkin": {
+    "leather": "Agent",
+    "copper": "Experimental S.H.I.E.L.D. gear",
+    "chainmail": "Reinforced field armor",
+    "iron": "Classic Director coat",
+    "gold": "Golden Commander",
+    "diamond": "Stealth Director",
+    "netherite": "Ultimate Director"
+   }
+  },
+  {
+   "id": "god_emperor_doom",
+   "number": "011",
+   "name": "God Emperor Doom",
+   "theme": "#C8CCD4",
+   "energy": "#3BFF7A",
+   "suggestedPowers": [
+    "chaos_magic",
+    "lightning",
+    "cosmic_flight",
+    "super_strength",
+    "regeneration",
+    "immortality"
+   ],
+   "personality": {
+    "friendliness": 0.5,
+    "courage": 1,
+    "ambition": 1,
+    "loyalty": 0.6,
+    "curiosity": 0.8,
+    "humor": 0.3,
+    "creativity": 0.9,
+    "patience": 0.7,
+    "independence": 1,
+    "competitiveness": 1,
+    "cooperation": 0.4,
+    "cautiousness": 0.6
+   },
+   "combatPreference": "Command from above",
+   "headquarters": "Castle Doom",
+   "realitySkin": {
+    "leather": "Human sorcerer",
+    "copper": "Experimental technology armor",
+    "chainmail": "Early Doom armor",
+    "iron": "Classic Doctor Doom",
+    "gold": "Arcane Emperor",
+    "diamond": "Cosmic Doom",
+    "netherite": "God Emperor Doom"
+   }
+  }
+ ],
+ "plannedV012": [
+  "scarlet_witch",
+  "vision",
+  "quicksilver",
+  "ultron"
+ ]
+}

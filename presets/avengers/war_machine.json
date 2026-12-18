@@ -1,0 +1,220 @@
+{
+  "id": "war_machine",
+  "name": "War Machine",
+  "character": "James Rhodes",
+  "alignment": "hero",
+  "team": "Avengers",
+  "description": "Heavily armed armored soldier.",
+  "aliases": [
+    "rhodey",
+    "war machine",
+    "james rhodes"
+  ],
+  "abilities": [
+    {
+      "id": "powered_armor",
+      "name": "Heavy powered armor",
+      "primary": true,
+      "tags": [
+        "heavy_armor",
+        "technology",
+        "durability"
+      ],
+      "weight": 2.0
+    },
+    {
+      "id": "heavy_weapons",
+      "name": "Heavy weapons",
+      "primary": true,
+      "tags": [
+        "energy_projection",
+        "explosives"
+      ],
+      "weight": 1.8
+    },
+    {
+      "id": "flight",
+      "name": "Thrusters",
+      "primary": false,
+      "tags": [
+        "flight"
+      ],
+      "weight": 1.2
+    }
+  ],
+  "signatureWeapons": [
+    "Shoulder cannon",
+    "Repulsors"
+  ],
+  "armor": {
+    "weight": "medium",
+    "preferredMaterials": [
+      "netherite",
+      "iron",
+      "diamond"
+    ],
+    "colors": [
+      "grey",
+      "black"
+    ]
+  },
+  "combat": {
+    "range": "ranged",
+    "aggression": 0.7,
+    "caution": 0.4,
+    "useShield": false,
+    "preferStealth": false,
+    "style": "Overwhelming firepower"
+  },
+  "movement": {
+    "preferred": [
+      "flight"
+    ],
+    "style": "flight"
+  },
+  "vanillaEquivalents": [
+    {
+      "item": "minecraft:netherite_chestplate",
+      "count": 1,
+      "slot": "chest",
+      "purpose": "Armor plating",
+      "abilities": [
+        "heavy_armor",
+        "durability"
+      ],
+      "enchantments": [
+        "minecraft:protection"
+      ],
+      "priority": 1,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:crossbow",
+      "count": 1,
+      "slot": "ranged",
+      "purpose": "Shoulder cannon stand-in",
+      "abilities": [
+        "energy_projection"
+      ],
+      "enchantments": [
+        "minecraft:multishot"
+      ],
+      "priority": 1,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:tnt",
+      "count": 8,
+      "slot": "support",
+      "purpose": "Ordnance",
+      "abilities": [
+        "explosives"
+      ],
+      "enchantments": [],
+      "priority": 3,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:shield",
+      "count": 1,
+      "slot": "offhand",
+      "purpose": "Arm plating",
+      "abilities": [
+        "shield_defense"
+      ],
+      "enchantments": [],
+      "priority": 2,
+      "requirement": "",
+      "notes": ""
+    }
+  ],
+  "moddedPriorities": [],
+  "headquarters": {
+    "name": "Air Force Armory",
+    "blueprint": "starter_base",
+    "alternatives": [],
+    "rooms": [
+      "armory",
+      "briefing room",
+      "quarters"
+    ],
+    "siteType": "surface"
+  },
+  "progression": [
+    {
+      "stage": "origin",
+      "description": "Basic tools",
+      "goals": [
+        "minecraft:stone_pickaxe",
+        "minecraft:furnace"
+      ]
+    },
+    {
+      "stage": "training",
+      "description": "First gear",
+      "goals": [
+        "minecraft:iron_chestplate"
+      ]
+    },
+    {
+      "stage": "identity",
+      "description": "Signature gear",
+      "goals": [
+        "minecraft:crossbow"
+      ]
+    },
+    {
+      "stage": "powers",
+      "description": "Signature abilities",
+      "goals": [
+        "minecraft:tnt"
+      ]
+    },
+    {
+      "stage": "headquarters",
+      "description": "Headquarters",
+      "goals": []
+    },
+    {
+      "stage": "avenger",
+      "description": "Field ready",
+      "goals": [
+        "minecraft:diamond_chestplate"
+      ]
+    },
+    {
+      "stage": "evolution",
+      "description": "Netherite upgrades",
+      "goals": [
+        "minecraft:netherite_chestplate"
+      ]
+    }
+  ],
+  "generations": [],
+  "personality": {
+    "riskTolerance": 0.6,
+    "buildPreference": 0.6,
+    "explorePreference": 0.6,
+    "motto": "War Machine, rolling out."
+  },
+  "visual": {
+    "colors": [
+      "grey",
+      "black"
+    ],
+    "keywords": [
+      "netherite",
+      "iron",
+      "diamond"
+    ]
+  },
+  "limitations": [
+    "Explosives are only used by you, never automatically by the AI."
+  ],
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "author": "ZMF Technologies"
+}

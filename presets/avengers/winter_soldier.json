@@ -1,0 +1,217 @@
+{
+  "id": "winter_soldier",
+  "name": "Winter Soldier",
+  "character": "Bucky Barnes",
+  "alignment": "hero",
+  "team": "Avengers",
+  "description": "Super-soldier assassin with a metal arm.",
+  "aliases": [
+    "bucky",
+    "bucky barnes",
+    "the winter soldier"
+  ],
+  "abilities": [
+    {
+      "id": "super_soldier",
+      "name": "Super-soldier",
+      "primary": true,
+      "tags": [
+        "strength",
+        "agility",
+        "durability"
+      ],
+      "weight": 1.8
+    },
+    {
+      "id": "metal_arm",
+      "name": "Vibranium arm",
+      "primary": true,
+      "tags": [
+        "strength",
+        "shield_defense"
+      ],
+      "weight": 1.5
+    },
+    {
+      "id": "marksman",
+      "name": "Marksman",
+      "primary": true,
+      "tags": [
+        "ranged_precision",
+        "stealth"
+      ],
+      "weight": 1.4
+    }
+  ],
+  "signatureWeapons": [
+    "Vibranium arm",
+    "Rifle",
+    "Combat knife"
+  ],
+  "armor": {
+    "weight": "medium",
+    "preferredMaterials": [
+      "iron",
+      "netherite"
+    ],
+    "colors": [
+      "black",
+      "silver"
+    ]
+  },
+  "combat": {
+    "range": "mixed",
+    "aggression": 0.6,
+    "caution": 0.5,
+    "useShield": true,
+    "preferStealth": true,
+    "style": "Ambush, then close in"
+  },
+  "movement": {
+    "preferred": [
+      "sprint"
+    ],
+    "style": "sprint"
+  },
+  "vanillaEquivalents": [
+    {
+      "item": "minecraft:iron_sword",
+      "count": 1,
+      "slot": "mainhand",
+      "purpose": "Combat knife",
+      "abilities": [
+        "melee_power"
+      ],
+      "enchantments": [
+        "minecraft:sharpness"
+      ],
+      "priority": 1,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:bow",
+      "count": 1,
+      "slot": "ranged",
+      "purpose": "Rifle stand-in",
+      "abilities": [
+        "ranged_precision"
+      ],
+      "enchantments": [
+        "minecraft:power"
+      ],
+      "priority": 1,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:shield",
+      "count": 1,
+      "slot": "offhand",
+      "purpose": "Metal arm block",
+      "abilities": [
+        "shield_defense"
+      ],
+      "enchantments": [],
+      "priority": 2,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:iron_chestplate",
+      "count": 1,
+      "slot": "chest",
+      "purpose": "Tactical gear",
+      "abilities": [
+        "durability"
+      ],
+      "enchantments": [],
+      "priority": 2,
+      "requirement": "",
+      "notes": ""
+    }
+  ],
+  "moddedPriorities": [],
+  "headquarters": {
+    "name": "Safehouse",
+    "blueprint": "starter_base",
+    "alternatives": [],
+    "rooms": [
+      "armory",
+      "briefing room",
+      "quarters"
+    ],
+    "siteType": "surface"
+  },
+  "progression": [
+    {
+      "stage": "origin",
+      "description": "Basic tools",
+      "goals": [
+        "minecraft:stone_pickaxe",
+        "minecraft:furnace"
+      ]
+    },
+    {
+      "stage": "training",
+      "description": "First gear",
+      "goals": [
+        "minecraft:iron_sword"
+      ]
+    },
+    {
+      "stage": "identity",
+      "description": "Signature gear",
+      "goals": [
+        "minecraft:bow"
+      ]
+    },
+    {
+      "stage": "powers",
+      "description": "Signature abilities",
+      "goals": [
+        "minecraft:shield"
+      ]
+    },
+    {
+      "stage": "headquarters",
+      "description": "Headquarters",
+      "goals": []
+    },
+    {
+      "stage": "avenger",
+      "description": "Field ready",
+      "goals": [
+        "minecraft:iron_chestplate"
+      ]
+    },
+    {
+      "stage": "evolution",
+      "description": "Netherite upgrades",
+      "goals": [
+        "minecraft:netherite_chestplate"
+      ]
+    }
+  ],
+  "generations": [],
+  "personality": {
+    "riskTolerance": 0.5,
+    "buildPreference": 0.6,
+    "explorePreference": 0.6,
+    "motto": "I'm with you till the end of the line."
+  },
+  "visual": {
+    "colors": [
+      "black",
+      "silver"
+    ],
+    "keywords": [
+      "iron",
+      "netherite"
+    ]
+  },
+  "limitations": [],
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "author": "ZMF Technologies"
+}

@@ -2,13 +2,21 @@
   "schemaVersion": 1,
   "id": "zmf_livingplayer",
   "version": "${version}",
-  "name": "ZMF LivingPlayer AI",
-  "description": "Minecraft: Marvel AI - Avengers Assemble. An on-device AI that can control your own player through validated gameplay actions: navigation, gathering, crafting, smelting, combat, building and hero progression. No accounts, servers or paid APIs.",
-  "authors": ["ZMF Technologies"],
+  "name": "ZMF Marvel Runtime",
+  "description": "Minecraft: Marvel AI V0.1.1 - Avengers Evolved. On-device LivingPlayer AI, an AI SMP of five autonomous player-like characters, Power Cores, the Sacrifice Chamber, the XP Reactor and 30 item-independent superpowers. No accounts, servers or paid APIs.",
+  "authors": [
+    "ZMF Technologies"
+  ],
   "license": "GPL-3.0-only",
-  "environment": "client",
+  "environment": "*",
   "entrypoints": {
-    "client": ["com.zmf.ai.mod.LivingPlayerMod"]
+    "main": [
+      "com.zmf.ai.marvel.MarvelMod"
+    ],
+    "client": [
+      "com.zmf.ai.mod.LivingPlayerMod",
+      "com.zmf.ai.marvel.client.MarvelClient"
+    ]
   },
   "depends": {
     "fabricloader": ">=0.20.0",

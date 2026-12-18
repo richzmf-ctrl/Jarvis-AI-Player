@@ -1,0 +1,226 @@
+{
+  "id": "god_emperor_doom",
+  "name": "God Emperor Doom",
+  "character": "Zachary as God Emperor Doom",
+  "alignment": "neutral",
+  "team": "Battleworld",
+  "description": "Sandbox preset: sorcerer-king in white and silver armor wielding cosmic and mystic power.",
+  "aliases": [
+    "doom",
+    "god emperor",
+    "god emperor doom",
+    "doctor doom",
+    "victor"
+  ],
+  "abilities": [
+    {
+      "id": "sorcery",
+      "name": "Sorcery supreme",
+      "primary": true,
+      "tags": [
+        "magic",
+        "energy_projection"
+      ],
+      "weight": 2.0
+    },
+    {
+      "id": "powered_armor",
+      "name": "Doom armor",
+      "primary": true,
+      "tags": [
+        "heavy_armor",
+        "technology",
+        "durability"
+      ],
+      "weight": 1.8
+    },
+    {
+      "id": "cosmic_power",
+      "name": "Cosmic power",
+      "primary": true,
+      "tags": [
+        "flight",
+        "energy_projection",
+        "strength"
+      ],
+      "weight": 2.0
+    }
+  ],
+  "signatureWeapons": [
+    "Mystic bolts",
+    "Cosmic lightning"
+  ],
+  "armor": {
+    "weight": "medium",
+    "preferredMaterials": [
+      "netherite",
+      "diamond",
+      "iron"
+    ],
+    "colors": [
+      "white",
+      "silver",
+      "green"
+    ]
+  },
+  "combat": {
+    "range": "ranged",
+    "aggression": 0.7,
+    "caution": 0.4,
+    "useShield": false,
+    "preferStealth": false,
+    "style": "Command the battlefield from above"
+  },
+  "movement": {
+    "preferred": [
+      "flight"
+    ],
+    "style": "flight"
+  },
+  "vanillaEquivalents": [
+    {
+      "item": "minecraft:netherite_chestplate",
+      "count": 1,
+      "slot": "chest",
+      "purpose": "Doom armor",
+      "abilities": [
+        "heavy_armor",
+        "durability"
+      ],
+      "enchantments": [
+        "minecraft:protection"
+      ],
+      "priority": 1,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:netherite_helmet",
+      "count": 1,
+      "slot": "head",
+      "purpose": "Mask",
+      "abilities": [
+        "heavy_armor"
+      ],
+      "enchantments": [
+        "minecraft:protection"
+      ],
+      "priority": 1,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:totem_of_undying",
+      "count": 1,
+      "slot": "offhand",
+      "purpose": "Undying will",
+      "abilities": [
+        "survival"
+      ],
+      "enchantments": [],
+      "priority": 2,
+      "requirement": "Evoker drops in woodland mansions or raids",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:end_crystal",
+      "count": 1,
+      "slot": "support",
+      "purpose": "Cosmic focus",
+      "abilities": [
+        "energy_projection"
+      ],
+      "enchantments": [],
+      "priority": 4,
+      "requirement": "",
+      "notes": ""
+    }
+  ],
+  "moddedPriorities": [],
+  "headquarters": {
+    "name": "Castle Doom",
+    "blueprint": "starter_base",
+    "alternatives": [],
+    "rooms": [
+      "armory",
+      "briefing room",
+      "quarters"
+    ],
+    "siteType": "surface"
+  },
+  "progression": [
+    {
+      "stage": "origin",
+      "description": "Basic tools",
+      "goals": [
+        "minecraft:stone_pickaxe",
+        "minecraft:furnace"
+      ]
+    },
+    {
+      "stage": "training",
+      "description": "First gear",
+      "goals": [
+        "minecraft:iron_chestplate"
+      ]
+    },
+    {
+      "stage": "identity",
+      "description": "Signature gear",
+      "goals": [
+        "minecraft:diamond_chestplate"
+      ]
+    },
+    {
+      "stage": "powers",
+      "description": "Signature abilities",
+      "goals": [
+        "minecraft:netherite_ingot"
+      ]
+    },
+    {
+      "stage": "headquarters",
+      "description": "Headquarters",
+      "goals": []
+    },
+    {
+      "stage": "avenger",
+      "description": "Field ready",
+      "goals": [
+        "minecraft:netherite_helmet"
+      ]
+    },
+    {
+      "stage": "evolution",
+      "description": "Netherite upgrades",
+      "goals": [
+        "minecraft:netherite_chestplate"
+      ]
+    }
+  ],
+  "generations": [],
+  "personality": {
+    "riskTolerance": 0.6,
+    "buildPreference": 0.6,
+    "explorePreference": 0.6,
+    "motto": "Doom has no equal."
+  },
+  "visual": {
+    "colors": [
+      "white",
+      "silver",
+      "green"
+    ],
+    "keywords": [
+      "netherite",
+      "diamond",
+      "iron"
+    ]
+  },
+  "limitations": [
+    "Sandbox preset: its full power set is meant for God Emperor Mode in your own universe."
+  ],
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "author": "ZMF Technologies"
+}

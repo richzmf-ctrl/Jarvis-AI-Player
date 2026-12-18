@@ -1,0 +1,211 @@
+{
+  "id": "nick_fury",
+  "name": "Nick Fury",
+  "character": "Nick Fury",
+  "alignment": "hero",
+  "team": "S.H.I.E.L.D.",
+  "description": "Director of S.H.I.E.L.D.: tactics, intelligence and gadgets.",
+  "aliases": [
+    "fury",
+    "nick",
+    "director fury",
+    "shield director"
+  ],
+  "abilities": [
+    {
+      "id": "tactics",
+      "name": "Tactics",
+      "primary": true,
+      "tags": [
+        "technology",
+        "precision"
+      ],
+      "weight": 1.6
+    },
+    {
+      "id": "marksman",
+      "name": "Marksman",
+      "primary": true,
+      "tags": [
+        "ranged_precision"
+      ],
+      "weight": 1.4
+    },
+    {
+      "id": "gadgets",
+      "name": "S.H.I.E.L.D. gadgets",
+      "primary": false,
+      "tags": [
+        "technology",
+        "stealth"
+      ],
+      "weight": 1.0
+    }
+  ],
+  "signatureWeapons": [
+    "Sidearm",
+    "S.H.I.E.L.D. tech"
+  ],
+  "armor": {
+    "weight": "medium",
+    "preferredMaterials": [
+      "iron",
+      "diamond"
+    ],
+    "colors": [
+      "black"
+    ]
+  },
+  "combat": {
+    "range": "ranged",
+    "aggression": 0.4,
+    "caution": 0.7,
+    "useShield": false,
+    "preferStealth": true,
+    "style": "Plan first, strike precisely"
+  },
+  "movement": {
+    "preferred": [
+      "sprint"
+    ],
+    "style": "sprint"
+  },
+  "vanillaEquivalents": [
+    {
+      "item": "minecraft:crossbow",
+      "count": 1,
+      "slot": "ranged",
+      "purpose": "Sidearm stand-in",
+      "abilities": [
+        "ranged_precision"
+      ],
+      "enchantments": [
+        "minecraft:piercing"
+      ],
+      "priority": 1,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:spyglass",
+      "count": 1,
+      "slot": "support",
+      "purpose": "Surveillance",
+      "abilities": [
+        "precision"
+      ],
+      "enchantments": [],
+      "priority": 2,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:iron_chestplate",
+      "count": 1,
+      "slot": "chest",
+      "purpose": "Tactical coat",
+      "abilities": [
+        "durability"
+      ],
+      "enchantments": [],
+      "priority": 2,
+      "requirement": "",
+      "notes": ""
+    },
+    {
+      "item": "minecraft:map",
+      "count": 1,
+      "slot": "support",
+      "purpose": "Intelligence",
+      "abilities": [
+        "precision"
+      ],
+      "enchantments": [],
+      "priority": 3,
+      "requirement": "",
+      "notes": ""
+    }
+  ],
+  "moddedPriorities": [],
+  "headquarters": {
+    "name": "S.H.I.E.L.D. Helicarrier",
+    "blueprint": "starter_base",
+    "alternatives": [],
+    "rooms": [
+      "armory",
+      "briefing room",
+      "quarters"
+    ],
+    "siteType": "surface"
+  },
+  "progression": [
+    {
+      "stage": "origin",
+      "description": "Basic tools",
+      "goals": [
+        "minecraft:stone_pickaxe",
+        "minecraft:furnace"
+      ]
+    },
+    {
+      "stage": "training",
+      "description": "First gear",
+      "goals": [
+        "minecraft:crossbow"
+      ]
+    },
+    {
+      "stage": "identity",
+      "description": "Signature gear",
+      "goals": [
+        "minecraft:spyglass"
+      ]
+    },
+    {
+      "stage": "powers",
+      "description": "Signature abilities",
+      "goals": [
+        "minecraft:map"
+      ]
+    },
+    {
+      "stage": "headquarters",
+      "description": "Headquarters",
+      "goals": []
+    },
+    {
+      "stage": "avenger",
+      "description": "Field ready",
+      "goals": [
+        "minecraft:iron_chestplate"
+      ]
+    },
+    {
+      "stage": "evolution",
+      "description": "Netherite upgrades",
+      "goals": [
+        "minecraft:netherite_chestplate"
+      ]
+    }
+  ],
+  "generations": [],
+  "personality": {
+    "riskTolerance": 0.30000000000000004,
+    "buildPreference": 0.6,
+    "explorePreference": 0.6,
+    "motto": "I still believe in heroes."
+  },
+  "visual": {
+    "colors": [
+      "black"
+    ],
+    "keywords": [
+      "iron",
+      "diamond"
+    ]
+  },
+  "limitations": [],
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "author": "ZMF Technologies"
+}
