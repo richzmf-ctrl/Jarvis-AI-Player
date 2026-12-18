@@ -99,6 +99,12 @@ public final class SmpManager {
                 out.add(original("ava", "Ava Stone", "alex", "builder", 0.8, 0.5, 0.6, 0.7));
                 out.add(original("leo", "Leo Hart", "kai", "explorer", 0.6, 0.8, 0.9, 0.4));
             }
+            case "versus" -> {
+                for (String h : List.of("iron_man", "thor")) out.add(hero(d, h));
+                out.add(original("vex", "Vex", "efe", "superhero", 0.2, 0.9, 0.6, 0.3).alignment("villain"));
+                out.add(original("nyx", "Nyx", "sunny", "magic", 0.4, 0.5, 0.8, 0.5).alignment("villain"));
+                out.add(original("leo", "Leo Hart", "kai", "explorer", 0.6, 0.8, 0.9, 0.4));
+            }
             case "villains" -> {
                 out.add(original("vex", "Vex", "efe", "superhero", 0.2, 0.9, 0.6, 0.3).alignment("villain"));
                 out.add(original("morrow", "Morrow", "noor", "builder", 0.3, 0.6, 0.5, 0.8).alignment("villain"));
@@ -114,6 +120,8 @@ public final class SmpManager {
                 out.add(original("zoe", "Zoe Park", "ari", "guardian", 0.7, 0.9, 0.6, 0.5));
             }
         }
+        // Heroes and villains of a cast have already chosen their side; neutral characters decide later, by themselves.
+        for (CharacterProfile c : out) c.pathChosen = !"neutral".equals(c.alignment);
         return out;
     }
 
@@ -135,6 +143,7 @@ public final class SmpManager {
         CharacterProfile c = new CharacterProfile();
         c.id = id; c.name = name; c.username = name.toLowerCase(Locale.ROOT).replace(" ", "_");
         c.skin = skin; c.ambition = ambition;
+        c.alignment = "neutral"; // original characters choose hero or villain themselves, from their traits, once they grow strong
         c.traits.put("friendliness", friendly); c.traits.put("courage", courage); c.traits.put("curiosity", curiosity); c.traits.put("patience", patience);
         c.traits.put("creativity", ambition.equals("builder") ? 0.9 : 0.5);
         c.traits.put("ambition", ambition.equals("miner") ? 0.8 : 0.6);
@@ -165,8 +174,8 @@ public final class SmpManager {
             for (CharacterProfile b : cast) if (a != b) {
                 boolean team = a.alignment.equals(b.alignment);
                 CharacterProfile.Relationship r = a.relation(b.id);
-                r.type = preset.characters().equals("villains") ? "rival" : team ? "teammate" : "acquaintance";
-                r.affinity = preset.characters().equals("villains") ? -25 : team ? 25 : 0;
+                r.type = preset.characters().equals("villains") || !a.alignment.equals(b.alignment) && !a.alignment.equals("neutral") && !b.alignment.equals("neutral") ? "rival" : team ? "teammate" : "acquaintance";
+                r.affinity = r.type.equals("rival") ? -25 : team ? 25 : 0;
             }
             a.relation(AiBrain.key(host)).affinity = a.alignment.equals("villain") ? -10 : 20;
             a.relation(AiBrain.key(host)).type = a.relationToUser;
@@ -361,6 +370,53 @@ public final class SmpManager {
         MarvelServer.get().history("join", c.displayName() + " was created and joined the world", List.of(c.id));
         saveAll();
         return null;
+    }
+
+    /**
+     * Adds a group of native characters (e.g. the original cast of another universe, from the
+     * Multiverse addon) and spawns them around a position in the given level. Their starting
+     * powers are a recorded preset grant. Does not add them to the player's created characters.
+     * Returns the characters that were spawned (at most five living AI players per level).
+     */
+    public List<CharacterProfile> addNatives(ServerLevel l, ServerPlayer host, List<CharacterProfile> cast, BlockPos center, String origin) {
+        List<CharacterProfile> out = new ArrayList<>();
+        if (universe == null) return out;
+        MarvelServer ms = MarvelServer.get();
+        long now = System.currentTimeMillis();
+        int i = 0;
+        for (CharacterProfile c : cast) {
+            if (living(l).size() >= 5) break;
+            c.migrate();
+            if (validate(c) != null) continue;
+            if (characters.containsKey(c.id)) continue; // already lives in this world
+            c.universeId = universe.info.id;
+            c.origin = origin;
+            c.pathChosen = !"neutral".equals(c.alignment);
+            for (CharacterProfile o : cast) if (o != c) {
+                CharacterProfile.Relationship r = c.relation(o.id);
+                boolean rivals = !c.alignment.equals(o.alignment) && !"neutral".equals(c.alignment) && !"neutral".equals(o.alignment);
+                r.type = rivals ? "rival" : c.alignment.equals(o.alignment) ? "teammate" : "acquaintance";
+                r.affinity = rivals ? -25 : c.alignment.equals(o.alignment) ? 25 : 0;
+            }
+            if (host != null) {
+                c.relation(AiBrain.key(host)).type = "acquaintance";
+                c.relation(AiBrain.key(host)).affinity = "villain".equals(c.alignment) ? -10 : 5;
+            }
+            characters.put(c.id, c);
+            PowerProfile pp = ms.universe().profile("ai-" + c.id, c.displayName());
+            for (String pw : c.startingPowers) {
+                if (pp.unlocked.add(pw)) pp.earnings.add(new PowerProfile.Earning(l.getGameTime(), "native power " + pw + " (" + origin + ")", 0));
+                var def = MarvelData.get().power(pw);
+                if (def != null && def.active() && !pp.wheel.contains(pw)) pp.wheel.add(pw);
+                if (def != null && def.passive()) pp.enabled.add(pw);
+            }
+            spawn(l, c, around(l, center, i++));
+            ms.history("native", c.displayName() + " (" + origin + ") appeared", List.of(c.id));
+            Collection.record(c, origin, now);
+            out.add(c);
+        }
+        saveAll();
+        return out;
     }
 
     /** CollectionDNA (early foundation): every character created or met, kept across worlds. */

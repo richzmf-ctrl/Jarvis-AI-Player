@@ -1,5 +1,34 @@
 # Changelog
 
+## V0.1.2 - Multiverse
+
+Developer: ZMF Technologies. Target: Minecraft Java 26.4.1, Fabric loader 0.20.1, Fabric API 0.169.5+26.4.1.
+
+### ZMF Multiverse (new addon mod, `ZMF-Multiverse-V0.1.2.jar`)
+* **Universes before any decision**, each with its own original cast: Earth-Prime, Earth-Gifted (a school of gifted mutants-style people: Ilse Varga, Kai Tempest, Frostline, Ferrum, Wisp) and Earth-Frontier (an explorer family: the Aldous family, Granite, Overlord Kesh). The natives spawn the first time you visit, as AI players with their own powers and relationships.
+* **Earth-Prime**: the real Earth at 1:1 (1 block = 1 m) from open Terrarium elevation tiles (no key), with real oceans and coasts. Buildings, roads and lakes come from OpenStreetMap through Overpass. `/multiverse earth <lat> <lon>` or a named place (New York, London, Paris, Tokyo, Sydney, Rio, Grand Canyon, Everest, Cairo, San Francisco). Height range -512 to 2031.
+* **Sol Cosmos**: the Moon and Mars at real radius (world border = circumference) and real gravity (0.165 g and 0.379 g), plus custom planets Asterion (0.08 g) and Kragg (1.35 g, lava seas). Flying to a planet needs creative/spectator or the Cosmic Flight power.
+* **Decision timelines**: `/multiverse split <decision>` copies the world into a new branch save (the original is never touched), and `/multiverse what_if <character>` flips a character's hero/villain choice in the branch. When an AI player ascends, a clickable "what if" offer appears. `/multiverse tree` shows the lineage.
+* **Universe clones ("download universe" engine)**: `/zmfclone start <name> i-have-permission` records the chunks your client receives on a server you own or may copy; `/multiverse clone import <name>` turns the capture into a dimension. No packets are sent and nothing is bypassed.
+* Multiverse screen (**U**). Worlds using these dimensions open without the "experimental settings" warning.
+
+### AI players
+* Iron and diamond progression: mining at the right depths with lava and water safety, real furnace smelting, iron and diamond tools, iron armour that is worn.
+* **Become superheroes or super villains**: path from alignment or traits, path powers unlocked with earned Power Cores, duels where the loser yields. New "Heroes vs Villains SMP" preset.
+* Recovery: relocating when boxed in, digging out of fallen gravel, wider furnace placement, no night-time walk home while underground.
+
+### Launcher
+* Installs both the Marvel Runtime and the Multiverse jar. Dashboard "MULTIVERSE · V0.1.2", JIT guide row.
+* Documented why JIT cannot be built into the IPA or done from a cloud PC, and the one-time pairing setup (INSTALLATION.md). The pairing file is never bundled.
+
+### Tests
+* Multiverse in-game suite M01–M13 and progression suite P01–P06 (`runAutotest012`), plus Earth data unit tests. Results are in TEST-REPORT.md. No test was run on an iPhone.
+
+### Known limitations
+* True 1:1 distances between planets and stars are not possible in Minecraft: planets are separate dimensions.
+* Live OpenStreetMap download was not tested in CI (the test network blocks Overpass); buildings were verified with a recorded fixture.
+* Clones contain only chunks the client received.
+
 ## V0.1.1 - Avengers Evolved
 
 Developer: ZMF Technologies. Target: Minecraft Java 26.4.1, Fabric loader 0.20.1, Fabric API 0.169.5+26.4.1.

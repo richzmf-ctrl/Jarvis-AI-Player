@@ -51,5 +51,11 @@ loom {
             vmArgs '-Dzmf.autotest=true', '-Dzmf.autotest.suite=v011', '-Xmx3G'
             runDir 'run-autotest011'
         }
+        autotest012 {
+            client()
+            name = 'ZMF Autotest V0.1.2'
+            vmArgs '-Dzmf.autotest=true', '-Dzmf.autotest.suite=v012', '-Xmx3G'
+            runDir 'run-autotest012'
+        }
     }
 }

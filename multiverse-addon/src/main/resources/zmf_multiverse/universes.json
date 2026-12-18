@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "note": "Every universe below exists before any decision is made. Their casts are original characters created for this addon (fictional AI simulations), not variants of the Avengers roster.",
+  "universes": [
+    {
+      "id": "earth_prime",
+      "name": "Earth-Prime",
+      "dimension": "zmf_multiverse:earth_prime",
+      "kind": "earth_prime",
+      "tagline": "Our Earth, 2026, at 1:1 scale: real terrain from elevation data, real oceans, and OpenStreetMap buildings and roads where they can be downloaded.",
+      "spawn": {"name": "Manhattan, New York", "lat": 40.7484, "lon": -73.9857},
+      "places": {
+        "new_york": [40.7484, -73.9857], "london": [51.5007, -0.1246], "paris": [48.8584, 2.2945],
+        "tokyo": [35.6586, 139.7454], "sydney": [-33.8568, 151.2153], "rio": [-22.9519, -43.2105],
+        "grand_canyon": [36.0544, -112.1401], "everest": [27.9881, 86.9250], "cairo": [29.9792, 31.1342],
+        "san_francisco": [37.8199, -122.4783]
+      },
+      "planets": ["moon", "mars"],
+      "cast": [
+        {"id": "maya_ortiz", "name": "Maya Ortiz", "alignment": "hero", "ambition": "superhero", "skin": "alex", "powers": ["super_speed", "energy_shield"], "traits": {"courage": 0.8, "friendliness": 0.8}},
+        {"id": "dex_calloway", "name": "Dex Calloway", "alignment": "neutral", "ambition": "builder", "skin": "steve", "powers": ["telekinesis"], "traits": {"curiosity": 0.9, "patience": 0.7}},
+        {"id": "the_null", "name": "The Null", "alignment": "villain", "ambition": "conqueror", "skin": "steve", "powers": ["invisibility", "life_drain"], "traits": {"ambition": 0.9, "friendliness": 0.1}}
+      ]
+    },
+    {
+      "id": "earth_gifted",
+      "name": "Earth-Gifted",
+      "dimension": "zmf_multiverse:earth_gifted",
+      "kind": "alt_earth",
+      "tagline": "A world of born-gifted people, sheltered by the Halcyon Academy and hunted by the Pureblood Accord. Vast biomes (large-biome terrain).",
+      "inspiredBy": "mutant-academy stories",
+      "planets": ["asterion"],
+      "cast": [
+        {"id": "ilse_varga", "name": "Headmistress Ilse Varga", "alignment": "hero", "ambition": "superhero", "skin": "alex", "powers": ["telekinesis", "mystic_shield"], "traits": {"patience": 0.9, "friendliness": 0.8, "courage": 0.7}},
+        {"id": "kai_storm", "name": "Kai Tempest", "alignment": "hero", "ambition": "superhero", "skin": "steve", "powers": ["lightning", "wind", "flight"], "traits": {"courage": 0.9, "patience": 0.3}},
+        {"id": "frostline", "name": "Frostline", "alignment": "hero", "ambition": "explorer", "skin": "alex", "powers": ["ice", "durability"], "traits": {"curiosity": 0.8, "loyalty": 0.8}},
+        {"id": "ferrum", "name": "Ferrum", "alignment": "villain", "ambition": "conqueror", "skin": "steve", "powers": ["telekinesis", "energy_pulse", "durability"], "traits": {"ambition": 0.95, "friendliness": 0.2, "courage": 0.8}},
+        {"id": "wisp", "name": "Wisp", "alignment": "neutral", "ambition": "explorer", "skin": "alex", "powers": ["teleport", "invisibility"], "traits": {"curiosity": 0.9, "independence": 0.9}}
+      ]
+    },
+    {
+      "id": "earth_frontier",
+      "name": "Earth-Frontier",
+      "dimension": "zmf_multiverse:earth_frontier",
+      "kind": "alt_earth",
+      "tagline": "Four explorers came back from a cosmic storm changed. Towering amplified mountains, and a warlord who wants the storm's power for himself.",
+      "inspiredBy": "cosmic-explorer family stories",
+      "planets": ["kragg"],
+      "cast": [
+        {"id": "dr_ren_aldous", "name": "Dr. Ren Aldous", "alignment": "hero", "ambition": "builder", "skin": "steve", "powers": ["energy_absorption", "repulsor"], "traits": {"curiosity": 0.95, "patience": 0.8}},
+        {"id": "nova_aldous", "name": "Nova Aldous", "alignment": "hero", "ambition": "superhero", "skin": "alex", "powers": ["invisibility", "energy_shield"], "traits": {"loyalty": 0.9, "friendliness": 0.8}},
+        {"id": "blaze_aldous", "name": "Blaze Aldous", "alignment": "hero", "ambition": "superhero", "skin": "steve", "powers": ["fire", "flight"], "traits": {"courage": 0.9, "humor": 0.9, "patience": 0.2}},
+        {"id": "granite", "name": "Granite", "alignment": "hero", "ambition": "miner", "skin": "steve", "powers": ["super_strength", "durability"], "traits": {"loyalty": 0.95, "courage": 0.9}},
+        {"id": "overlord_kesh", "name": "Overlord Kesh", "alignment": "villain", "ambition": "conqueror", "skin": "steve", "powers": ["chaos_magic", "energy_pulse", "durability"], "traits": {"ambition": 1.0, "friendliness": 0.05}}
+      ]
+    },
+    {
+      "id": "sol_cosmos",
+      "name": "Sol Cosmos",
+      "kind": "cosmos",
+      "tagline": "The real solar system: the Moon and Mars at 1:1 surface size and real gravity, plus planets that exist only in other universes.",
+      "planets": ["moon", "mars", "asterion", "kragg"],
+      "cast": []
+    }
+  ],
+  "planets": [
+    {"id": "moon", "name": "The Moon", "dimension": "zmf_multiverse:moon", "real": true, "radiusKm": 1737.4, "gravity": 0.1654, "distanceFromEarthKm": 384400, "dayHours": 708.7, "universe": "sol_cosmos"},
+    {"id": "mars", "name": "Mars", "dimension": "zmf_multiverse:mars", "real": true, "radiusKm": 3389.5, "gravity": 0.3794, "distanceFromEarthKm": 225000000, "dayHours": 24.62, "universe": "sol_cosmos"},
+    {"id": "asterion", "name": "Asterion", "dimension": "zmf_multiverse:asterion", "real": false, "radiusKm": 420, "gravity": 0.08, "distanceFromEarthKm": 1200000, "dayHours": 9, "universe": "earth_gifted", "note": "A crystal moon the Halcyon Academy uses as a sanctuary."},
+    {"id": "kragg", "name": "Kragg", "dimension": "zmf_multiverse:kragg", "real": false, "radiusKm": 5100, "gravity": 1.35, "distanceFromEarthKm": 4200000000, "dayHours": 31, "universe": "earth_frontier", "note": "Overlord Kesh's volcanic home world."}
+  ]
+}

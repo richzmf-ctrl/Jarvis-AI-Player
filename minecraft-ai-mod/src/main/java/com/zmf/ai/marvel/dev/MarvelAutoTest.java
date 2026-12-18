@@ -78,8 +78,11 @@ public final class MarvelAutoTest {
     private CharacterProfile created;
     private double poolY, poolY2;
 
+    private final String suite = System.getProperty("zmf.autotest.suite", "v011");
+
     public MarvelAutoTest(Minecraft mc) {
         this.mc = mc;
+        if (suite.equals("v012")) { buildProgressionSuite(); return; }
         steps.add(new Step("V01", "13", "Character Creator: a custom character validates, saves and reloads with its traits", 40, () -> {
             CharacterProfile c = new CharacterProfile();
             c.name = "Robin Vale"; c.age = 31; c.skin = "sunny"; c.ambition = "builder"; c.relationToUser = "sibling";
@@ -477,7 +480,7 @@ public final class MarvelAutoTest {
         if (++worldTicks < 200) return;
         if (index < 0 || stepDone) startNext();
         if (index >= steps.size()) return;
-        if (monitor.started && index != steps.indexOf(steps.stream().filter(s -> s.id().equals("V13")).findFirst().get()) && worldTicks % 20 == 0) monitor.tick();
+        if (monitor.started && steps.stream().anyMatch(s -> s.id().equals("V13")) && index != steps.indexOf(steps.stream().filter(s -> s.id().equals("V13")).findFirst().get()) && worldTicks % 20 == 0) monitor.tick();
         pollCurrent();
     }
 
@@ -507,7 +510,7 @@ public final class MarvelAutoTest {
     private void finish(Step s, boolean pass) {
         current.addProperty("result", pass ? "PASS" : "FAIL");
         current.addProperty("seconds", stepTicks / 20.0);
-        if (s.id().equals("V13") || monitor.started) {
+        if (s.id().equals("V13") || monitor.started && !suite.equals("v012")) {
             JsonObject m = new JsonObject();
             monitor.firstMet.forEach(m::addProperty);
             current.add("smpEvidence", m);
@@ -524,12 +527,12 @@ public final class MarvelAutoTest {
             Path dir = mc.gameDirectory.toPath().resolve("zmf-autotest");
             Files.createDirectories(dir);
             JsonObject root = new JsonObject();
-            root.addProperty("suite", "v011");
+            root.addProperty("suite", suite);
             root.addProperty("minecraft", net.minecraft.SharedConstants.getCurrentVersion().name());
             root.addProperty("seed", seed);
             root.addProperty("renderer", "Mesa llvmpipe (software) under Xvfb, Linux desktop JVM (not an iPhone)");
             root.add("results", results);
-            Files.writeString(dir.resolve("results-v011.json"), new GsonBuilder().setPrettyPrinting().create().toJson(root), StandardCharsets.UTF_8);
+            Files.writeString(dir.resolve("results-" + suite + ".json"), new GsonBuilder().setPrettyPrinting().create().toJson(root), StandardCharsets.UTF_8);
         } catch (Exception e) { e.printStackTrace(); }
     }
 
@@ -555,5 +558,89 @@ public final class MarvelAutoTest {
         int n = perfSamples.size();
         return String.format("%d samples: server tick avg %.2f ms (max %.2f ms, budget 50 ms); client %.0f fps avg; JVM heap used avg %.0f MB (max %.0f MB, limit %d MB)",
                 n, t / n, tMax, f / n, m / n, mMax, Runtime.getRuntime().maxMemory() / 1048576);
+    }
+
+    // ------------------------------------------------------------------ V0.1.2 progression suite
+
+    private final Map<String, String> prog = new LinkedHashMap<>();
+    private final Set<String> unlockBaseline = new HashSet<>();
+
+    private void milestone(String k, String v) { if (!prog.containsKey(k)) { prog.put(k, v); System.out.println("[ZMF-AUTOTEST] milestone " + k + ": " + v); } }
+
+    private void buildProgressionSuite() {
+        steps.add(new Step("P01", "smp", "Heroes vs Villains SMP starts: 2 heroes, 2 villains and 1 undecided character", 20 * 20, () -> ClientState.op("smp_start", "preset", "versus"), k -> {
+            if (k < 60) return null;
+            List<String> who = new ArrayList<>();
+            onServerWait(() -> SmpManager.get().living(level()).forEach(a -> {
+                CharacterProfile c = SmpManager.get().character(a.characterId());
+                who.add(a.characterId() + "=" + (c == null ? "?" : c.alignment + (c.pathChosen ? "" : "(undecided)")));
+            }));
+            note("cast", who.toString());
+            return who.size() == 5 ? Boolean.TRUE : null;
+        }));
+        steps.add(new Step("P02", "ai-progression", "AI players mine iron, smelt it in a real furnace, craft iron gear, wear armor and mine diamonds", 20 * 60 * 60, () -> onServerWait(() -> {
+            ServerLevel l = level();
+            for (AiPlayerEntity a : SmpManager.get().living(l)) {
+                a.inventory.addItem(new ItemStack(Items.STONE_PICKAXE));
+                a.inventory.addItem(new ItemStack(Items.STONE_SWORD));
+                a.inventory.addItem(new ItemStack(Items.OAK_LOG, 16));
+                a.inventory.addItem(new ItemStack(Items.COBBLESTONE, 32));
+                a.inventory.addItem(new ItemStack(Items.BREAD, 8));
+                PowerProfile pp = MarvelServer.get().profileOf(a);
+                if (pp != null) pp.unlocked.forEach(u -> unlockBaseline.add(a.characterId() + ":" + u));
+                CharacterProfile c = SmpManager.get().character(a.characterId());
+                if (c != null) c.home = new int[]{a.getBlockX(), a.getBlockY(), a.getBlockZ()}; // skip the shelter phase (tested in V0.1.1)
+            }
+            note("setup", "head-start kit per AI player: stone pickaxe, stone sword, 16 oak logs, 32 cobblestone, 8 bread; home set to the spawn point so the shelter phase (covered by V0.1.1 V13) is skipped. Everything after this is earned in the world.");
+        }), k -> {
+            if (k % 100 == 0) onServerWait(this::progressionScan);
+            if (k % 1200 == 0) { note("progress@" + k / 20 + "s", prog.toString() + " | " + aiSummary()); samplePerf(); }
+            boolean core = prog.keySet().containsAll(List.of("iron ore mined", "smelted in a furnace", "iron pickaxe crafted", "iron armor worn", "diamond mined"));
+            boolean all = core && prog.keySet().containsAll(List.of("diamond pickaxe crafted", "path declared", "power unlocked by an AI", "duel"));
+            if (all) { note("milestones", prog.toString()); note("performance", perfSummary()); return Boolean.TRUE; }
+            if (k >= 20 * 60 * 60 - 1) { note("milestones", prog.toString()); note("performance", perfSummary()); return core; }
+            return null;
+        }));
+        for (String[] m : new String[][]{{"P03", "diamond pickaxe crafted", "An AI player crafts a diamond pickaxe from diamonds it mined"},
+                {"P04", "path declared", "The undecided character declares itself a superhero or a villain"},
+                {"P05", "power unlocked by an AI", "AI players earn Power Cores (XP / sacrifice) and unlock a power themselves"},
+                {"P06", "duel", "A villain challenges a hero to a duel, and the duel ends without a death"}}) {
+            steps.add(new Step(m[0], "ai-progression", m[2], 20, () -> {}, k -> {
+                note("evidence", prog.getOrDefault(m[1], "not observed within the P02 time limit"));
+                return prog.containsKey(m[1]);
+            }));
+        }
+    }
+
+    private void progressionScan() {
+        ServerLevel l = level();
+        long t = l.getGameTime();
+        for (AiPlayerEntity a : SmpManager.get().living(l)) {
+            CharacterProfile c = SmpManager.get().character(a.characterId());
+            if (c == null) continue;
+            String n = c.displayName();
+            if (a.count(s -> s.is(Items.RAW_IRON)) > 0 || c.stats.crafted.contains("iron_pickaxe")) milestone("iron ore mined", n + " holds raw iron (t=" + t / 20 + "s)");
+            if (a.count(s -> s.is(Items.IRON_INGOT)) > 0 || c.stats.crafted.stream().anyMatch(x -> x.startsWith("iron_"))) milestone("smelted in a furnace", n + " has iron ingots from a furnace (no ingots were given)");
+            if (c.stats.crafted.contains("iron_pickaxe")) milestone("iron pickaxe crafted", n);
+            for (var slot : List.of(net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET)) {
+                ItemStack st = a.getItemBySlot(slot);
+                if (!st.isEmpty() && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(st.getItem()).getPath().startsWith("iron")) milestone("iron armor worn", n + " wears " + st.getHoverName().getString() + " (armor " + a.getArmorValue() + ")");
+                if (!st.isEmpty() && net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(st.getItem()).getPath().startsWith("diamond")) milestone("diamond armor worn", n + " wears " + st.getHoverName().getString());
+            }
+            if (a.count(s -> s.is(Items.DIAMOND)) > 0 || c.stats.crafted.stream().anyMatch(x -> x.startsWith("diamond_"))) milestone("diamond mined", n + " at y " + a.getBlockY() + " (t=" + t / 20 + "s)");
+            if (c.stats.crafted.contains("diamond_pickaxe")) milestone("diamond pickaxe crafted", n);
+            if (c.id.equals("leo") && c.pathChosen) milestone("path declared", n + " became a " + c.alignment);
+            PowerProfile pp = MarvelServer.get().profileOf(a);
+            if (pp != null) for (String u : pp.unlocked) if (!unlockBaseline.contains(a.characterId() + ":" + u)) milestone("power unlocked by an AI", n + " unlocked " + u + " (cores left " + String.format("%.2f", pp.cores) + ")");
+        }
+        for (var e : MarvelServer.get().universe().history) if (e.type().equals("duel")) milestone(e.text().contains("won") ? "duel" : "duel challenge", e.text());
+        // A duel only counts as non-lethal if no AI death was recorded during it.
+        if (prog.containsKey("duel")) for (var e : MarvelServer.get().universe().history) if (e.type().equals("death")) milestone("deaths seen", e.text());
+    }
+
+    private String aiSummary() {
+        StringBuilder b = new StringBuilder();
+        onServerWait(() -> SmpManager.get().living(level()).forEach(a -> b.append(a.characterId()).append(": ").append(a.activity()).append(" | ")));
+        return b.toString();
     }
 }

@@ -3,6 +3,7 @@ package com.zmf.ai.marvel.smp;
 import com.zmf.ai.marvel.MarvelServer;
 import com.zmf.ai.marvel.power.PowerEngine;
 import com.zmf.ai.marvel.power.PowerProfile;
+import com.zmf.ai.marvel.power.Fx;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -26,6 +27,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
@@ -63,6 +68,7 @@ public final class AiBrain {
     private LivingEntity lastAttacker;
     private long lastAttackedAt;
     public String lastDecision = "";
+    private long lastDuel = -20 * 240;
 
     AiBrain(AiPlayerEntity self, CharacterProfile ch) { this.self = self; this.ch = ch; }
 
@@ -71,6 +77,7 @@ public final class AiBrain {
     void tick(ServerLevel l) {
         long t = l.getGameTime();
         ch.stats.ticksAlive++;
+        if (t % 10 == 3 && self.isInWall()) unbury(l);
         if (job != null) {
             Status s;
             try { s = job.tick(l); } catch (RuntimeException ex) { s = Status.FAILED; job.reason = "error: " + ex.getMessage(); }
@@ -79,6 +86,8 @@ public final class AiBrain {
             if (s != Status.RUNNING) finish(l, s);
         }
         if (t % 20 == 0) decide(l);
+        if (t % 40 == 7) equipArmor(l);
+        if (t % 200 == 13 && !(job instanceof Fight)) ascend(l);
         self.working = job != null && job.working;
         self.setActivity(job == null ? "Idle" : job.describe());
     }
@@ -125,6 +134,8 @@ public final class AiBrain {
         }
         if (threat != null && !lowHp && !(job instanceof Fight) && !(job instanceof Flee)
                 && (ch.trait("courage") > 0.25 || threat.distanceTo(self) < 4)) { start(new Fight(threat), "fight " + name(threat)); return; }
+        boolean carriesFood = self.count(st -> st.has(net.minecraft.core.component.DataComponents.FOOD)) > 0;
+        if (job != null && !(job instanceof Eat) && !(job instanceof Fight) && self.food <= 8 && carriesFood) { start(new Eat(), "eat before continuing"); return; }
         if (job != null) return;
 
         Map<String, Double> score = new HashMap<>();
@@ -132,21 +143,25 @@ public final class AiBrain {
         if (self.food <= 14 && hasFood) score.put("eat", 90.0);
         if (self.food <= 12 && !hasFood && !cooling("food", t)) score.put("food", 60 + (12 - self.food) * 3.0);
         if (!order.isEmpty()) score.put("order:" + order, 75.0);
-        boolean woodPick = has(Items.WOODEN_PICKAXE) || has(Items.STONE_PICKAXE) || has(Items.IRON_PICKAXE);
-        boolean stonePick = has(Items.STONE_PICKAXE) || has(Items.IRON_PICKAXE);
+        boolean woodPick = has(Items.WOODEN_PICKAXE) || stonePick();
+        boolean stonePick = stonePick();
         int wood = woodUnits();
         if (!woodPick) score.put(wood >= 3 ? "craft_wood_tools" : "wood", 50.0);
         else if (!stonePick) score.put(self.count(s -> s.is(ItemTags.STONE_TOOL_MATERIALS)) >= 5 ? "craft_stone_tools" : "stone", 40 * (0.6 + ch.trait("ambition")));
-        if (woodPick && !has(Items.WOODEN_SWORD) && !has(Items.STONE_SWORD) && !has(Items.IRON_SWORD) && wood >= 1) score.put("craft_sword", 30 * (0.5 + ch.trait("courage")));
+        if (woodPick && !has(Items.WOODEN_SWORD) && !has(Items.STONE_SWORD) && !has(Items.IRON_SWORD) && !has(Items.DIAMOND_SWORD) && wood >= 1) score.put("craft_sword", 30 * (0.5 + ch.trait("courage")));
         if (ch.home == null && woodPick) {
             int mats = buildMaterials();
             double w = 35 * (0.5 + 0.5 * ch.trait("creativity") + 0.5 * ch.trait("patience") + (ch.ambition.equals("builder") ? 0.5 : 0));
             score.put(mats >= Shelter.BLOCKS ? "build" : (stonePick && mats < Shelter.BLOCKS ? "stone_for_build" : "wood_for_build"), w);
         }
         boolean night = l.isDarkOutside();
-        if (night && ch.home != null && self.blockPosition().distSqr(new BlockPos(ch.home[0], ch.home[1], ch.home[2])) > 16) score.put("home", 45.0 * (0.5 + ch.trait("cautiousness")));
+        boolean underground = self.getBlockY() < l.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, self.getBlockX(), self.getBlockZ()) - 6;
+        if (night && !underground && ch.home != null && self.blockPosition().distSqr(new BlockPos(ch.home[0], ch.home[1], ch.home[2])) > 16) score.put("home", 45.0 * (0.5 + ch.trait("cautiousness")));
         if (t - lastSocial > 2400) score.put("socialize", 18 * (0.4 + ch.trait("friendliness") + 0.5 * ch.trait("cooperation")));
         score.put("explore", 12 * (0.4 + ch.trait("curiosity") + 0.3 * ch.trait("independence")));
+        if (stonePick) progressionGoals(score);
+        if ("villain".equals(ch.alignment) && ch.pathChosen && t - lastDuel > 20 * 300 && self.getHealth() >= 16 && duelTarget(l) != null)
+            score.put("duel", 28 * (0.5 + ch.trait("competitiveness")));
         // Learned strategy memory biases choices: repeatedly failing goals lose priority.
         score.replaceAll((k, v) -> v + Math.max(-15, Math.min(10, ch.memory.strategies.getOrDefault(k, 0))));
         score.keySet().removeIf(k -> cooling(k.startsWith("order:") ? k.substring(6) : k, t));
@@ -159,7 +174,13 @@ public final class AiBrain {
     }
 
     private Job jobFor(ServerLevel l, String goal) {
+        if (goal.startsWith("craft_gear:")) { String id = goal.substring(11); return new CraftJob(goal, List.of(id)); }
         return switch (goal) {
+            case "mine_iron" -> new MineOre("iron", Math.max(1, nextIronNeed() - self.count(s -> s.is(Items.IRON_INGOT)) - self.count(s -> s.is(Items.RAW_IRON))));
+            case "mine_diamond" -> new MineOre("diamond", Math.max(1, nextDiamondNeed() - self.count(s -> s.is(Items.DIAMOND))));
+            case "smelt" -> new Smelt(self.count(s -> s.is(Items.RAW_IRON)));
+            case "duel" -> { LivingEntity d = duelTarget(l); if (d == null) yield null; lastDuel = l.getGameTime(); Fight f = new Fight(d); f.duel = true;
+                say(l, "You call yourself a hero, " + name(d) + "? Prove it."); MarvelServer.get().history("duel", ch.displayName() + " challenged " + name(d) + " to a duel", List.of(ch.id)); yield f; }
             case "eat" -> new Eat();
             case "food" -> new FindFood();
             case "wood" -> new GatherWood(4);
@@ -215,7 +236,9 @@ public final class AiBrain {
             case "cancel" -> { order = ""; job = null; return "Okay, back to my own plans."; }
             case "status" -> {
                 return "I'm " + status() + ". Health " + Math.round(self.getHealth()) + "/20, food " + self.food + "/20, "
-                        + woodUnits() + " wood, " + self.count(s -> s.is(ItemTags.STONE_TOOL_MATERIALS)) + " stone"
+                        + woodUnits() + " wood, " + self.count(s -> s.is(ItemTags.STONE_TOOL_MATERIALS)) + " stone, "
+                        + self.count(s -> s.is(Items.IRON_INGOT)) + " iron, " + self.count(s -> s.is(Items.DIAMOND)) + " diamonds, best pickaxe " + bestPickaxe()
+                        + (ch.pathChosen ? ", sworn " + ch.alignment : "")
                         + (ch.home == null ? ", no home yet." : ", home at " + ch.home[0] + " " + ch.home[1] + " " + ch.home[2] + ".");
             }
             default -> { return null; }
@@ -301,7 +324,8 @@ public final class AiBrain {
     static String name(net.minecraft.world.entity.Entity e) { return e.getDisplayName().getString(); }
 
     boolean has(Item i) { return self.count(s -> s.is(i)) > 0 || self.getMainHandItem().is(i); }
-    boolean stonePick() { return has(Items.STONE_PICKAXE) || has(Items.IRON_PICKAXE); }
+    boolean stonePick() { return has(Items.STONE_PICKAXE) || has(Items.IRON_PICKAXE) || has(Items.DIAMOND_PICKAXE); }
+    boolean ironPick() { return has(Items.IRON_PICKAXE) || has(Items.DIAMOND_PICKAXE); }
 
     int woodUnits() { return self.count(s -> s.is(ItemTags.LOGS)) * 4 + self.count(s -> s.is(ItemTags.PLANKS)); }
 
@@ -325,10 +349,11 @@ public final class AiBrain {
 
     private LivingEntity friendUnderAttack(ServerLevel l) {
         for (LivingEntity f : l.getEntitiesOfClass(LivingEntity.class, self.getBoundingBox().inflate(16),
-                e -> (e instanceof Player || e instanceof AiPlayerEntity) && e != self && e.isAlive())) {
+                e -> (e instanceof Player || e instanceof AiPlayerEntity || (isHero() && e instanceof net.minecraft.world.entity.npc.villager.AbstractVillager)) && e != self && e.isAlive())) {
             double aff = ch.relation(keyOf(f)).affinity;
             boolean protecting = "protect".equals(order) && f == orderFrom;
-            if (aff < 30 && !protecting) continue;
+            boolean heroDuty = isHero() && aff > -20; // a declared hero protects people it isn't hostile to
+            if (aff < 30 && !protecting && !heroDuty) continue;
             LivingEntity att = f.getLastHurtByMob();
             if (att != null && att.isAlive() && att != self && f.tickCount - f.getLastHurtByMobTimestamp() < 100 && att.distanceTo(self) < 16) return att;
         }
@@ -392,17 +417,27 @@ public final class AiBrain {
 
     /** The vanilla shaped-recipe costs the AI uses; it crafts only from what it really carries. */
     static final Map<String, Recipe> RECIPES = new HashMap<>();
-    record Recipe(String out, int count, int planks, int sticks, int stone, boolean table) {}
+    record Recipe(String out, int count, int planks, int sticks, int stone, int iron, int diamond, boolean table) {}
     static {
-        RECIPES.put("stick", new Recipe("stick", 4, 2, 0, 0, false));
-        RECIPES.put("crafting_table", new Recipe("crafting_table", 1, 4, 0, 0, false));
-        RECIPES.put("wooden_pickaxe", new Recipe("wooden_pickaxe", 1, 3, 2, 0, true));
-        RECIPES.put("wooden_axe", new Recipe("wooden_axe", 1, 3, 2, 0, true));
-        RECIPES.put("wooden_sword", new Recipe("wooden_sword", 1, 2, 1, 0, true));
-        RECIPES.put("stone_pickaxe", new Recipe("stone_pickaxe", 1, 0, 2, 3, true));
-        RECIPES.put("stone_axe", new Recipe("stone_axe", 1, 0, 2, 3, true));
-        RECIPES.put("stone_sword", new Recipe("stone_sword", 1, 0, 1, 2, true));
-        RECIPES.put("furnace", new Recipe("furnace", 1, 0, 0, 8, true));
+        RECIPES.put("stick", new Recipe("stick", 4, 2, 0, 0, 0, 0, false));
+        RECIPES.put("crafting_table", new Recipe("crafting_table", 1, 4, 0, 0, 0, 0, false));
+        RECIPES.put("wooden_pickaxe", new Recipe("wooden_pickaxe", 1, 3, 2, 0, 0, 0, true));
+        RECIPES.put("wooden_axe", new Recipe("wooden_axe", 1, 3, 2, 0, 0, 0, true));
+        RECIPES.put("wooden_sword", new Recipe("wooden_sword", 1, 2, 1, 0, 0, 0, true));
+        RECIPES.put("stone_pickaxe", new Recipe("stone_pickaxe", 1, 0, 2, 3, 0, 0, true));
+        RECIPES.put("stone_axe", new Recipe("stone_axe", 1, 0, 2, 3, 0, 0, true));
+        RECIPES.put("stone_sword", new Recipe("stone_sword", 1, 0, 1, 2, 0, 0, true));
+        RECIPES.put("furnace", new Recipe("furnace", 1, 0, 0, 8, 0, 0, true));
+        // Iron and diamond gear: vanilla ingredient counts.
+        for (String m : List.of("iron", "diamond")) {
+            boolean ir = m.equals("iron");
+            RECIPES.put(m + "_pickaxe", new Recipe(m + "_pickaxe", 1, 0, 2, 0, ir ? 3 : 0, ir ? 0 : 3, true));
+            RECIPES.put(m + "_sword", new Recipe(m + "_sword", 1, 0, 1, 0, ir ? 2 : 0, ir ? 0 : 2, true));
+            RECIPES.put(m + "_axe", new Recipe(m + "_axe", 1, 0, 2, 0, ir ? 3 : 0, ir ? 0 : 3, true));
+            int[] armor = {5, 8, 7, 4};
+            String[] part = {"helmet", "chestplate", "leggings", "boots"};
+            for (int i = 0; i < 4; i++) RECIPES.put(m + "_" + part[i], new Recipe(m + "_" + part[i], 1, 0, 0, 0, ir ? armor[i] : 0, ir ? 0 : armor[i], true));
+        }
     }
 
     /** Converts logs to matching planks (1 log -> 4 planks), as the 2x2 grid does. */
@@ -442,16 +477,20 @@ public final class AiBrain {
         if (sticksHave < r.sticks) { String e = craft(l, "stick"); if (e != null) return "sticks: " + e; }
         if (r.planks > 0 && !logsToPlanks(r.planks)) return "need " + r.planks + " planks";
         if (r.stone > 0 && self.count(s -> s.is(ItemTags.STONE_TOOL_MATERIALS)) < r.stone) return "need " + r.stone + " cobblestone";
+        if (r.iron > 0 && self.count(s -> s.is(Items.IRON_INGOT)) < r.iron) return "need " + r.iron + " iron ingots";
+        if (r.diamond > 0 && self.count(s -> s.is(Items.DIAMOND)) < r.diamond) return "need " + r.diamond + " diamonds";
         self.remove(s -> s.is(ItemTags.PLANKS), r.planks);
         self.remove(s -> s.is(Items.STICK), r.sticks);
         self.remove(s -> s.is(ItemTags.STONE_TOOL_MATERIALS), r.stone);
+        self.remove(s -> s.is(Items.IRON_INGOT), r.iron);
+        self.remove(s -> s.is(Items.DIAMOND), r.diamond);
         Item out = BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(id));
         ItemStack rest = self.inventory.addItem(new ItemStack(out, r.count));
         if (!rest.isEmpty()) self.spawnAtLocation(l, rest);
         ch.stats.itemsCrafted += r.count;
         if (!ch.stats.crafted.contains(id)) {
             ch.stats.crafted.add(id);
-            if (id.endsWith("pickaxe")) MarvelServer.get().history("craft", ch.displayName() + " crafted their first " + id.replace('_', ' '), List.of(ch.id));
+            if (id.endsWith("pickaxe") || id.startsWith("diamond")) MarvelServer.get().history("craft", ch.displayName() + " crafted their first " + id.replace('_', ' '), List.of(ch.id));
         }
         self.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
         return null;
@@ -468,6 +507,11 @@ public final class AiBrain {
         for (Direction d : Direction.Plane.HORIZONTAL) {
             BlockPos p = c.relative(d);
             if (l.getBlockState(p).canBeReplaced() && l.getBlockState(p.below()).isSolidRender() && l.getBlockState(p.above()).isAir()) return p;
+        }
+        // in a narrow tunnel or staircase: any free spot with a floor within two blocks (not where it stands)
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-2, -1, -2), c.offset(2, 1, 2))) {
+            if (p.equals(c) || p.equals(c.above())) continue;
+            if (l.getBlockState(p).isAir() && l.getBlockState(p.below()).isSolidRender()) return p.immutable();
         }
         return null;
     }
@@ -686,8 +730,17 @@ public final class AiBrain {
     /** Melee combat plus any active powers the character may use. */
     final class Fight extends Job {
         final LivingEntity target; int attackCd;
+        boolean duel;
         Fight(LivingEntity t) { super("fight", "melee"); target = t; timeout = 20 * 40; working = true; }
         Status tick(ServerLevel l) {
+            // Fights between AI players (duels, quarrels) are never to the death: the loser yields.
+            if (target instanceof AiPlayerEntity && target.isAlive() && target.getHealth() <= 6) {
+                say(l, duel ? "Yield, " + name(target) + ". That's enough for today." : "Stand down. We're done here.");
+                if (duel) MarvelServer.get().history("duel", ch.displayName() + " won a duel against " + name(target), List.of(ch.id));
+                ch.bond(keyOf(target), -5, System.currentTimeMillis());
+                return Status.DONE;
+            }
+            if (duel && self.getHealth() <= 8) { reason = "lost the duel"; say(l, "Fine... you win this time."); return Status.FAILED; }
             if (!target.isAlive()) { onKill(l, target); if (l.getRandom().nextFloat() < 0.3) say(l, ch.trait("humor") > 0.6 ? "That one won't bother us again." : "Threat cleared."); return Status.DONE; }
             if (target.distanceTo(self) > 24) { reason = "target escaped"; return Status.FAILED; }
             if (self.getHealth() <= 5) { reason = "too hurt to keep fighting"; return Status.FAILED; }
@@ -895,5 +948,380 @@ public final class AiBrain {
             return null;
         }
         String describe() { return "building a shelter (" + Math.min(idx, plan.size()) + "/" + Math.max(BLOCKS, plan.size()) + ")"; }
+    }
+
+    // ------------------------------------------------------------------ progression: iron, diamonds, armor
+
+    static final String[] IRON_ORDER = {"iron_pickaxe", "iron_sword", "iron_chestplate", "iron_leggings", "iron_helmet", "iron_boots"};
+    static final String[] DIAMOND_ORDER = {"diamond_pickaxe", "diamond_sword", "diamond_chestplate", "diamond_leggings", "diamond_helmet", "diamond_boots"};
+
+    static int tier(ItemStack s) {
+        if (s.isEmpty()) return 0;
+        String id = BuiltInRegistries.ITEM.getKey(s.getItem()).getPath();
+        return id.startsWith("netherite") ? 5 : id.startsWith("diamond") ? 4 : id.startsWith("iron") ? 3 : id.startsWith("stone") || id.startsWith("chainmail") || id.startsWith("copper") ? 2 : 1;
+    }
+    private static String part(String id) { int i = id.lastIndexOf('_'); return i < 0 ? id : id.substring(i); }
+
+    /** True if the character holds or wears this item or a better one of the same kind. */
+    boolean owns(String id) {
+        int want = tier(new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(id))));
+        String kind = part(id);
+        java.util.function.Predicate<ItemStack> ok = s -> !s.isEmpty() && part(BuiltInRegistries.ITEM.getKey(s.getItem()).getPath()).equals(kind) && tier(s) >= want;
+        for (EquipmentSlot e : EquipmentSlot.values()) if (ok.test(self.getItemBySlot(e))) return true;
+        return self.count(ok) > 0;
+    }
+    String nextGear(String[] order) { for (String id : order) if (!owns(id)) return id; return null; }
+    int nextIronNeed() { String n = nextGear(IRON_ORDER); return n == null ? 0 : RECIPES.get(n).iron(); }
+    int nextDiamondNeed() { String n = nextGear(DIAMOND_ORDER); return n == null ? 0 : RECIPES.get(n).diamond(); }
+    String bestPickaxe() { return owns("diamond_pickaxe") ? "diamond" : owns("iron_pickaxe") ? "iron" : owns("stone_pickaxe") ? "stone" : owns("wooden_pickaxe") ? "wooden" : "none"; }
+    double fuelItems() { return self.count(s -> s.is(ItemTags.COALS)) * 8 + (self.count(s -> s.is(ItemTags.PLANKS)) + self.count(s -> s.is(ItemTags.LOGS))) * 1.5; }
+
+    private void progressionGoals(Map<String, Double> score) {
+        double amb = ch.trait("ambition");
+        String iron = nextGear(IRON_ORDER);
+        int ingots = self.count(s -> s.is(Items.IRON_INGOT)), raw = self.count(s -> s.is(Items.RAW_IRON));
+        if (iron != null) {
+            int need = RECIPES.get(iron).iron();
+            double w = 38 * (0.6 + amb);
+            if (ingots >= need) score.put("craft_gear:" + iron, w + 8);
+            else if (ingots + raw >= need) score.put(fuelItems() >= raw ? "smelt" : "wood", w + 5);
+            else score.put("mine_iron", w);
+        }
+        if (ironPick() && owns("iron_sword")) {
+            String dia = nextGear(DIAMOND_ORDER);
+            if (dia != null) {
+                int need = RECIPES.get(dia).diamond(), have = self.count(s -> s.is(Items.DIAMOND));
+                double w = 34 * (0.6 + amb + 0.3 * ch.trait("courage"));
+                if (have >= need) score.put("craft_gear:" + dia, w + 10);
+                else if (self.count(s -> s.has(net.minecraft.core.component.DataComponents.FOOD)) >= 2) score.put("mine_diamond", w);
+                else score.merge("food", 40.0, Math::max); // stock up on food before a long trip underground
+            }
+        }
+    }
+
+    /** Wears the best armor it carries (real armor slots: it changes the damage it takes). */
+    void equipArmor(ServerLevel l) {
+        for (int i = 0; i < self.inventory.getContainerSize(); i++) {
+            ItemStack st = self.inventory.getItem(i);
+            var eq = st.get(net.minecraft.core.component.DataComponents.EQUIPPABLE);
+            if (eq == null || eq.slot().getType() != EquipmentSlot.Type.HUMANOID_ARMOR) continue;
+            ItemStack cur = self.getItemBySlot(eq.slot());
+            if (tier(st) <= tier(cur)) continue;
+            ItemStack piece = self.inventory.removeItemNoUpdate(i);
+            self.setItemSlot(eq.slot(), piece);
+            if (!cur.isEmpty()) self.inventory.setItem(i, cur);
+            self.playSound(SoundEvents.ARMOR_EQUIP_IRON.value(), 0.8f, 1f);
+            if (tier(piece) >= 4 && l.getRandom().nextFloat() < 0.7) say(l, "Diamond armor. Now we're talking.");
+        }
+    }
+
+    /** Digs out of gravel/sand that fell on it (as a player would, with a shovel swing per block). */
+    void unbury(ServerLevel l) {
+        for (BlockPos p : List.of(BlockPos.containing(self.getEyePosition()), self.blockPosition())) {
+            BlockState s = l.getBlockState(p);
+            if (s.isAir() || !s.getFluidState().isEmpty()) continue;
+            float hard = s.getDestroySpeed(l, p);
+            if (s.getBlock() instanceof net.minecraft.world.level.block.FallingBlock || hard >= 0 && hard <= 0.6f) {
+                self.swing(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+                l.destroyBlock(p, true, self);
+                ch.stats.blocksMined++;
+                return;
+            }
+        }
+    }
+
+    /** Mines real ore it can see (exposed to air), digs a safe staircase down and branch tunnels when none is visible. */
+    final class MineOre extends Job {
+        final String kind; final int want; final Predicate<BlockState> ore; final int targetY; final Item drop; final int start;
+        Walker walk, relocate; Breaker brk; BlockPos target; int collect, searchCd, moveTicks, straight, turns, relocations;
+        final List<BlockPos> dig = new ArrayList<>(); BlockPos moveTo; Direction dir;
+        MineOre(String kind, int want) {
+            super(kind.equals("diamond") ? "diamond" : kind, "visible_ore");
+            this.kind = kind; this.want = want; working = true;
+            switch (kind) {
+                case "diamond" -> { ore = s -> s.is(Blocks.DIAMOND_ORE) || s.is(Blocks.DEEPSLATE_DIAMOND_ORE); targetY = -57; drop = Items.DIAMOND; timeout = 20 * 60 * 20; }
+                case "coal" -> { ore = s -> s.is(Blocks.COAL_ORE) || s.is(Blocks.DEEPSLATE_COAL_ORE); targetY = 40; drop = Items.COAL; timeout = 20 * 60 * 6; }
+                default -> { ore = s -> s.is(BlockTags.IRON_ORES); targetY = 14; drop = Items.RAW_IRON; timeout = 20 * 60 * 10; }
+            }
+            start = self.count(s -> s.is(drop));
+        }
+        int got() { return self.count(s -> s.is(drop)) - start; }
+        Status tick(ServerLevel l) {
+            if (got() >= want) return Status.DONE;
+            if (self.food <= 6 && self.count(s -> s.has(net.minecraft.core.component.DataComponents.FOOD)) == 0) { reason = "too hungry to keep mining"; return Status.FAILED; }
+            if (relocate != null) {
+                Status r = relocate.step(l);
+                if (r == Status.RUNNING) return Status.RUNNING;
+                relocate = null; turns = 0; dig.clear(); moveTo = null; brk = null;
+                dir = Direction.Plane.HORIZONTAL.getRandomDirection(l.getRandom());
+            }
+            if (turns > 4) {
+                // every direction is blocked here (water above, lava, bedrock): walk to fresh ground and dig again
+                if (++relocations > 4) { reason = "blocked in every direction"; return Status.FAILED; }
+                BlockPos f = self.blockPosition();
+                int dx = (l.getRandom().nextBoolean() ? 1 : -1) * (10 + l.getRandom().nextInt(10));
+                int dz = (l.getRandom().nextBoolean() ? 1 : -1) * (10 + l.getRandom().nextInt(10));
+                BlockPos to = l.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, f.offset(dx, 0, dz));
+                if (f.getY() < to.getY() - 6) to = f.offset(dx / 2, 0, dz / 2); // underground: try a nearby spot at the same depth
+                relocate = new Walker(to, 2.5); strategy = "relocate";
+                return Status.RUNNING;
+            }
+            if (collect > 0) { collect--; return Status.RUNNING; }
+            if (target == null && dig.isEmpty() && moveTo == null && --searchCd <= 0) {
+                searchCd = 20;
+                BlockPos p = findBlock(l, 10, 6, ore);
+                if (p != null) { target = p; walk = new Walker(p, 3.2); brk = null; strategy = "visible_ore"; }
+            }
+            if (target != null) {
+                if (brk == null) {
+                    Status w = walk.step(l);
+                    if (w == Status.FAILED) { blacklist.add(target); target = null; return Status.RUNNING; }
+                    if (w == Status.DONE) brk = new Breaker(target);
+                    return Status.RUNNING;
+                }
+                Status b = brk.step(l);
+                if (b == Status.FAILED) { blacklist.add(target); target = null; brk = null; return Status.RUNNING; }
+                if (b == Status.DONE) {
+                    BlockPos was = target; target = null; brk = null; collect = 15;
+                    self.getNavigation().moveTo(was.getX() + .5, was.getY(), was.getZ() + .5, 1.1);
+                    if (kind.equals("diamond") && got() == 0 && l.getRandom().nextFloat() < 0.8) say(l, "DIAMONDS!");
+                }
+                return Status.RUNNING;
+            }
+            return digStep(l);
+        }
+
+        private Status digStep(ServerLevel l) {
+            if (dir == null) dir = self.getDirection();
+            if (!dig.isEmpty()) {
+                BlockPos q = dig.get(0);
+                if (brk == null) {
+                    BlockState s = l.getBlockState(q);
+                    if (s.isAir() || s.canBeReplaced() && s.getFluidState().isEmpty()) { dig.remove(0); return Status.RUNNING; }
+                    if (s.getDestroySpeed(l, q) < 0 || !s.getFluidState().isEmpty()) { dig.clear(); moveTo = null; turn(); return Status.RUNNING; }
+                    brk = new Breaker(q);
+                }
+                Status b = brk.step(l);
+                if (b != Status.RUNNING) {
+                    brk = null;
+                    if (b == Status.FAILED) { dig.clear(); moveTo = null; turn(); }
+                    // falling gravel/sand refills the spot: it is broken again on the next pass
+                }
+                return Status.RUNNING;
+            }
+            if (moveTo != null) {
+                if (self.position().distanceToSqr(Vec3.atBottomCenterOf(moveTo)) < 0.36) { moveTo = null; turns = 0; return Status.RUNNING; }
+                if (++moveTicks > 80) { moveTo = null; turn(); return Status.RUNNING; }
+                if (moveTicks % 10 == 1) self.getNavigation().moveTo(moveTo.getX() + .5, moveTo.getY(), moveTo.getZ() + .5, 1.0);
+                if (self.getNavigation().isDone()) self.getMoveControl().setWantedPosition(moveTo.getX() + .5, moveTo.getY(), moveTo.getZ() + .5, 0.8);
+                return Status.RUNNING;
+            }
+            BlockPos feet = self.blockPosition();
+            boolean down = feet.getY() > targetY;
+            strategy = down ? "staircase" : "branch_tunnel";
+            BlockPos next = down ? feet.relative(dir).below() : feet.relative(dir);
+            if (!safe(l, next, down)) { turn(); return Status.RUNNING; }
+            BlockPos floor = next.below();
+            if (!l.getBlockState(floor).isSolidRender()) {
+                if (l.getFluidState(floor).is(FluidTags.LAVA) || !placeBlock(l, floor)) { turn(); return Status.RUNNING; }
+            }
+            if (down) { dig.add(next.above(2)); }
+            dig.add(next.above()); dig.add(next);
+            moveTo = next; moveTicks = 0;
+            if (!down && ++straight >= 24) { straight = 0; dir = l.getRandom().nextBoolean() ? dir.getClockWise() : dir.getCounterClockWise(); }
+            return Status.RUNNING;
+        }
+
+        private void turn() { dir = dir.getClockWise(); turns++; }
+
+        /** Never digs into or next to lava; never digs where water would pour in from above. */
+        private boolean safe(ServerLevel l, BlockPos next, boolean down) {
+            List<BlockPos> cells = down ? List.of(next, next.above(), next.above(2)) : List.of(next, next.above());
+            for (BlockPos c : cells) {
+                for (Direction d : Direction.values()) if (l.getFluidState(c.relative(d)).is(FluidTags.LAVA)) return false;
+                if (l.getFluidState(c).is(FluidTags.LAVA)) return false;
+            }
+            return !l.getFluidState(next.above(down ? 3 : 2)).is(FluidTags.WATER);
+        }
+
+        String describe() {
+            String what = kind.equals("diamond") ? "diamonds" : kind.equals("coal") ? "coal" : "iron ore";
+            String how = relocate != null ? "moving to fresh ground" : target != null ? "mining a visible vein" : self.blockPosition().getY() > targetY ? "digging down (y " + self.blockPosition().getY() + ")" : "branch mining at y " + self.blockPosition().getY();
+            return "mining " + what + " (" + got() + "/" + want + ", " + how + ")";
+        }
+    }
+
+    /** Places a block it carries (cobblestone, deepslate or dirt), e.g. to bridge a gap. */
+    boolean placeBlock(ServerLevel l, BlockPos at) {
+        for (Item it : List.of(Items.COBBLESTONE, Items.COBBLED_DEEPSLATE, Items.DIRT)) {
+            if (self.count(s -> s.is(it)) == 0) continue;
+            self.remove(s -> s.is(it), 1);
+            l.setBlock(at, ((net.minecraft.world.item.BlockItem) it).getBlock().defaultBlockState(), 3);
+            ch.stats.blocksPlaced++;
+            return true;
+        }
+        return false;
+    }
+
+    /** Smelts raw iron in a real furnace block, at the furnace's real speed (10 s per item). */
+    final class Smelt extends Job {
+        final int want; BlockPos furnace; int loaded, taken;
+        Smelt(int want) { super("smelt", "furnace"); this.want = want; timeout = 20 * (30 + want * 12); working = true; }
+        Status tick(ServerLevel l) {
+            if (furnace == null) {
+                for (BlockPos p : BlockPos.betweenClosed(self.blockPosition().offset(-6, -2, -6), self.blockPosition().offset(6, 2, 6)))
+                    if (l.getBlockEntity(p) instanceof AbstractFurnaceBlockEntity f && l.getBlockState(p).is(Blocks.FURNACE)
+                            && (f.getItem(0).isEmpty() || f.getItem(0).is(Items.RAW_IRON)) && (f.getItem(2).isEmpty() || f.getItem(2).is(Items.IRON_INGOT))) { furnace = p.immutable(); break; }
+                if (furnace == null) {
+                    if (!has(Items.FURNACE)) { String e = craft(l, "furnace"); if (e != null) { reason = "furnace: " + e; return Status.FAILED; } }
+                    BlockPos at = placeSpot(l);
+                    if (at == null) { reason = "no room for a furnace"; return Status.FAILED; }
+                    self.remove(s -> s.is(Items.FURNACE), 1);
+                    l.setBlock(at, Blocks.FURNACE.defaultBlockState(), 3);
+                    ch.stats.blocksPlaced++;
+                    furnace = at;
+                }
+            }
+            if (!(l.getBlockEntity(furnace) instanceof AbstractFurnaceBlockEntity f)) { reason = "the furnace is gone"; return Status.FAILED; }
+            Vec3 fc = Vec3.atCenterOf(furnace);
+            self.getLookControl().setLookAt(fc);
+            if (self.distanceToSqr(fc) > 12 && ticks % 20 == 0) self.getNavigation().moveTo(fc.x, fc.y, fc.z, 1.0);
+            if (loaded == 0) {
+                int n = Math.min(want, self.count(s -> s.is(Items.RAW_IRON)));
+                if (n == 0) { reason = "no raw iron"; return Status.FAILED; }
+                if (f.getItem(1).isEmpty()) {
+                    ItemStack fuel = takeFuel(n);
+                    if (fuel == null) { reason = "no fuel"; return Status.FAILED; }
+                    f.setItem(1, fuel);
+                }
+                ItemStack in = f.getItem(0);
+                self.remove(s -> s.is(Items.RAW_IRON), n);
+                f.setItem(0, in.isEmpty() ? new ItemStack(Items.RAW_IRON, n) : in.copyWithCount(in.getCount() + n));
+                f.setChanged();
+                loaded = n;
+                if (l.getRandom().nextFloat() < 0.5) say(l, "Smelting " + n + " iron. Ten seconds each, no shortcuts.");
+            }
+            ItemStack out = f.getItem(2);
+            if (!out.isEmpty()) {
+                ItemStack got = f.removeItemNoUpdate(2);
+                f.setChanged();
+                taken += got.getCount();
+                self.xp += got.getCount();
+                ItemStack rest = self.inventory.addItem(got);
+                if (!rest.isEmpty()) self.spawnAtLocation(l, rest);
+            }
+            if (taken >= loaded) return Status.DONE;
+            if (ticks > 60 && f.getItem(0).isEmpty() && f.getItem(2).isEmpty() && !l.getBlockState(furnace).getValue(net.minecraft.world.level.block.AbstractFurnaceBlock.LIT)) return taken > 0 ? Status.DONE : fail("the furnace went out");
+            return Status.RUNNING;
+        }
+        private Status fail(String r) { reason = r; return Status.FAILED; }
+        /** Coal smelts 8 items, planks and logs 1.5 each (vanilla burn times). */
+        private ItemStack takeFuel(int items) {
+            int coal = self.count(s -> s.is(ItemTags.COALS));
+            if (coal > 0) { int n = Math.min(coal, (items + 7) / 8); Item it = firstItem(s -> s.is(ItemTags.COALS)); self.remove(s -> s.is(it), n); return new ItemStack(it, n); }
+            int need = (int) Math.ceil(items / 1.5);
+            for (var tag : List.of(ItemTags.PLANKS, ItemTags.LOGS)) {
+                Item it = firstItem(s -> s.is(tag));
+                if (it == null) continue;
+                int n = Math.min(need, self.count(s -> s.is(it)));
+                self.remove(s -> s.is(it), n);
+                return new ItemStack(it, n);
+            }
+            return null;
+        }
+        String describe() { return "smelting iron (" + taken + "/" + Math.max(loaded, want) + ")"; }
+    }
+
+    Item firstItem(Predicate<ItemStack> p) {
+        for (int i = 0; i < self.inventory.getContainerSize(); i++) { ItemStack s = self.inventory.getItem(i); if (!s.isEmpty() && p.test(s)) return s.getItem(); }
+        return null;
+    }
+
+    // ------------------------------------------------------------------ superhero or villain
+
+    static final List<String> HERO_PATH = List.of("durability", "super_strength", "regeneration", "energy_shield", "repulsor", "super_speed", "lightning", "unibeam");
+    static final List<String> VILLAIN_PATH = List.of("super_strength", "life_drain", "durability", "fire", "chaos_magic", "regeneration", "invisibility", "reality_pulse");
+    private static final Set<Item> SACRIFICE_OK = Set.of(Items.DIAMOND, Items.EMERALD, Items.GOLD_INGOT, Items.IRON_INGOT, Items.LAPIS_LAZULI,
+            Items.REDSTONE, Items.COAL, Items.COPPER_INGOT, Items.RAW_GOLD, Items.RAW_COPPER, Items.QUARTZ, Items.AMETHYST_SHARD);
+
+    boolean isHero() { return ch.pathChosen && "hero".equals(ch.alignment); }
+
+    /** How many of an item the character still needs for its own gear (never sacrificed). */
+    private int keep(Item it) {
+        if (it == Items.DIAMOND) { int n = 0; for (String id : DIAMOND_ORDER) if (!owns(id)) n += RECIPES.get(id).diamond(); return n; }
+        if (it == Items.IRON_INGOT) { int n = 4; for (String id : IRON_ORDER) if (!owns(id)) n += RECIPES.get(id).iron(); return n; }
+        if (it == Items.COAL) return 16;
+        return 0;
+    }
+
+    /**
+     * The AI earns Power Cores with the same rules as players: the XP Reactor (100 XP = 5 cores) and the
+     * Sacrifice Chamber for surplus valuables it mined itself. Then it declares a path and unlocks powers on it.
+     */
+    private void ascend(ServerLevel l) {
+        MarvelServer ms = MarvelServer.get();
+        PowerProfile p = ms.profileOf(self);
+        if (p == null || ms.progression() == null) return;
+        long t = l.getGameTime();
+        if (self.xp >= 100) {
+            int units = self.xp / 100;
+            self.xp -= units * 100;
+            p.earn(t, "xp " + units * 100 + " XP", units * 5 * p.multiplier());
+        }
+        for (int i = 0; i < self.inventory.getContainerSize(); i++) {
+            ItemStack st = self.inventory.getItem(i);
+            if (st.isEmpty() || !SACRIFICE_OK.contains(st.getItem())) continue;
+            Item it = st.getItem();
+            int surplus = self.count(s -> s.is(it)) - keep(it);
+            if (surplus <= 0) continue;
+            int n = Math.min(surplus, st.getCount());
+            double cores = ms.progression().valueOf(st) * n * p.multiplier();
+            if (cores < 0.01) continue;
+            self.inventory.removeItem(i, n);
+            p.earn(t, "sacrifice " + n + "x " + BuiltInRegistries.ITEM.getKey(it).getPath(), cores);
+            Fx.burst(l, ParticleTypes.END_ROD, self.position().add(0, 1, 0), 20, 0.4, 0.05);
+            if (cores >= 1) ms.history("sacrifice", ch.displayName() + " sacrificed " + n + " " + st.getHoverName().getString() + " for " + String.format("%.2f", cores) + " Power Cores", List.of(ch.id));
+        }
+        if (!ch.pathChosen && (p.cores >= 3 || owns("diamond_pickaxe"))) choosePath(l);
+        if (!ch.pathChosen) return;
+        for (String id : "villain".equals(ch.alignment) ? VILLAIN_PATH : HERO_PATH) {
+            if (p.unlocked.contains(id)) continue;
+            var d = com.zmf.ai.marvel.MarvelData.get().power(id);
+            if (d == null || !"implemented".equals(PowerEngine.STATUS.get(id))) continue;
+            if (p.cores + 1e-9 < d.cost()) break; // saving up for the next power on the path
+            if (ms.engine().unlock(p, id, t) != null) break;
+            if (!d.active()) ms.engine().setEnabled(self, p, id, true);
+            say(l, ("villain".equals(ch.alignment) ? "Feel that? " : "New power: ") + d.name() + ".");
+            ms.history("unlock", ch.displayName() + " unlocked " + d.name(), List.of(ch.id));
+            Fx.spiral(l, ParticleTypes.TOTEM_OF_UNDYING, self.position(), 0.8, 2.2, 3, 60, 0);
+            Fx.sound(l, self.position(), SoundEvents.BEACON_POWER_SELECT, 1f, 1.2f);
+            break;
+        }
+    }
+
+    /** Heroes stay heroes and villains stay villains; neutral characters choose from their own traits. */
+    private void choosePath(ServerLevel l) {
+        if (!"hero".equals(ch.alignment) && !"villain".equals(ch.alignment)) {
+            double v = ch.trait("competitiveness") + ch.trait("ambition") + ch.trait("independence")
+                    - ch.trait("friendliness") - ch.trait("cooperation") - ch.trait("loyalty");
+            ch.alignment = v > 0.4 ? "villain" : "hero";
+        }
+        ch.pathChosen = true;
+        boolean villain = "villain".equals(ch.alignment);
+        say(l, villain ? "I'm done playing nice. From now on, I take what I want." : "With power comes responsibility. I'll protect this world.");
+        MarvelServer.get().history("ascension", ch.displayName() + " became a " + (villain ? "super villain" : "superhero"), List.of(ch.id));
+        Vec3 at = self.position();
+        Fx.burst(l, villain ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.END_ROD, at.add(0, 1, 0), 120, 0.8, 0.2);
+        for (int i = 0; i < 4; i++) Fx.ring(l, villain ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME, at.add(0, 0.2 + i * 0.6, 0), 1.2 + i * 0.4, 32);
+        if (villain) Fx.sound(l, at, SoundEvents.WITHER_SPAWN, 0.8f, 1f); else Fx.sound(l, at, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1f);
+    }
+
+    private LivingEntity duelTarget(ServerLevel l) {
+        AiPlayerEntity best = null;
+        for (AiPlayerEntity a : l.getEntitiesOfClass(AiPlayerEntity.class, self.getBoundingBox().inflate(24), a -> a != self && a.isAlive() && a.getHealth() >= 14)) {
+            CharacterProfile o = SmpManager.get().character(a.characterId());
+            if (o != null && "hero".equals(o.alignment) && (best == null || a.distanceTo(self) < best.distanceTo(self))) best = a;
+        }
+        return best;
     }
 }

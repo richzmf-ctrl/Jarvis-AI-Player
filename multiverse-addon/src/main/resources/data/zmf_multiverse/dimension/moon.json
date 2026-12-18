@@ -1,0 +1,18 @@
+{
+  "type": "zmf_multiverse:moon",
+  "generator": {
+    "type": "zmf_multiverse:planet",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "minecraft:the_void"
+    },
+    "surface": "minecraft:light_gray_concrete_powder",
+    "subsurface": "minecraft:smooth_basalt",
+    "base_height": 70,
+    "amplitude": 10,
+    "crater_density": 0.9,
+    "dunes": 0.0,
+    "liquid": "minecraft:air",
+    "liquid_level": -64
+  }
+}

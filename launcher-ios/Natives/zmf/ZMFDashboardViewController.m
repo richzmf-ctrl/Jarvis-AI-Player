@@ -83,7 +83,7 @@ static NSString *const kTabTitles[] = {
     title.font = [UIFont systemFontOfSize:22 weight:UIFontWeightHeavy];
     title.textColor = ZMF_GOLD;
     UILabel *subtitle = [UILabel new];
-    subtitle.text = @"AVENGERS EVOLVED  ·  V0.1.1  ·  ZMF Technologies";
+    subtitle.text = @"MULTIVERSE  ·  V0.1.2  ·  ZMF Technologies";
     subtitle.font = [UIFont systemFontOfSize:12 weight:UIFontWeightSemibold];
     subtitle.textColor = UIColor.lightGrayColor;
     self.liveLabel = [UILabel new];
@@ -241,9 +241,9 @@ static NSString *const kTabTitles[] = {
     [p.rows addObject:[ZMFRow title:@"Selected profile" detail:[NSString stringWithFormat:@"%@ · %@", profile, version] action:nil]];
     BOOL fabric = [version rangeOfString:@"fabric" options:NSCaseInsensitiveSearch].location != NSNotFound;
     NSArray *mods = [ZMFBridge installedMods];
-    BOOL aiMod = NO, api = NO;
-    for (NSString *m in mods) { NSString *l = m.lowercaseString; if ([l hasPrefix:@"zmf-livingplayer-ai"] || [l hasPrefix:@"zmf-marvel-runtime"]) aiMod = YES; if ([m hasPrefix:@"fabric-api"]) api = YES; }
-    ZMFRow *setup = [ZMFRow title:(fabric && aiMod && api) ? @"Marvel AI is set up ✓ (tap to repair/update)" : @"ONE-TAP SETUP: Minecraft 26.4.1 + Fabric + Marvel Runtime"
+    BOOL aiMod = NO, api = NO, multiverse = NO;
+    for (NSString *m in mods) { NSString *l = m.lowercaseString; if ([l hasPrefix:@"zmf-livingplayer-ai"] || [l hasPrefix:@"zmf-marvel-runtime"]) aiMod = YES; if ([l hasPrefix:@"zmf-multiverse"]) multiverse = YES; if ([m hasPrefix:@"fabric-api"]) api = YES; }
+    ZMFRow *setup = [ZMFRow title:(fabric && aiMod && api && multiverse) ? @"Marvel AI + Multiverse are set up ✓ (tap to repair/update)" : @"ONE-TAP SETUP: Minecraft 26.4.1 + Fabric + Marvel Runtime + Multiverse"
         detail:@"Creates the \"Marvel AI\" profile, downloads Fabric loader + Fabric API and installs the runtime. Minecraft itself downloads from Mojang when you tap Play." action:^{
         [self toast:@"Setting up Marvel AI…"];
         [ZMFBridge setupMarvelAIWithCompletion:^(BOOL ok, NSString *summary) {
@@ -269,6 +269,7 @@ static NSString *const kTabTitles[] = {
         side ? @"SideStore found: it opens when you tap Play" :
         @"No JIT helper found. iOS does not let apps enable JIT for themselves: install StikDebug once (see INSTALLATION.md), then it is automatic.";
     [p.rows addObject:[ZMFRow title:@"JIT" detail:jitDetail action:nil]];
+    [p.rows addObject:[ZMFRow title:@"JIT setup guide (one time, about 5 minutes)" detail:@"What you need and why it can't be inside the app" action:^{ [self showJITGuide]; }]];
     ZMFRow *play = [ZMFRow title:@"Open launcher to Play" detail:@"Uses your Microsoft account and owned copy of Minecraft" action:^{
         UIViewController *menu = [(UINavigationController *)self.splitViewController.viewControllers.firstObject viewControllers].firstObject;
         if ([menu respondsToSelector:@selector(tableView:didSelectRowAtIndexPath:)])
@@ -509,7 +510,7 @@ static NSString *const kTabTitles[] = {
     NSArray *ids = @[@"EFFICIENCY", @"BALANCED", @"ADVANCED", @"ADAPTIVE"];
     NSArray *desc = @[@"Plans every 5 s, short paths, small task queue, status updates every 3 s. Best battery life.",
                       @"Plans every 2 s, medium path search. Recommended for iPhone 16 Pro.",
-                      @"Plans every second, long path search, larger queue. Uses an on-device language model if one is installed (none ships in V0.1.1).",
+                      @"Plans every second, long path search, larger queue. Uses an on-device language model if one is installed (none ships in V0.1.2).",
                       @"Starts from Balanced and scales down automatically when FPS, free memory, battery or thermal state drop."];
     NSString *cur = self.config[@"performanceMode"];
     for (NSInteger i = 0; i < ids.count; i++) {
@@ -544,7 +545,7 @@ static NSString *const kTabTitles[] = {
     [sw addTarget:self action:@selector(hudToggled:) forControlEvents:UIControlEventValueChanged];
     hud.accessory = sw;
     [ui.rows addObject:hud];
-    [ui.rows addObject:[ZMFRow title:@"On-device language model" detail:@"Not bundled in V0.1.1 - the built-in PromptDNA parser understands requests offline" action:nil]];
+    [ui.rows addObject:[ZMFRow title:@"On-device language model" detail:@"Not bundled in V0.1.2 - the built-in PromptDNA parser understands requests offline" action:nil]];
     ZMFSection *srv = [ZMFSection header:@"Servers allowed to use AI control"];
     for (NSString *s in self.config[@"permittedServers"]) {
         [srv.rows addObject:[ZMFRow title:s detail:@"Tap to revoke" action:^{
@@ -555,7 +556,7 @@ static NSString *const kTabTitles[] = {
     if (srv.rows.count == 0) [srv.rows addObject:[ZMFRow title:@"None - AI control works in singleplayer" detail:nil action:nil]];
     srv.footer = @"Only allow servers you own or whose rules permit automated play (/zmf permit in game). The AI never sends server commands and does not bypass anti-cheat.";
     ZMFSection *about = [ZMFSection header:@"About"];
-    [about.rows addObject:[ZMFRow title:@"Minecraft: Marvel AI V0.1.1 — Avengers Evolved" detail:@"ZMF Technologies · founder Zachary Froelicher" action:nil]];
+    [about.rows addObject:[ZMFRow title:@"Minecraft: Marvel AI V0.1.2 — Multiverse" detail:@"ZMF Technologies · founder Zachary Froelicher" action:nil]];
     [about.rows addObject:[ZMFRow title:@"Based on Zenith Launcher v1.0.3 (GPL-3.0)" detail:@"PojavLauncher / Amethyst lineage" action:nil]];
     [about.rows addObject:[ZMFRow title:@"Unofficial fan project" detail:@"Not affiliated with Mojang, Microsoft or Marvel. Minecraft must be owned." action:nil]];
     return @[ui, srv, about];
@@ -593,6 +594,24 @@ static NSString *const kTabTitles[] = {
     [tableView deselectRowAtIndexPath:indexPath animated:YES];
     ZMFRow *r = self.sections[indexPath.section].rows[indexPath.row];
     if (r.action) r.action();
+}
+
+
+- (void)showJITGuide {
+    NSString *m =
+        @"iOS only enables JIT when a separate debugger process attaches to the game. On iOS 26 with newer chips the debugger must stay attached for the whole session. An app cannot be its own debugger, so no app can contain its own JIT - including this one.\n\n"
+        @"One-time setup:\n"
+        @"1. On your own Windows PC or Mac, connect the iPhone by USB, tap Trust, and run JitterbugPair (Windows) or idevicepair (Mac). It writes a pairing file for your phone. A cloud PC cannot do this step: it has no USB connection to your phone, and the phone must approve the computer.\n"
+        @"2. Send that pairing file to your phone (AirDrop, Files or e-mail). Treat it like a password: it grants access to your device. Never share it.\n"
+        @"3. Install StikDebug and LocalDevVPN, import the pairing file into StikDebug once, and turn LocalDevVPN on.\n\n"
+        @"After that, tap Play here: Marvel AI asks StikDebug to attach, and the game starts by itself within seconds. No computer is needed again unless you reset the phone or reinstall iOS.\n\n"
+        @"TrollStore users: install the .tipa and JIT is fully automatic.";
+    UIAlertController *a = [UIAlertController alertControllerWithTitle:@"Enabling JIT" message:m preferredStyle:UIAlertControllerStyleAlert];
+    if ([UIApplication.sharedApplication canOpenURL:[NSURL URLWithString:@"stikjit://"]])
+        [a addAction:[UIAlertAction actionWithTitle:@"Open StikDebug" style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) {
+            [UIApplication.sharedApplication openURL:[NSURL URLWithString:@"stikjit://"] options:@{} completionHandler:nil]; }]];
+    [a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleCancel handler:nil]];
+    [self presentViewController:a animated:YES completion:nil];
 }
 
 @end

@@ -1,0 +1,18 @@
+{
+  "type": "zmf_multiverse:mars",
+  "generator": {
+    "type": "zmf_multiverse:planet",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "minecraft:the_void"
+    },
+    "surface": "minecraft:red_sand",
+    "subsurface": "minecraft:terracotta",
+    "base_height": 72,
+    "amplitude": 28,
+    "crater_density": 0.25,
+    "dunes": 0.6,
+    "liquid": "minecraft:air",
+    "liquid_level": -64
+  }
+}

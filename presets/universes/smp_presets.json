@@ -42,6 +42,14 @@
    "description": "Five original villains with rival relationships."
   },
   {
+   "id": "versus",
+   "name": "Heroes vs Villains SMP",
+   "characters": "versus",
+   "powers": false,
+   "mode": "enhanced",
+   "description": "Iron Man and Thor against the villains Vex and Nyx, with Leo Hart undecided. Everyone earns their powers by mining, smelting and sacrificing; villains challenge heroes to duels."
+  },
+  {
    "id": "god_emperor",
    "name": "God Emperor Doom SMP",
    "characters": "avengers",

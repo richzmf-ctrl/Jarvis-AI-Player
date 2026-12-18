@@ -1,13 +1,14 @@
-# Installing Minecraft: Marvel AI V0.1.1 — Avengers Evolved
+# Installing Minecraft: Marvel AI V0.1.2 — Multiverse
 
-Release page: https://github.com/richzmf-ctrl/Jarvis-AI-Player/releases/tag/marvel-ai-v0.1.1
+Release page: https://github.com/richzmf-ctrl/Jarvis-AI-Player/releases/tag/marvel-ai-v0.1.2
 
 | File | What it is |
 |---|---|
-| `Minecraft-Marvel-AI-V0.1.1.ipa` | iOS/iPadOS launcher. It is not signed with any developer certificate, so you sign it when you sideload. |
-| `Minecraft-Marvel-AI-V0.1.1-TrollStore.tipa` | The same app with the extra JIT entitlements that TrollStore can grant. |
-| `ZMF-Marvel-Runtime-V0.1.1.jar` | The Fabric mod: AI SMP, powers, LivingPlayer AI. It is already inside the IPA, and it also works on desktop Minecraft 26.4.1. |
-| `Avengers-Presets-V0.1.1.zip` | Hero, power, universe presets and blueprints as JSON. These are already inside the IPA. |
+| `Minecraft-Marvel-AI-V0.1.2.ipa` | iOS/iPadOS launcher. It is not signed with any developer certificate, so you sign it when you sideload. |
+| `Minecraft-Marvel-AI-V0.1.2-TrollStore.tipa` | The same app with the extra JIT entitlements that TrollStore can grant. |
+| `ZMF-Marvel-Runtime-V0.1.2.jar` | The Fabric mod: AI SMP, powers, LivingPlayer AI. It is already inside the IPA, and it also works on desktop Minecraft 26.4.1. |
+| `ZMF-Multiverse-V0.1.2.jar` | The Multiverse addon (universes, Earth-Prime, Sol Cosmos, timelines, universe clones). It needs the runtime jar. Both are already inside the IPA; see MULTIVERSE-GUIDE.md. |
+| `Avengers-Presets-V0.1.2.zip` | Hero, power, universe presets and blueprints as JSON. These are already inside the IPA. |
 
 You need:
 - iOS/iPadOS 16 or newer.
@@ -24,7 +25,7 @@ No Minecraft game files are included. The launcher downloads them from Mojang af
 
 ## 2. JIT is requested automatically
 
-Java needs JIT to run at a playable speed. **iOS does not let any app switch JIT on for itself.** A helper app has to attach to the game. V0.1.1 does that step for you when you tap Play:
+Java needs JIT to run at a playable speed. **iOS does not let any app switch JIT on for itself.** A helper app has to attach to the game. The launcher does that step for you when you tap Play:
 
 | You have | What happens when you tap Play |
 |---|---|
@@ -34,6 +35,26 @@ Java needs JIT to run at a playable speed. **iOS does not let any app switch JIT
 | None of these | The launcher explains which helper to install. It never pretends that JIT is on. |
 
 If the helper shows an error, open it once and check its pairing file and VPN/connection. Then tap **Ask again** in the launcher. Without JIT the game is very slow or does not start.
+
+### Why JIT cannot be built into the IPA, or done by a cloud PC
+
+* **An app cannot be its own debugger.** On iOS, JIT memory is only allowed while a debugger is attached to the app. On iOS 26 (with TXM) the debugger must also **stay attached for the whole session**. That is why StikDebug does this, and not the launcher.
+* **A cloud or virtual Windows PC cannot pair your iPhone.** Pairing (JitterbugPair / `idevicepair`) needs:
+  * your iPhone physically connected by USB to the computer that runs it;
+  * you unlocking the phone and tapping **Trust**.
+
+  A remote machine has no USB connection to your phone, so this cannot work.
+
+### One-time pairing setup (about 5 minutes)
+
+The launcher's **JIT setup guide** row (Marvel AI dashboard) walks through these steps:
+
+1. On **your own** Windows, Mac or Linux computer, plug in the iPhone by USB, unlock it and tap **Trust**.
+2. Run **JitterbugPair** there (on Windows, the `jitterbugpair-win64` download). It writes a `.mobiledevicepairing` file.
+3. Send that file to your phone (AirDrop, Files, a cable), and **import it in StikDebug**. Turn on StikDebug's **LocalDevVPN**.
+4. Tap Play in the launcher. From then on, JIT is requested automatically each time.
+
+**The pairing file is like a password for your iPhone.** Anyone who has it can control the device over the network. Never upload it, share it, or put it in an IPA or a public repository. This project never bundles a pairing file.
 
 ## 3. One-tap setup
 
@@ -47,7 +68,7 @@ If the helper shows an error, open it once and check its pairing file and VPN/co
 
 ### "Failed to download 26.4.1.jar: A TLS error…"
 
-V0.1.1 retries a failed secure download with back-off. If Mojang's server still cannot be reached securely from your network, the launcher tries the BMCLAPI mirror. A file from the mirror is **kept only if its SHA-1 matches the hash in Mojang's official manifest**; otherwise it is discarded. You can switch this off in Settings → General → "Mirror fallback (verified)". If every attempt fails, check the date and time on the device, any VPN or content filter, and Wi-Fi.
+The launcher retries a failed secure download with back-off. If Mojang's server still cannot be reached securely from your network, the launcher tries the BMCLAPI mirror. A file from the mirror is **kept only if its SHA-1 matches the hash in Mojang's official manifest**; otherwise it is discarded. You can switch this off in Settings → General → "Mirror fallback (verified)". If every attempt fails, check the date and time on the device, any VPN or content filter, and Wi-Fi.
 
 ## 4. Playing
 

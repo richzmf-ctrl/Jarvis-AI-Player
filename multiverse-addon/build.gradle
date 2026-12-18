@@ -1,0 +1,51 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.20.2'
+}
+
+version = rootProject.property('zmf_version')
+group = 'com.zmf.ai'
+base { archivesName = 'zmf-multiverse' }
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${rootProject.property('minecraft_version')}"
+    implementation "net.fabricmc:fabric-loader:0.20.1"
+    implementation "net.fabricmc.fabric-api:fabric-api:0.169.5+26.4.1"
+    // The addon builds against the Marvel AI runtime (characters, powers, history); it is a separate jar.
+    implementation project(':minecraft-ai-mod')
+    implementation project(':engines')
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+tasks.withType(JavaCompile).configureEach { options.release = 25; options.encoding = 'UTF-8' }
+
+test { useJUnitPlatform() }
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand 'version': project.version }
+}
+
+jar {
+    from(rootProject.file('LICENSE')) { rename { 'LICENSE_zmf_multiverse' } }
+}
+
+loom {
+    runs {
+        // Multiverse acceptance run: xvfb-run ./gradlew :multiverse-addon:runMultiverseTest
+        multiverseTest {
+            client()
+            name = 'ZMF Multiverse Autotest'
+            vmArgs '-Dzmf.mv.autotest=true', '-Xmx3G'
+            runDir 'run-mvtest'
+        }
+    }
+}

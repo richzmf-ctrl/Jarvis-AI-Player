@@ -1,0 +1,18 @@
+{
+  "type": "zmf_multiverse:kragg",
+  "generator": {
+    "type": "zmf_multiverse:planet",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "minecraft:basalt_deltas"
+    },
+    "surface": "minecraft:blackstone",
+    "subsurface": "minecraft:basalt",
+    "base_height": 72,
+    "amplitude": 34,
+    "crater_density": 0.15,
+    "dunes": 0.0,
+    "liquid": "minecraft:lava",
+    "liquid_level": 58
+  }
+}

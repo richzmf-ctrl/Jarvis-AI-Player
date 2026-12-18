@@ -1,0 +1,18 @@
+{
+  "type": "zmf_multiverse:asterion",
+  "generator": {
+    "type": "zmf_multiverse:planet",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "minecraft:the_void"
+    },
+    "surface": "minecraft:calcite",
+    "subsurface": "minecraft:amethyst_block",
+    "base_height": 60,
+    "amplitude": 40,
+    "crater_density": 0.4,
+    "dunes": 0.0,
+    "liquid": "minecraft:air",
+    "liquid_level": -64
+  }
+}

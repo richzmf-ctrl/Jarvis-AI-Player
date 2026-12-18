@@ -1,0 +1,137 @@
+{
+  "suite": "multiverse",
+  "minecraft": "26.4.1",
+  "seed": 777,
+  "machine": "Linux desktop JVM, Mesa llvmpipe under Xvfb (not an iPhone)",
+  "results": [
+    {
+      "id": "M01",
+      "name": "All multiverse dimensions are registered in a new world",
+      "dimensions": "[zmf_multiverse:earth_gifted, zmf_multiverse:earth_prime, zmf_multiverse:kragg, zmf_multiverse:asterion, zmf_multiverse:earth_frontier, zmf_multiverse:mars, zmf_multiverse:moon]",
+      "result": "PASS",
+      "seconds": 0.05
+    },
+    {
+      "id": "M02",
+      "name": "Earth-Prime reads real elevation (downloaded open data): Everest, Dead Sea, Mariana Trench, Manhattan",
+      "everest_m": "8730",
+      "dead_sea_m": "-412",
+      "mariana_m": "-10446",
+      "empire_state_ground_m": "15",
+      "tilesRead": "5",
+      "lastError": "",
+      "result": "PASS",
+      "seconds": 0.1
+    },
+    {
+      "id": "M03",
+      "name": "Travel to Earth-Prime (Manhattan): terrain follows real elevation 1:1 and the harbor is real ocean",
+      "command": "/multiverse travel earth_prime",
+      "evidence": "(40.7829,-73.9654) surface y\u003d97 expected y\u003d97; (40.7484,-73.9857) surface y\u003d78 expected y\u003d78; (40.8075,-73.9626) surface y\u003d105 expected y\u003d105; (40.6413,-73.7781) surface y\u003d66 expected y\u003d66; bay water at y62\u003dtrue bay elevation 0 m",
+      "player": "-6302130 79 -4531022",
+      "result": "PASS",
+      "seconds": 5.0
+    },
+    {
+      "id": "M04",
+      "name": "OpenStreetMap buildings and roads are built from OSM data (synthetic fixture: Overpass is unreachable from the test machine)",
+      "setup": "wrote a synthetic Overpass fixture (1 building, 1 road) into the OSM cache for the tiles around 40.0006,-100.0004",
+      "command": "/multiverse earth 40.0009 -100.0003",
+      "roofY": "764",
+      "wallTopY": "764",
+      "insideBelowRoof": "Block{minecraft:air}",
+      "roadSurface": "Block{minecraft:gray_concrete}",
+      "groundY": "753",
+      "buildingsParsed": "1",
+      "result": "PASS",
+      "seconds": 6.0
+    },
+    {
+      "id": "M05",
+      "name": "Earth-Gifted has its own original cast (not Avengers variants), spawned on arrival as AI players",
+      "command": "/multiverse travel earth_gifted",
+      "natives": "[earth_gifted-ilse_varga, earth_gifted-kai_storm, earth_gifted-frostline, earth_gifted-ferrum, earth_gifted-wisp]",
+      "result": "PASS",
+      "seconds": 1.2
+    },
+    {
+      "id": "M06",
+      "name": "Earth-Frontier has a different original cast and different (amplified) terrain",
+      "command": "/multiverse travel earth_frontier",
+      "natives": "[earth_frontier-dr_ren_aldous, earth_frontier-nova_aldous, earth_frontier-overlord_kesh, earth_frontier-granite, earth_frontier-blaze_aldous]",
+      "alignments": "Dr. Ren Aldous\u003dhero Nova Aldous\u003dhero Blaze Aldous\u003dhero Granite\u003dhero Overlord Kesh\u003dvillain ",
+      "result": "PASS",
+      "seconds": 6.25
+    },
+    {
+      "id": "M07",
+      "name": "Space travel is gated: refused without Cosmic Flight, allowed after unlocking it",
+      "command": "/multiverse travel moon; /multiverse travel moon",
+      "refusedWhileLocked": "true",
+      "setup": "unlocked cosmic_flight on the test player\u0027s profile (test-only, instead of earning Power Cores)",
+      "result": "PASS",
+      "seconds": 2.2
+    },
+    {
+      "id": "M08",
+      "name": "Moon: real gravity (0.165 g) measured from the player\u0027s fall, 1:1 world border, overworld border unchanged",
+      "gravityAttribute": "0.0132 (overworld 0.0800)",
+      "measuredAccelPerTick": "0.0102 (air drag included)",
+      "moonBorder": "10916406 (circumference 10,916,406 m)",
+      "overworldBorder": "59999968",
+      "result": "PASS",
+      "seconds": 2.0
+    },
+    {
+      "id": "M09",
+      "name": "Mars and Kragg (a planet of the Earth-Frontier universe) generate their own surfaces; gravity resets at home",
+      "command": "/multiverse travel mars; /multiverse travel kragg; /multiverse travel home",
+      "marsGround": "Block{minecraft:red_sand} at y 66",
+      "marsGravity": "0.030351999999999997",
+      "kraggGround": "Block{minecraft:blackstone} at y 58",
+      "kraggGravity": "0.10800000000000001",
+      "kraggLavaSamplesAtSeaLevel": "32 of 625",
+      "kraggStandingInLava": "false",
+      "homeGravity": "0.08",
+      "result": "PASS",
+      "seconds": 9.0
+    },
+    {
+      "id": "M10",
+      "name": "A decision offers a timeline split; choosing it creates a new universe where the decision went the other way",
+      "offerLogged": "[natives earth_prime: Maya Ortiz, Dex Calloway, The Null, natives earth_gifted: Headmistress Ilse Varga, Kai Tempest, Frostline, Ferrum, Wisp, natives earth_frontier: Dr. Ren Aldous, Nova Aldous, Blaze Aldous, Granite, Overlord Kesh, offered split for earth_gifted-ferrum]",
+      "command": "/multiverse what_if earth_gifted-ferrum",
+      "branch": "zmf-mv-1797631710196-branch-1 \u0027What if Ferrum became a hero?\u0027",
+      "childLineage": "parent\u003dzmf-mv-1797631710196 depth\u003d1 divergence\u003dearth_gifted-ferrum-\u003ehero",
+      "parentUntouched": "this world still has Ferrum as villain",
+      "result": "PASS",
+      "seconds": 2.0
+    },
+    {
+      "id": "M11",
+      "name": "Universe capture: refuses without permission confirmation, then records received chunks to disk",
+      "refusal": "Cloning needs your confirmation that you own this server or have its owner\u0027s permission: add \u0027i-have-permission\u0027.",
+      "meta": "1057 chunks, source singleplayer world, permissionConfirmed true",
+      "result": "PASS",
+      "seconds": 20.0
+    },
+    {
+      "id": "M12",
+      "name": "The capture becomes a playable universe after reopening the world, block for block",
+      "command": "/multiverse clone import testclone; /multiverse travel clone testclone",
+      "blocksIdentical": "3179/3179 (1646 non-air in the original)",
+      "result": "PASS",
+      "seconds": 10.4
+    },
+    {
+      "id": "M13",
+      "name": "Entering the branched universe: the divergence is applied there (Ferrum is a hero) and recorded in its history",
+      "screen": "net.minecraft.client.gui.screens.LevelLoadingScreen \u0027\u0027",
+      "ferrum": "hero",
+      "divergenceInHistory": "true",
+      "timeline": "What if Ferrum became a hero? depth 1",
+      "result": "PASS",
+      "seconds": 5.0
+    }
+  ]
+}

@@ -61,7 +61,7 @@ public final class LivingPlayerMod implements ClientModInitializer {
             agent = new Agent(mc, new Input(mc), runtime);
             brain = new Brain(runtime, agent);
             if (Boolean.getBoolean("zmf.autotest")) {
-                if ("v011".equals(System.getProperty("zmf.autotest.suite"))) marvelTest = new com.zmf.ai.marvel.dev.MarvelAutoTest(mc);
+                if ("v011".equals(System.getProperty("zmf.autotest.suite")) || "v012".equals(System.getProperty("zmf.autotest.suite"))) marvelTest = new com.zmf.ai.marvel.dev.MarvelAutoTest(mc);
                 else autotest = new com.zmf.ai.mod.dev.AutoTest(mc);
             }
         });

@@ -34,7 +34,7 @@ public final class Universe {
         public long seed;
         public String preset = "";
         public long created = System.currentTimeMillis();
-        public String createdBy = "Minecraft: Marvel AI V0.1.1";
+        public String createdBy = "Minecraft: Marvel AI V0.1.2";
         public Map<String, String> rules = new LinkedHashMap<>();
         public String civilization = "";
         /** Saga/multiverse placeholders kept stable for V0.2.0+ (MultiverseDNA). */

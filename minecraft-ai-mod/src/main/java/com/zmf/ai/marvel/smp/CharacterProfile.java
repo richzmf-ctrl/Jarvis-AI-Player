@@ -38,6 +38,8 @@ public final class CharacterProfile {
     public String heroIdentity = "";
     public List<String> startingPowers = new ArrayList<>();
     public String alignment = "hero";
+    /** True once the character has declared its path (hero or villain) through its own progress. */
+    public boolean pathChosen;
     /** builder | farmer | explorer | superhero | miner | guardian | magic */
     public String ambition = "superhero";
     public List<String> ambitions = new ArrayList<>();

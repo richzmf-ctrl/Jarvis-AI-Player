@@ -6,7 +6,10 @@
 | ZMF engines, LivingPlayer AI mod, presets, blueprints, workflow | GPL-3.0-only | Distributed with the launcher under the same terms. Copyright ZMF Technologies. |
 | Fabric loader, Fabric API, Fabric Loom | Apache-2.0 | Not bundled in the IPA; Fabric API is downloaded by the user. |
 | Java runtimes bundled by the upstream build | GPL-2.0 with Classpath Exception | As in upstream. |
-| ZMF Marvel Runtime V0.1.1 (powers, AI SMP, presets) | GPL-3.0-only | Copyright ZMF Technologies. Hero, power and universe presets are original JSON data. |
+| ZMF Marvel Runtime V0.1.2 (powers, AI SMP, presets) | GPL-3.0-only | Copyright ZMF Technologies. Hero, power and universe presets are original JSON data. |
+| ZMF Multiverse V0.1.2 (addon mod) | GPL-3.0-only | Copyright ZMF Technologies. Universes, casts and custom planets are original data. |
+| Elevation data (Earth-Prime) | Mapzen/AWS Terrarium tiles | Downloaded on the user's device and cached there; not redistributed. Sources include SRTM, GMTED, ETOPO1 and others (see the AWS Terrain Tiles attribution). |
+| Map data (Earth-Prime) | © OpenStreetMap contributors, ODbL 1.0 | Fetched through the public Overpass API on the user's device; not redistributed. |
 | Speech | Apple AVSpeechSynthesizer | System framework on the device; no voices or audio are bundled. |
 | Download mirror | BMCLAPI (bangbang93) | Used only as a fallback when Mojang's servers fail; each file is checked against Mojang's official SHA-1 before it is kept. Nothing from it is redistributed. |
 

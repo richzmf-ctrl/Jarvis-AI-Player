@@ -2,6 +2,7 @@
 """Builds TEST-REPORT.md for V0.1.1 from recorded results only.
 
 usage: v011_report.py <junit-xml-dir> <results-v010.json> <results-v011.json> <out.md>
+                     [results-v012.json] [results-multiverse.json] [multiverse-junit-dir]
 
 * JUnit XML: engine unit tests executed in this CI run.
 * results-v010.json: the V0.1.0 LivingPlayer suite (`runAutotest`) re-run on Minecraft 26.4.1.
@@ -13,6 +14,9 @@ import datetime, glob, json, os, re, sys
 import xml.etree.ElementTree as ET
 
 junit_dir, v010_path, v011_path, out = sys.argv[1:5]
+v012_path = sys.argv[5] if len(sys.argv) > 5 else ""
+mv_path = sys.argv[6] if len(sys.argv) > 6 else ""
+mv_junit = sys.argv[7] if len(sys.argv) > 7 else ""
 
 
 def load(path):
@@ -23,7 +27,7 @@ def load(path):
 
 
 cases = []
-for f in sorted(glob.glob(os.path.join(junit_dir, "TEST-*.xml"))):
+for f in sorted(glob.glob(os.path.join(junit_dir, "TEST-*.xml"))) + (sorted(glob.glob(os.path.join(mv_junit, "TEST-*.xml"))) if mv_junit else []):
     for tc in ET.parse(f).getroot().iter("testcase"):
         st = "PASS"
         for tag in ("failure", "error"):
@@ -119,7 +123,7 @@ rows += [
 ]
 
 now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-L = ["# Minecraft: Marvel AI V0.1.1 — Avengers Evolved — Test Report", "",
+L = ["# Minecraft: Marvel AI V0.1.2 — Multiverse — Test Report", "",
      f"Generated {now}. Every PASS below comes from a recorded result; nothing is assumed.", "",
      "## Where the tests ran", "",
      f"* In-game suites: {(v011 or {}).get('renderer', 'not recorded')}. Minecraft {(v011 or {}).get('minecraft', '?')}, world seed {(v011 or {}).get('seed', '?')}.",
@@ -156,6 +160,18 @@ for r in (v011 or {}).get("results", []):
 L += ["", "## V0.1.0 LivingPlayer suite on Minecraft 26.4.1 (regression)", "", "| Step | Name | Result | Time |", "|---|---|---|---|"]
 for r in (v010 or {}).get("results", []):
     L.append(f"| {r['id']} | {r['name']} | **{r['result']}** | {r.get('seconds', 0):.0f}s |")
+v012, mv = load(v012_path) if v012_path else None, load(mv_path) if mv_path else None
+SKIP_KEYS = {"id", "name", "acceptance", "result", "seconds"}
+for title, data in (("V0.1.2 AI progression, heroes and villains (runAutotest012)", v012), ("ZMF Multiverse addon (runMultiverseTest)", mv)):
+    L += ["", "## " + title, ""]
+    if not data:
+        L.append("No recorded results were included in this build: NOT RUN.")
+        continue
+    L += [f"Recorded on {data.get('renderer') or data.get('machine', '?')}, Minecraft {data.get('minecraft', '?')}, seed {data.get('seed', '?')}.", "",
+          "| Step | Name | Result | Time | Evidence |", "|---|---|---|---|---|"]
+    for r in data.get("results", []):
+        evd = "; ".join(f"{k}: {v}" for k, v in r.items() if k not in SKIP_KEYS and not isinstance(v, (dict, list)))
+        L.append(f"| {r['id']} | {r['name']} | **{r['result']}** | {r.get('seconds', 0):.0f}s | {evd[:600].replace('|', '/')} |")
 fails = [c for c in cases if c["status"] == "FAIL"]
 L += ["", "## Unit tests", "", f"{len(cases)} executed, {len(cases) - len(fails)} passed, {len(fails)} failed."]
 for c in fails:

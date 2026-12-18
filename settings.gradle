@@ -9,4 +9,5 @@ rootProject.name = 'minecraft-marvel-ai'
 include 'engines'
 if (!Boolean.getBoolean('zmf.coreOnly')) {
     include 'minecraft-ai-mod'
+    include 'multiverse-addon'
 }

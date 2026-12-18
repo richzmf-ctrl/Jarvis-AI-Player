@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  APP_VERSION: 0.1.1
+  APP_VERSION: 0.1.2
 
 jobs:
   java:
@@ -65,6 +65,8 @@ jobs:
           mkdir -p out
           cp minecraft-ai-mod/build/libs/zmf-marvel-runtime-${APP_VERSION}.jar out/ZMF-Marvel-Runtime-V${APP_VERSION}.jar
           unzip -l out/ZMF-Marvel-Runtime-V${APP_VERSION}.jar | grep -E "fabric.mod.json|LivingPlayerMod|MarvelMod|zmf/presets/avengers/iron_man.json|zmf/marvel/powers/powers.json"
+          cp multiverse-addon/build/libs/zmf-multiverse-${APP_VERSION}.jar out/ZMF-Multiverse-V${APP_VERSION}.jar
+          unzip -l out/ZMF-Multiverse-V${APP_VERSION}.jar | grep -E "fabric.mod.json|MultiverseMod|zmf_multiverse/universes.json|data/zmf_multiverse/dimension/earth_prime.json"
 
       - name: Validate hero presets and blueprints
         if: hashFiles('settings.gradle') != ''
@@ -81,7 +83,7 @@ jobs:
         if: always() && hashFiles('settings.gradle') != ''
         run: |
           mkdir -p out
-          python3 tests/v011_report.py engines/build/test-results/test tests/in-game/results.json tests/in-game/results-v011.json out/TEST-REPORT.md
+          python3 tests/v011_report.py engines/build/test-results/test tests/in-game/results.json tests/in-game/results-v011.json out/TEST-REPORT.md tests/in-game/results-v012.json tests/in-game/results-multiverse.json multiverse-addon/build/test-results/test
 
       - name: Upload Java artifacts
         if: always()
@@ -115,6 +117,7 @@ jobs:
         run: |
           mkdir -p zmf-bundle/presets zmf-bundle/blueprints zmf-bundle/mods
           cp ../java-out/ZMF-Marvel-Runtime-*.jar zmf-bundle/mods/ 2>/dev/null || echo "no mod jar built"
+          cp ../java-out/ZMF-Multiverse-*.jar zmf-bundle/mods/ 2>/dev/null || echo "no multiverse jar built"
           cp -R ../presets/avengers/. zmf-bundle/presets/ 2>/dev/null || true
           cp -R ../blueprints/. zmf-bundle/blueprints/ 2>/dev/null || true
           find zmf-bundle -type f | head -50
@@ -207,7 +210,7 @@ jobs:
         run: |
           mkdir -p rel
           find dl -type f \( -name '*.ipa' -o -name '*.tipa' -o -name '*.jar' -o -name '*.zip' -o -name 'TEST-REPORT.md' \) -exec cp {} rel/ \;
-          for f in CHANGELOG.md docs/INSTALLATION.md docs/COMPATIBILITY.md docs/AI-SMP-GUIDE.md docs/POWER-GUIDE.md docs/PERFORMANCE-REPORT.md LICENSES.md; do [ -f "$f" ] && cp "$f" rel/ || true; done
+          for f in CHANGELOG.md docs/INSTALLATION.md docs/COMPATIBILITY.md docs/AI-SMP-GUIDE.md docs/MULTIVERSE-GUIDE.md docs/POWER-GUIDE.md docs/PERFORMANCE-REPORT.md LICENSES.md; do [ -f "$f" ] && cp "$f" rel/ || true; done
           ls -la rel
       - name: Create or update the Marvel AI release
         env:
@@ -215,8 +218,8 @@ jobs:
         run: |
           # Own tag, so other projects' releases in this repository are never touched.
           TAG="marvel-ai-v${APP_VERSION}"
-          TITLE="Minecraft: Marvel AI V${APP_VERSION} - Avengers Evolved"
-          NOTES="Automated build from ${GITHUB_SHA}. Download Minecraft-Marvel-AI-V${APP_VERSION}.ipa (or the TrollStore .tipa). Read INSTALLATION.md for signing, automatic JIT and one-tap setup, AI-SMP-GUIDE.md and POWER-GUIDE.md for the new systems, and TEST-REPORT.md for the recorded test results (no iPhone tests were performed)."
+          TITLE="Minecraft: Marvel AI V${APP_VERSION} - Multiverse"
+          NOTES="Automated build from ${GITHUB_SHA}. Download Minecraft-Marvel-AI-V${APP_VERSION}.ipa (or the TrollStore .tipa). Read INSTALLATION.md for signing, the one-time JIT pairing setup and one-tap setup, MULTIVERSE-GUIDE.md for universes, Earth-Prime, the Sol Cosmos, timeline splits and universe clones, AI-SMP-GUIDE.md and POWER-GUIDE.md, and TEST-REPORT.md for the recorded test results (no iPhone tests were performed)."
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --title "$TITLE" --notes "$NOTES"
           else

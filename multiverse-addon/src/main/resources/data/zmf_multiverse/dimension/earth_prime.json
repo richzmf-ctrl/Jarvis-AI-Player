@@ -1,0 +1,11 @@
+{
+  "type": "zmf_multiverse:earth_prime",
+  "generator": {
+    "type": "zmf_multiverse:earth_prime",
+    "biome_source": {
+      "type": "minecraft:fixed",
+      "biome": "minecraft:plains"
+    },
+    "standard_parallel": 40.0
+  }
+}

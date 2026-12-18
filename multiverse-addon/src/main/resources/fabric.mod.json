@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "zmf_multiverse",
+  "version": "${version}",
+  "name": "ZMF Multiverse",
+  "description": "Multiverse addon for Minecraft: Marvel AI. Universes with their own original casts (Earth-Gifted, Earth-Frontier, Earth-Prime), a 1:1 real-elevation Earth, the Sol Cosmos (Moon, Mars and universe-specific planets with real gravity), timelines that split on decisions, and permission-gated cloning of the chunks your client received from a server.",
+  "authors": ["ZMF Technologies"],
+  "license": "GPL-3.0-only",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.zmf.ai.multiverse.MultiverseMod"],
+    "client": ["com.zmf.ai.multiverse.client.MultiverseClient"]
+  },
+  "mixins": ["zmf_multiverse.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "fabric-api": "*",
+    "minecraft": "~26.4",
+    "java": ">=25",
+    "zmf_livingplayer": ">=0.1.2"
+  }
+}

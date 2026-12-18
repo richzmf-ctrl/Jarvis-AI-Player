@@ -121,9 +121,15 @@ public final class MarvelServer {
 
     public void later(ServerLevel l, int ticks, Runnable r) { later.add(new Later(l, l.getGameTime() + ticks, r)); }
 
+    /** Listeners for history events (the Multiverse addon uses these to offer timeline splits). */
+    public static final List<java.util.function.Consumer<Universe.Event>> HISTORY_LISTENERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
     public void history(String type, String text, List<String> characters) {
         if (universe == null || server == null) return;
-        universe.record(server.overworld().getGameTime(), type, text, characters);
+        Universe.Event e = universe.record(server.overworld().getGameTime(), type, text, characters);
+        if (e != null && !HISTORY_LISTENERS.isEmpty()) {
+            for (var lst : HISTORY_LISTENERS) { try { lst.accept(e); } catch (RuntimeException ex) { ex.printStackTrace(); } }
+        }
     }
 
     /** Power profile for a player (per UUID, per universe) or an AI character. Other entities have none. */

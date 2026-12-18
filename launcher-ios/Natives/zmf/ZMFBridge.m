@@ -148,27 +148,38 @@ extern NSMutableArray<NSDictionary *> *localVersionList;
 
 + (NSString *)installBundledModIntoGameDir:(NSString *)gameDir versionId:(NSString *)versionId {
     if (versionId && [versionId rangeOfString:@"fabric" options:NSCaseInsensitiveSearch].location == NSNotFound) return nil;
-    NSString *src = [self bundledModPath];
-    if (!src) return nil;
     NSFileManager *fm = NSFileManager.defaultManager;
+    NSString *bundle = [NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"zmf/mods"];
     NSString *mods = [gameDir stringByAppendingPathComponent:@"mods"];
     [fm createDirectoryAtPath:mods withIntermediateDirectories:YES attributes:nil error:nil];
-    NSString *dest = [mods stringByAppendingPathComponent:src.lastPathComponent];
-    if ([fm contentsEqualAtPath:src andPath:dest]) return nil;
-    // Remove older copies of the AI mod so only one version is loaded.
-    for (NSString *f in [fm contentsOfDirectoryAtPath:mods error:nil]) {
-        if ([f hasPrefix:@"ZMF-LivingPlayer-AI"] || [f hasPrefix:@"zmf-livingplayer-ai"] || [f hasPrefix:@"ZMF-Marvel-Runtime"] || [f hasPrefix:@"zmf-marvel-runtime"]) [fm removeItemAtPath:[mods stringByAppendingPathComponent:f] error:nil];
+    // Each bundled ZMF jar (the runtime and the Multiverse addon) replaces only older copies of itself.
+    NSDictionary<NSString *, NSArray<NSString *> *> *families = @{
+        @"ZMF-Marvel-Runtime": @[@"ZMF-LivingPlayer-AI", @"zmf-livingplayer-ai", @"ZMF-Marvel-Runtime", @"zmf-marvel-runtime"],
+        @"ZMF-Multiverse": @[@"ZMF-Multiverse", @"zmf-multiverse"]};
+    NSMutableArray *installed = [NSMutableArray array];
+    for (NSString *f in [fm contentsOfDirectoryAtPath:bundle error:nil]) {
+        if (![f.pathExtension isEqualToString:@"jar"]) continue;
+        NSArray *old = nil;
+        for (NSString *k in families) if ([f hasPrefix:k]) old = families[k];
+        if (!old) continue;
+        NSString *src = [bundle stringByAppendingPathComponent:f], *dest = [mods stringByAppendingPathComponent:f];
+        if ([fm contentsEqualAtPath:src andPath:dest]) continue;
+        for (NSString *m in [fm contentsOfDirectoryAtPath:mods error:nil])
+            for (NSString *pre in old) if ([m hasPrefix:pre]) { [fm removeItemAtPath:[mods stringByAppendingPathComponent:m] error:nil]; break; }
+        NSError *err;
+        if (![fm copyItemAtPath:src toPath:dest error:&err]) return [NSString stringWithFormat:@"Could not install %@: %@", f, err.localizedDescription];
+        [installed addObject:[f hasPrefix:@"ZMF-Multiverse"] ? @"ZMF Multiverse" : @"ZMF Marvel Runtime"];
     }
-    NSError *err;
-    if (![fm copyItemAtPath:src toPath:dest error:&err]) return [NSString stringWithFormat:@"Could not install the AI mod: %@", err.localizedDescription];
+    if (installed.count == 0) return nil;
     BOOL hasFabricApi = NO;
     for (NSString *f in [fm contentsOfDirectoryAtPath:mods error:nil]) if ([f hasPrefix:@"fabric-api"]) hasFabricApi = YES;
-    return hasFabricApi ? @"ZMF Marvel Runtime installed." : @"ZMF Marvel Runtime installed. It also needs Fabric API: tap Marvel AI > Play > One-tap setup.";
+    NSString *what = [installed componentsJoinedByString:@" and "];
+    return hasFabricApi ? [what stringByAppendingString:@" installed."] : [what stringByAppendingString:@" installed. Fabric API is also needed: tap Marvel AI > Play > One-tap setup."];
 }
 
 + (NSString *)targetMinecraftVersion { return @"26.4.1"; }
 
-+ (BOOL)isMarvelAISetUp { return [NSUserDefaults.standardUserDefaults boolForKey:@"zmf.setup.v011"]; }
++ (BOOL)isMarvelAISetUp { return [NSUserDefaults.standardUserDefaults boolForKey:@"zmf.setup.v012"]; }
 
 + (nullable id)fetchJSON:(NSString *)url error:(NSString **)error {
     // Synchronous helper for the background setup queue; retries transient failures twice.
@@ -176,7 +187,7 @@ extern NSMutableArray<NSDictionary *> *localVersionList;
         __block NSData *data = nil; __block NSError *err = nil; __block NSInteger code = 0;
         dispatch_semaphore_t sem = dispatch_semaphore_create(0);
         NSMutableURLRequest *req = [NSMutableURLRequest requestWithURL:[NSURL URLWithString:url]];
-        [req setValue:@"ZMF-Marvel-AI-Launcher/0.1.1" forHTTPHeaderField:@"User-Agent"];
+        [req setValue:@"ZMF-Marvel-AI-Launcher/0.1.2" forHTTPHeaderField:@"User-Agent"];
         [[NSURLSession.sharedSession dataTaskWithRequest:req completionHandler:^(NSData *d, NSURLResponse *r, NSError *e) {
             data = d; err = e; code = [(NSHTTPURLResponse *)r statusCode]; dispatch_semaphore_signal(sem);
         }] resume];
@@ -274,12 +285,12 @@ extern NSMutableArray<NSDictionary *> *localVersionList;
             }
         }
 
-        // 4. The bundled Marvel runtime.
+        // 4. The bundled Marvel runtime and the Multiverse addon.
         NSString *r = [self installBundledModIntoGameDir:gameDir versionId:nil];
         if (![self bundledModPath]) { ok = NO; [log addObject:@"This build does not contain the runtime jar"]; }
-        else [log addObject:r ? @"Marvel runtime installed" : @"Marvel runtime already up to date"];
+        else [log addObject:r ?: @"Marvel runtime and Multiverse addon already up to date"];
 
-        if (ok) [NSUserDefaults.standardUserDefaults setBool:YES forKey:@"zmf.setup.v011"];
+        if (ok) [NSUserDefaults.standardUserDefaults setBool:YES forKey:@"zmf.setup.v012"];
         [log addObject:ok ? @"Ready: tap Play. The first launch downloads Minecraft from Mojang (your account must own the game)." : @"Some steps failed - tap the setup row again to retry."];
         dispatch_async(dispatch_get_main_queue(), ^{ completion(ok, [log componentsJoinedByString:@"\n"]); });
     });
