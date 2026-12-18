@@ -28,6 +28,7 @@ public final class GatherTask extends Task {
     private Task sub;
     private int explores;
     private final Set<BlockPos> failed = new HashSet<>();
+    private final Set<java.util.UUID> failedMobs = new HashSet<>();
     private boolean collecting;
     private Set<String> family;          // interchangeable items (e.g. every log type)
     private final Set<String> familySources = new HashSet<>();
@@ -52,6 +53,7 @@ public final class GatherTask extends Task {
             if (s == Status.RUNNING) return s;
             sub.stop(a);
             if (s == Status.FAILURE && sub instanceof MineBlockTask) a.rt.feed().log("gather", sub.describe() + " failed: " + sub.failure());
+            if (s == Status.FAILURE && sub instanceof FightTask f) { failedMobs.add(f.target().getUUID()); a.rt.feed().log("gather", sub.describe() + " failed: " + sub.failure()); }
             boolean wasCollect = collecting;
             sub = null; collecting = false;
             if (!wasCollect && s == Status.SUCCESS && rule.method != GatherRule.Method.SHEAR) { sub = new CollectDropsTask(6, 120); collecting = true; }
@@ -77,7 +79,7 @@ public final class GatherTask extends Task {
             }
             case KILL, SHEAR -> {
                 Set<String> src = new HashSet<>(rule.sources);
-                var mobs = a.entities(LivingEntity.class, 48, e -> src.contains(Agent.id(e))
+                var mobs = a.entities(LivingEntity.class, 48, e -> src.contains(Agent.id(e)) && !failedMobs.contains(e.getUUID())
                         && (rule.method != GatherRule.Method.SHEAR || e instanceof Sheep sh && sh.readyForShearing()));
                 if (mobs.isEmpty()) return explore(a);
                 LivingEntity e = mobs.get(0);

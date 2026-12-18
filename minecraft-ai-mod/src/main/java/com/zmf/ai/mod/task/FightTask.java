@@ -16,6 +16,8 @@ public final class FightTask extends Task {
     private final LivingEntity target;
     private final int maxTicks;
     private final boolean pursue;
+    private NavigateTask nav;
+    private net.minecraft.core.BlockPos navTo;
 
     public FightTask(LivingEntity target, boolean pursue, int maxTicks) { this.target = target; this.pursue = pursue; this.maxTicks = maxTicks; }
 
@@ -28,6 +30,18 @@ public final class FightTask extends Task {
         double dist = a.player().distanceTo(target);
         if (dist > 24) return pursue ? fail("target escaped") : Status.SUCCESS;
         equipWeapon(a);
+        // Pursuit over terrain (out of a pit, around trees): use the pathfinder until close.
+        if (pursue && (dist > 4.5 || dist > 2.5 && !a.player().hasLineOfSight(target))) {
+            var b = target.blockPosition();
+            if (nav == null || navTo == null || navTo.distSqr(b) > 9 || ticks % 60 == 0) {
+                if (nav != null) nav.stop(a);
+                nav = new NavigateTask(com.zmf.ai.actiondna.Goal.near(new com.zmf.ai.actiondna.Pos(b.getX(), b.getY(), b.getZ()), 2.0), Agent.id(target).replace("minecraft:", ""), 3);
+                navTo = b;
+            }
+            Status s = nav.tick(a);
+            if (s == Status.FAILURE) return fail("cannot reach the " + Agent.id(target).replace("minecraft:", "") + ": " + nav.failure());
+            if (s == Status.RUNNING) return Status.RUNNING;
+        }
         a.input.lookAt(target.getBoundingBox().getCenter(), 45f);
         double reach = a.player().entityInteractionRange();
         a.input.forward(dist > reach - 0.6 && (pursue || dist < 6));
@@ -40,6 +54,10 @@ public final class FightTask extends Task {
         }
         return Status.RUNNING;
     }
+
+    @Override public void stop(Agent a) { if (nav != null) nav.stop(a); super.stop(a); }
+
+    public LivingEntity target() { return target; }
 
     private void equipWeapon(Agent a) {
         if (a.rt.kb() == null) return;

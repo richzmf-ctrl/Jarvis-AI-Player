@@ -57,13 +57,23 @@ public final class AutoTest {
         steps.add(new Step("T05", "Manual gameplay works with the mod installed (real keyboard input, AI in manual mode)", 20 * 20, () -> {
             rt.get().setMode(ControlMode.MANUAL);
             startPos = mc.player.position();
+            maxMoved = 0; keySeen = 0;
             xdo("keydown", "w");
         }, (t, k) -> {
-            if (k < 40) return null;
-            xdo("keyup", "w");
-            double moved = mc.player.position().distanceTo(startPos);
-            note("moved", String.format("%.2f blocks with W held for 2 s", moved));
-            return moved > 1.0;
+            // W, then S, A, D for 1 s each (the player may be facing a wall after mining).
+            String[] keys = {"w", "s", "a", "d"};
+            int phase = k / 20;
+            maxMoved = Math.max(maxMoved, mc.player.position().distanceTo(startPos));
+            var o = mc.options;
+            if (k % 20 == 10 && (o.keyUp.isDown() || o.keyDown.isDown() || o.keyLeft.isDown() || o.keyRight.isDown())) keySeen++;
+            if (k % 20 == 0 && k > 0) {
+                xdo("keyup", keys[phase - 1]);
+                if (phase < 4) xdo("keydown", keys[phase]);
+            }
+            if (k < 80) return null;
+            note("moved", String.format("max %.2f blocks from start; movement keys registered in %d/4 phases", maxMoved, keySeen));
+            note("aiDriving", String.valueOf(LivingPlayerMod.agent().input.active()));
+            return maxMoved > 1.0 && keySeen == 4 && !LivingPlayerMod.agent().input.active();
         }));
         steps.add(new Step("T06", "AI assumes control, user takeover pauses it instantly, it resumes, emergency stop releases control", 20 * 60, () -> {
             rt.get().setMode(ControlMode.SHARED);
@@ -138,6 +148,8 @@ public final class AutoTest {
     }
 
     private net.minecraft.world.phys.Vec3 startPos;
+    private double maxMoved;
+    private int keySeen;
     private boolean aiWasDriving, pausedOnInput, resumed;
     private int foodStart;
 
