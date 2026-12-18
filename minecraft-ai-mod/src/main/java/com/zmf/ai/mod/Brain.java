@@ -74,6 +74,9 @@ public final class Brain {
         if (mc.player == null || mc.level == null || mc.isPaused()) return;
         ControlMode mode = rt.mode();
         if (!mode.aiControlsInput) {
+            // Hand everything back: stop running tasks (closes menus the AI opened); the
+            // mission itself is kept and continues if an AI mode is selected again.
+            if (missionTask != null || reflexTask != null) cancelTasks();
             if (agent.input.active()) agent.input.releaseAll();
             restoreCamera();
             if (mode.aiAdvises && tick % 40 == 0) advise();

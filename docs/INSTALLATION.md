@@ -1,6 +1,6 @@
 # Installing Minecraft: Marvel AI V0.1.0
 
-Release page: https://github.com/richzmf-ctrl/Jarvis-AI-Player/releases/tag/v0.1.0
+Release page: https://github.com/richzmf-ctrl/Jarvis-AI-Player/releases/tag/marvel-ai-v0.1.0
 
 | File | What it is |
 |---|---|

@@ -7,7 +7,7 @@ An iOS/iPadOS Minecraft: Java Edition launcher (a fork of Zenith Launcher v1.0.3
 gathers, crafts, smelts, fights, eats, builds, and works towards Avengers hero loadouts.
 No paid API, no account apart from your own Minecraft account, and no server or computer needed.
 
-**Download:** [Releases, v0.1.0](https://github.com/richzmf-ctrl/Jarvis-AI-Player/releases/tag/v0.1.0)
+**Download:** [Releases, marvel-ai-v0.1.0](https://github.com/richzmf-ctrl/Jarvis-AI-Player/releases/tag/marvel-ai-v0.1.0)
 (`Minecraft-Avengers-AI-V0.1.0.ipa`, built by GitHub Actions). Read
 [docs/INSTALLATION.md](docs/INSTALLATION.md) first: the IPA must be signed for your device and needs JIT.
 
