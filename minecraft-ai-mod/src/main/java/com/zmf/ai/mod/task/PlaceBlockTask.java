@@ -25,11 +25,12 @@ public final class PlaceBlockTask extends Task {
     private int aimTicks;
     private boolean repositioned, forceNav;
 
-    static boolean visible(Agent a, Vec3 eye, Vec3 point, BlockPos expect, Direction face) {
+    static boolean visible(Agent a, Vec3 eye, Vec3 point, BlockPos expect, Direction face, BlockPos target) {
         Vec3 to = point.add(point.subtract(eye).normalize().scale(0.05));
         var r = a.level().clip(new net.minecraft.world.level.ClipContext(eye, to, net.minecraft.world.level.ClipContext.Block.OUTLINE,
                 net.minecraft.world.level.ClipContext.Fluid.NONE, a.player()));
-        return r.getType() == HitResult.Type.BLOCK && r.getBlockPos().equals(expect) && r.getDirection() == face;
+        // Grass or a snow layer in the target spot catches the ray: clicking it replaces it, which is fine.
+        return r.getType() == HitResult.Type.BLOCK && (r.getBlockPos().equals(expect) && r.getDirection() == face || r.getBlockPos().equals(target));
     }
 
     public PlaceBlockTask(BlockPos target, String itemId) { this.target = target; this.itemId = itemId; }
@@ -44,6 +45,8 @@ public final class PlaceBlockTask extends Task {
         if (!a.holdItem(itemId)) return fail("no " + itemId + " in inventory");
         // Don't place inside our own body.
         if (a.player().getBoundingBox().intersects(new AABB(target))) {
+            // Face the target so "back" steps straight out of its column.
+            a.input.lookAt(new Vec3(target.getX() + 0.5, a.player().getEyeY(), target.getZ() + 0.5), 60f);
             a.input.back(true);
             return ticks > 40 ? fail("standing in the target position") : Status.RUNNING;
         }
@@ -60,7 +63,7 @@ public final class PlaceBlockTask extends Task {
             Vec3 hitPoint = Vec3.atCenterOf(n).add(Vec3.atLowerCornerOf(d.getUnitVec3i()).scale(-0.5));
             double dist = eye.distanceTo(hitPoint);
             // Prefer faces the crosshair can actually reach (leaves or other blocks may be in the way).
-            boolean visible = dist <= reachNow && visible(a, eye, hitPoint, n, d.getOpposite());
+            boolean visible = dist <= reachNow && visible(a, eye, hitPoint, n, d.getOpposite(), target);
             if (visible && !bestVisible || visible == bestVisible && dist < best) { best = dist; face = d.getOpposite(); against = n; bestVisible = visible; }
         }
         if (against == null) return fail("nothing to place against at " + target.toShortString());
@@ -84,7 +87,9 @@ public final class PlaceBlockTask extends Task {
         boolean aimed = a.input.lookAt(aim, 40f);
         if (settle > 0) { settle--; return Status.RUNNING; }
         HitResult hit = a.mc.hitResult;
-        if (aimed && hit instanceof BlockHitResult bh && bh.getType() == HitResult.Type.BLOCK && bh.getBlockPos().equals(against) && bh.getDirection() == face) {
+        boolean onFace = hit instanceof BlockHitResult bh0 && bh0.getType() == HitResult.Type.BLOCK && bh0.getBlockPos().equals(against) && bh0.getDirection() == face;
+        boolean onReplaceable = hit instanceof BlockHitResult bh1 && bh1.getType() == HitResult.Type.BLOCK && bh1.getBlockPos().equals(target) && st.canBeReplaced();
+        if ((aimed || onReplaceable) && (onFace || onReplaceable) && hit instanceof BlockHitResult bh) {
             a.mc.gameMode.useItemOn(a.player(), InteractionHand.MAIN_HAND, bh);
             a.player().swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
             settle = 4;

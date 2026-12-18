@@ -83,7 +83,10 @@ public final class BuildTask extends Task {
                 a.rt.feed().log("build", "Skipped placement: " + sub.failure());
                 if (skipped > Math.max(12, placements.size() / 4)) { sub = null; return fail("too many placements failed (" + skipped + ")"); }
             }
-            if (!(sub instanceof ObtainWrapper) && !(sub instanceof TravelTask)) { index++; record.placementsDone = index; }
+            if (!(sub instanceof ObtainWrapper) && !(sub instanceof TravelTask)) {
+                if (Boolean.getBoolean("zmf.autotest")) System.out.println("[ZMF-BUILD] " + index + " " + s + " " + sub.describe() + " in " + sub.ticks + " ticks" + (s == Status.FAILURE ? " (" + sub.failure() + ")" : ""));
+                index++; record.placementsDone = index;
+            }
             sub = null;
             return Status.RUNNING;
         }
@@ -164,8 +167,10 @@ public final class BuildTask extends Task {
             record.materials.putAll(materials.roleToBlock());
             if (mem != null) mem.structures.add(record);
         } else {
-            index = Math.min(record.placementsDone, placements.size());
-            a.rt.feed().log("build", "Resuming " + bp.name + " at placement " + index);
+            // Re-check from the start: finished blocks are passed over in one tick each, and
+            // anything skipped or broken since gets another try.
+            index = 0;
+            a.rt.feed().log("build", "Resuming " + bp.name + " (" + record.placementsDone + " placements done before) - re-checking every block");
         }
         if (markBase && mem != null) mem.base = new WorldMemory.Location(record.dimension, record.x, record.y, record.z, System.currentTimeMillis());
         if (!materials.notes().isEmpty()) a.rt.feed().log("build", "Material choices: " + materials.notes().values());
