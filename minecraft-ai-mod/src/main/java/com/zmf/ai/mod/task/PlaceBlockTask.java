@@ -25,6 +25,36 @@ public final class PlaceBlockTask extends Task {
     private int aimTicks;
     private boolean repositioned, forceNav;
 
+    /**
+     * A free standing position within 4 blocks (inside or outside a structure) from which a
+     * supporting face of the target is in reach and in clear view. Nearest to the player first.
+     */
+    private BlockPos vantagePoint(Agent a) {
+        BlockPos best = null; double bestD = Double.MAX_VALUE;
+        double reach = a.player().blockInteractionRange() - 0.5;
+        for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) for (int dy = -3; dy <= 1; dy++) {
+            BlockPos f = target.offset(dx, dy, dz);
+            if (f.equals(target) || f.above().equals(target)) continue;
+            var lvl = a.level();
+            if (!lvl.getBlockState(f).getCollisionShape(lvl, f).isEmpty() || !lvl.getBlockState(f.above()).getCollisionShape(lvl, f.above()).isEmpty()) continue;
+            if (!lvl.getBlockState(f.below()).isCollisionShapeFullBlock(lvl, f.below())) continue;
+            if (!lvl.getFluidState(f).isEmpty()) continue;
+            Vec3 eye = new Vec3(f.getX() + 0.5, f.getY() + a.player().getEyeHeight(), f.getZ() + 0.5);
+            boolean ok = false;
+            for (Direction d : Direction.values()) {
+                BlockPos n = target.relative(d);
+                BlockState ns = lvl.getBlockState(n);
+                if (ns.isAir() || ns.canBeReplaced() || ns.getCollisionShape(lvl, n).isEmpty()) continue;
+                Vec3 hp = Vec3.atCenterOf(n).add(Vec3.atLowerCornerOf(d.getUnitVec3i()).scale(-0.5));
+                if (eye.distanceTo(hp) <= reach && visible(a, eye, hp, n, d.getOpposite(), target)) { ok = true; break; }
+            }
+            if (!ok) continue;
+            double dd = a.player().position().distanceToSqr(Vec3.atBottomCenterOf(f));
+            if (dd < bestD) { bestD = dd; best = f; }
+        }
+        return best;
+    }
+
     static boolean visible(Agent a, Vec3 eye, Vec3 point, BlockPos expect, Direction face, BlockPos target) {
         Vec3 to = point.add(point.subtract(eye).normalize().scale(0.05));
         var r = a.level().clip(new net.minecraft.world.level.ClipContext(eye, to, net.minecraft.world.level.ClipContext.Block.OUTLINE,
@@ -98,7 +128,9 @@ public final class PlaceBlockTask extends Task {
             if (repositioned) return fail("could not aim at a face to place against");
             // Something is in the way of the crosshair: step closer once and try again.
             repositioned = true; aimTicks = 0;
-            nav = new NavigateTask(Goal.interact(new Pos(target.getX(), target.getY(), target.getZ()), 2.0), target.toShortString(), 3);
+            BlockPos stand = vantagePoint(a);
+            if (stand == null) return fail("could not aim at a face to place against (no position nearby can see one)");
+            nav = new NavigateTask(Goal.near(new Pos(stand.getX(), stand.getY(), stand.getZ()), 0.4), "a spot with a view of " + target.toShortString(), 6);
             forceNav = true;
         }
         return Status.RUNNING;

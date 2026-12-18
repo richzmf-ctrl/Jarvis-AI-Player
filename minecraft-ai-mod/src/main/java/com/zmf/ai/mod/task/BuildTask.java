@@ -37,6 +37,19 @@ public final class BuildTask extends Task {
     private boolean climbed;
     private final java.util.Map<Placement, Integer> deferrals = new java.util.HashMap<>();
     private int travelFailures;
+    private int repairPasses;
+
+    /** Placements whose block is not in the world right now (air placements must be clear). */
+    private int missingBlocks(Agent a) {
+        int n = 0;
+        for (Placement q : placements) {
+            BlockState cur = a.level().getBlockState(origin.offset(q.dx(), q.dy(), q.dz()));
+            if (q.isClear()) { if (!cur.isAir() && cur.getFluidState().isEmpty() && !cur.canBeReplaced()) n++; continue; }
+            String block = materials.roleToBlock().get(q.role());
+            if (block != null && !Agent.id(cur).equals(block)) n++;
+        }
+        return n;
+    }
 
     public BuildTask(Blueprint bp, int scale, String structureId, boolean markBase) {
         this.bp = bp; this.scale = Math.max(bp.minScale, Math.min(bp.maxScale, scale)); this.structureId = structureId; this.markBase = markBase;
@@ -91,9 +104,21 @@ public final class BuildTask extends Task {
             return Status.RUNNING;
         }
         if (index >= placements.size()) {
+            int missing = missingBlocks(a);
+            if (missing > 0 && repairPasses < 2) {
+                // Repair pass: go over the whole plan again (from other positions) for what is missing.
+                repairPasses++;
+                a.rt.feed().log("build", "Repair pass " + repairPasses + ": " + missing + " block(s) still missing");
+                index = 0; stage = -1; skipped = 0; deferrals.clear();
+                return Status.RUNNING;
+            }
+            if (missing > 0) {
+                saveRecord(a);
+                return fail(missing + " of " + placements.size() + " blocks could not be placed - " + bp.name + " is not complete");
+            }
             record.stagesCompleted = bp.stages.size();
             saveRecord(a);
-            a.rt.feed().log("build", bp.name + " complete at " + origin.toShortString() + (skipped > 0 ? " (" + skipped + " placements skipped)" : ""));
+            a.rt.feed().log("build", bp.name + " complete at " + origin.toShortString() + " - every block verified in the world");
             return Status.SUCCESS;
         }
         Placement p = placements.get(index);
