@@ -35,6 +35,7 @@ public final class BuildTask extends Task {
     private int skipped;
     private BlockPos origin;
     private boolean climbed;
+    private final java.util.Map<Placement, Integer> deferrals = new java.util.HashMap<>();
     private int travelFailures;
 
     public BuildTask(Blueprint bp, int scale, String structureId, boolean markBase) {
@@ -63,6 +64,21 @@ public final class BuildTask extends Task {
             if (s == Status.FAILURE) {
                 if (sub instanceof ObtainWrapper) { Task t = sub; sub = null; return fail("could not gather materials: " + t.failure()); }
                 if (sub instanceof TravelTask t && placements != null) { sub = null; if (++travelFailures > 3) return fail("cannot get back to the build site: " + t.failure()); return Status.RUNNING; }
+                if (sub instanceof PlaceBlockTask && sub.failure().startsWith("nothing to place against") && index < placements.size()) {
+                    // Overhangs (roofs): retry once neighbouring blocks of this stage are in place.
+                    Placement q = placements.get(index);
+                    int n = deferrals.merge(q, 1, Integer::sum);
+                    if (n <= 3) {
+                        int end = index + 1;
+                        while (end < placements.size() && placements.get(end).stage() == q.stage()) end++;
+                        if (end > index + 1) {
+                            placements.remove(index);
+                            placements.add(end - 1, q);
+                            sub = null;
+                            return Status.RUNNING;   // same index now holds the next placement
+                        }
+                    }
+                }
                 skipped++;
                 a.rt.feed().log("build", "Skipped placement: " + sub.failure());
                 if (skipped > Math.max(12, placements.size() / 4)) { sub = null; return fail("too many placements failed (" + skipped + ")"); }
@@ -125,7 +141,7 @@ public final class BuildTask extends Task {
     }
 
     private boolean setup(Agent a) {
-        placements = BlueprintCompiler.compile(bp, scale);
+        placements = new ArrayList<>(BlueprintCompiler.compile(bp, scale));
         var kb = a.rt.kb();
         materials = MaterialResolver.resolve(bp, placements, a::count,
                 id -> kb.item(id) != null && (!kb.recipesFor(id).isEmpty() || !kb.gatherRulesFor(id).isEmpty()), Map.of());

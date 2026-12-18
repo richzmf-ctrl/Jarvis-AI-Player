@@ -85,7 +85,12 @@ public final class AutoTest {
         }, (t, k) -> {
             var brain = LivingPlayerMod.brain();
             var input = LivingPlayerMod.agent().input;
-            if (k == 100) { aiWasDriving = input.active(); note("aiDriving", String.valueOf(aiWasDriving)); xdo("keydown", "d"); }
+            if (k >= 20 && k < 100 && input.active()) drivingTicks++;
+            if (k == 100) {
+                aiWasDriving = drivingTicks >= 40;
+                note("aiDriving", aiWasDriving + " (AI held the controls on " + drivingTicks + "/80 ticks; now: " + brain.status() + ")");
+                xdo("keydown", "d");
+            }
             if (k == 104) { pausedOnInput = brain.pausedByUser(); note("pausedWithin4Ticks", String.valueOf(pausedOnInput) + " / status=" + brain.status()); xdo("keyup", "d"); }
             if (k == 240) { resumed = !brain.pausedByUser(); note("resumedAfterIdle", String.valueOf(resumed) + " / status=" + brain.status()); }
             if (k < 245) return null;
@@ -153,7 +158,7 @@ public final class AutoTest {
 
     private net.minecraft.world.phys.Vec3 startPos;
     private double maxMoved;
-    private int keySeen, physSeen;
+    private int keySeen, physSeen, drivingTicks;
     private boolean aiWasDriving, pausedOnInput, resumed;
     private int foodStart;
 
