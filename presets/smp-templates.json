@@ -1,0 +1,83 @@
+{
+ "schema": 1,
+ "templates": [
+  {
+   "id": "original_survival",
+   "name": "Original Survival SMP",
+   "population": 5,
+   "heroes": false,
+   "powers": false,
+   "mode": "survival"
+  },
+  {
+   "id": "avengers",
+   "name": "Avengers SMP",
+   "population": 5,
+   "heroes": true,
+   "powers": true,
+   "mode": "enhanced",
+   "cast": [
+    "iron_man",
+    "captain_america",
+    "thor",
+    "hulk",
+    "black_widow"
+   ]
+  },
+  {
+   "id": "friends_family",
+   "name": "Friends and Family SMP",
+   "population": 5,
+   "heroes": false,
+   "powers": true,
+   "mode": "survival"
+  },
+  {
+   "id": "lifesteal",
+   "name": "Superpowered Lifesteal SMP",
+   "population": 5,
+   "heroes": true,
+   "powers": true,
+   "mode": "cosmic",
+   "lifesteal": true
+  },
+  {
+   "id": "villains",
+   "name": "Villains SMP",
+   "population": 5,
+   "heroes": true,
+   "powers": true,
+   "mode": "enhanced",
+   "hostile": true
+  },
+  {
+   "id": "god_emperor_doom",
+   "name": "God Emperor Doom SMP",
+   "population": 5,
+   "heroes": true,
+   "powers": true,
+   "mode": "god_emperor",
+   "cast": [
+    "iron_man",
+    "thor",
+    "hulk",
+    "captain_america",
+    "black_widow"
+   ]
+  },
+  {
+   "id": "custom",
+   "name": "Custom Cinematic Universe",
+   "population": 5,
+   "heroes": true,
+   "powers": true,
+   "mode": "survival"
+  }
+ ],
+ "populationPresets": {
+  "solo": 0,
+  "small": 2,
+  "standard": 5,
+  "expanded": 10
+ }
+}

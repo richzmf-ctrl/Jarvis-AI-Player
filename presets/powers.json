@@ -1,0 +1,585 @@
+{
+ "schema": 1,
+ "powers": [
+  {
+   "number": 1,
+   "id": "super_strength",
+   "name": "Super Strength",
+   "category": "physical",
+   "cost": 2,
+   "energyCost": 0,
+   "cooldownTicks": 0,
+   "damage": 0,
+   "range": 0,
+   "strength": 2,
+   "destructive": false,
+   "mode": "passive",
+   "heroes": [
+    "hulk",
+    "thor",
+    "captain_america"
+   ],
+   "description": "Attack damage +4 per strength level, faster mining",
+   "unlockRequires": []
+  },
+  {
+   "number": 2,
+   "id": "super_speed",
+   "name": "Super Speed",
+   "category": "physical",
+   "cost": 2,
+   "energyCost": 0,
+   "cooldownTicks": 0,
+   "damage": 0,
+   "range": 0,
+   "strength": 2,
+   "destructive": false,
+   "mode": "passive",
+   "heroes": [
+    "captain_america",
+    "falcon"
+   ],
+   "description": "Movement speed +40% per level",
+   "unlockRequires": []
+  },
+  {
+   "number": 3,
+   "id": "super_jump",
+   "name": "Super Jump",
+   "category": "physical",
+   "cost": 3,
+   "energyCost": 0,
+   "cooldownTicks": 0,
+   "damage": 0,
+   "range": 0,
+   "strength": 2,
+   "destructive": false,
+   "mode": "passive",
+   "heroes": [
+    "hulk",
+    "captain_america"
+   ],
+   "description": "Jump strength boost and no fall damage up to 20 blocks",
+   "unlockRequires": []
+  },
+  {
+   "number": 4,
+   "id": "superhuman_durability",
+   "name": "Superhuman Durability",
+   "category": "physical",
+   "cost": 5,
+   "energyCost": 0,
+   "cooldownTicks": 0,
+   "damage": 0,
+   "range": 0,
+   "strength": 2,
+   "destructive": false,
+   "mode": "passive",
+   "heroes": [
+    "hulk",
+    "thor",
+    "god_emperor_doom"
+   ],
+   "description": "+8 armor, +4 toughness, knockback resistance",
+   "unlockRequires": []
+  },
+  {
+   "number": 5,
+   "id": "regeneration",
+   "name": "Regeneration",
+   "category": "physical",
+   "cost": 3,
+   "energyCost": 0,
+   "cooldownTicks": 0,
+   "damage": 0,
+   "range": 0,
+   "strength": 1,
+   "destructive": false,
+   "mode": "passive",
+   "heroes": [
+    "hulk",
+    "winter_soldier"
+   ],
+   "description": "Heals 1 heart every 2 seconds",
+   "unlockRequires": []
+  },
+  {
+   "number": 6,
+   "id": "gamma_transformation",
+   "name": "Gamma Transformation",
+   "category": "physical",
+   "cost": 10,
+   "energyCost": 40,
+   "cooldownTicks": 1200,
+   "damage": 0,
+   "range": 0,
+   "strength": 3,
+   "destructive": false,
+   "mode": "toggle",
+   "heroes": [
+    "hulk"
+   ],
+   "description": "Grows to 1.8x size with massive strength and durability",
+   "unlockRequires": []
+  },
+  {
+   "number": 7,
+   "id": "superhuman_flight",
+   "name": "Superhuman Flight",
+   "category": "movement",
+   "cost": 5,
+   "energyCost": 0,
+   "cooldownTicks": 0,
+   "damage": 0,
+   "range": 0,
+   "strength": 1,
+   "destructive": false,
+   "mode": "passive",
+   "heroes": [
+    "iron_man",
+    "falcon",
+    "war_machine"
+   ],
+   "description": "Creative-style flight in integrated worlds",
+   "unlockRequires": []
+  },
+  {
+   "number": 8,
+   "id": "cosmic_flight",
+   "name": "Cosmic Flight",
+   "category": "movement",
+   "cost": 10,
+   "energyCost": 0,
+   "cooldownTicks": 0,
+   "damage": 0,
+   "range": 0,
+   "strength": 3,
+   "destructive": false,
+   "mode": "passive",
+   "heroes": [
+    "god_emperor_doom",
+    "thor"
+   ],
+   "description": "Fast flight, 3x flying speed",
+   "unlockRequires": [
+    "superhuman_flight"
+   ]
+  },
+  {
+   "number": 9,
+   "id": "teleportation",
+   "name": "Teleportation",
+   "category": "movement",
+   "cost": 5,
+   "energyCost": 15,
+   "cooldownTicks": 40,
+   "damage": 0,
+   "range": 64,
+   "strength": 1,
+   "destructive": false,
+   "mode": "active",
+   "heroes": [
+    "god_emperor_doom"
+   ],
+   "description": "Teleports to the block you are looking at",
+   "unlockRequires": []
+  },
+  {
+   "number": 10,
+   "id": "water_walking",
+   "name": "Water Walking",
+   "category": "movement",
+   "cost": 3,
+   "energyCost": 0,
+   "cooldownTicks": 0,
+   "damage": 0,
+   "range": 0,
+   "strength": 1,
+   "destructive": false,
+   "mode": "passive",
+   "heroes": [
+    "thor"
+   ],
+   "description": "Walk on water and lava surfaces while not sneaking",
+   "unlockRequires": []
+  },
+  {
+   "number": 11,
+   "id": "water_breathing",
+   "name": "Water Breathing",
+   "category": "movement",
+   "cost": 2,
+   "energyCost": 0,
+   "cooldownTicks": 0,
+   "damage": 0,
+   "range": 0,
+   "strength": 1,
+   "destructive": false,
+   "mode": "passive",
+   "heroes": [],
+   "description": "Permanent water breathing",
+   "unlockRequires": []
+  },
+  {
+   "number": 12,
+   "id": "repulsor_blast",
+   "name": "Repulsor Blast",
+   "category": "energy",
+   "cost": 3,
+   "energyCost": 10,
+   "cooldownTicks": 10,
+   "damage": 8,
+   "range": 32,
+   "strength": 1,
+   "destructive": false,
+   "mode": "active",
+   "heroes": [
+    "iron_man",
+    "war_machine"
+   ],
+   "description": "Hitscan energy blast",
+   "unlockRequires": []
+  },
+  {
+   "number": 13,
+   "id": "unibeam",
+   "name": "Unibeam",
+   "category": "energy",
+   "cost": 8,
+   "energyCost": 40,
+   "cooldownTicks": 100,
+   "damage": 20,
+   "range": 48,
+   "strength": 2,
+   "destructive": true,
+   "mode": "active",
+   "heroes": [
+    "iron_man"
+   ],
+   "description": "Piercing chest beam that damages every entity in a line",
+   "unlockRequires": []
+  },
+  {
+   "number": 14,
+   "id": "energy_shield",
+   "name": "Energy Shield",
+   "category": "energy",
+   "cost": 5,
+   "energyCost": 25,
+   "cooldownTicks": 300,
+   "damage": 0,
+   "range": 0,
+   "strength": 2,
+   "destructive": false,
+   "mode": "active",
+   "heroes": [
+    "captain_america",
+    "iron_man"
+   ],
+   "description": "Absorption IV and Resistance II for 15 s",
+   "unlockRequires": []
+  },
+  {
+   "number": 15,
+   "id": "energy_pulse",
+   "name": "Energy Pulse",
+   "category": "energy",
+   "cost": 5,
+   "energyCost": 20,
+   "cooldownTicks": 80,
+   "damage": 6,
+   "range": 8,
+   "strength": 2,
+   "destructive": false,
+   "mode": "active",
+   "heroes": [
+    "god_emperor_doom",
+    "iron_man"
+   ],
+   "description": "Radial shockwave that damages and knocks back",
+   "unlockRequires": []
+  },
+  {
+   "number": 16,
+   "id": "energy_absorption",
+   "name": "Energy Absorption",
+   "category": "energy",
+   "cost": 10,
+   "energyCost": 0,
+   "cooldownTicks": 0,
+   "damage": 0,
+   "range": 0,
+   "strength": 1,
+   "destructive": false,
+   "mode": "passive",
+   "heroes": [
+    "god_emperor_doom"
+   ],
+   "description": "Converts 50% of damage taken into energy",
+   "unlockRequires": []
+  },
+  {
+   "number": 17,
+   "id": "lightning_manipulation",
+   "name": "Lightning Manipulation",
+   "category": "elemental",
+   "cost": 5,
+   "energyCost": 20,
+   "cooldownTicks": 40,
+   "damage": 10,
+   "range": 48,
+   "strength": 1,
+   "destructive": true,
+   "mode": "active",
+   "heroes": [
+    "thor"
+   ],
+   "description": "Calls lightning on the target",
+   "unlockRequires": []
+  },
+  {
+   "number": 18,
+   "id": "fire_manipulation",
+   "name": "Fire Manipulation",
+   "category": "elemental",
+   "cost": 5,
+   "energyCost": 15,
+   "cooldownTicks": 30,
+   "damage": 6,
+   "range": 32,
+   "strength": 1,
+   "destructive": true,
+   "mode": "active",
+   "heroes": [],
+   "description": "Ignites targets and launches a fire charge",
+   "unlockRequires": []
+  },
+  {
+   "number": 19,
+   "id": "ice_manipulation",
+   "name": "Ice Manipulation",
+   "category": "elemental",
+   "cost": 5,
+   "energyCost": 15,
+   "cooldownTicks": 30,
+   "damage": 5,
+   "range": 24,
+   "strength": 1,
+   "destructive": false,
+   "mode": "active",
+   "heroes": [],
+   "description": "Freezes targets and turns nearby water to ice",
+   "unlockRequires": []
+  },
+  {
+   "number": 20,
+   "id": "water_manipulation",
+   "name": "Water Manipulation",
+   "category": "elemental",
+   "cost": 8,
+   "energyCost": 15,
+   "cooldownTicks": 40,
+   "damage": 0,
+   "range": 16,
+   "strength": 1,
+   "destructive": false,
+   "mode": "active",
+   "heroes": [],
+   "description": "Extinguishes fire and pushes entities with a water wave",
+   "unlockRequires": []
+  },
+  {
+   "number": 21,
+   "id": "wind_manipulation",
+   "name": "Wind Manipulation",
+   "category": "elemental",
+   "cost": 5,
+   "energyCost": 10,
+   "cooldownTicks": 30,
+   "damage": 2,
+   "range": 12,
+   "strength": 2,
+   "destructive": false,
+   "mode": "active",
+   "heroes": [
+    "falcon"
+   ],
+   "description": "Cone gust with strong knockback; boosts you upward when looking down",
+   "unlockRequires": []
+  },
+  {
+   "number": 22,
+   "id": "chaos_magic",
+   "name": "Chaos Magic",
+   "category": "mystic",
+   "cost": 10,
+   "energyCost": 20,
+   "cooldownTicks": 20,
+   "damage": 12,
+   "range": 40,
+   "strength": 2,
+   "destructive": false,
+   "mode": "active",
+   "heroes": [
+    "god_emperor_doom"
+   ],
+   "description": "Red chaos sphere projectile with a cinematic shockwave",
+   "unlockRequires": []
+  },
+  {
+   "number": 23,
+   "id": "telekinesis",
+   "name": "Telekinesis",
+   "category": "mystic",
+   "cost": 10,
+   "energyCost": 10,
+   "cooldownTicks": 20,
+   "damage": 0,
+   "range": 24,
+   "strength": 1,
+   "destructive": false,
+   "mode": "active",
+   "heroes": [
+    "god_emperor_doom"
+   ],
+   "description": "Pulls the target toward you and lifts it",
+   "unlockRequires": []
+  },
+  {
+   "number": 24,
+   "id": "mystic_shield",
+   "name": "Mystic Shield",
+   "category": "mystic",
+   "cost": 5,
+   "energyCost": 20,
+   "cooldownTicks": 300,
+   "damage": 0,
+   "range": 0,
+   "strength": 1,
+   "destructive": false,
+   "mode": "active",
+   "heroes": [
+    "god_emperor_doom"
+   ],
+   "description": "Resistance III and projectile deflection for 10 s",
+   "unlockRequires": []
+  },
+  {
+   "number": 25,
+   "id": "life_force_absorption",
+   "name": "Life-Force Absorption",
+   "category": "mystic",
+   "cost": 15,
+   "energyCost": 25,
+   "cooldownTicks": 60,
+   "damage": 8,
+   "range": 16,
+   "strength": 1,
+   "destructive": false,
+   "mode": "active",
+   "heroes": [
+    "god_emperor_doom"
+   ],
+   "description": "Drains health from the target to heal you",
+   "unlockRequires": []
+  },
+  {
+   "number": 26,
+   "id": "magical_flight",
+   "name": "Magical Flight",
+   "category": "mystic",
+   "cost": 10,
+   "energyCost": 0,
+   "cooldownTicks": 0,
+   "damage": 0,
+   "range": 0,
+   "strength": 2,
+   "destructive": false,
+   "mode": "passive",
+   "heroes": [
+    "god_emperor_doom"
+   ],
+   "description": "Flight with a mystic particle trail",
+   "unlockRequires": []
+  },
+  {
+   "number": 27,
+   "id": "reality_pulse",
+   "name": "Reality Pulse",
+   "category": "mystic",
+   "cost": 20,
+   "energyCost": 60,
+   "cooldownTicks": 200,
+   "damage": 15,
+   "range": 12,
+   "strength": 3,
+   "destructive": true,
+   "mode": "active",
+   "heroes": [
+    "god_emperor_doom"
+   ],
+   "description": "Massive pulse; with destruction enabled transmutes nearby stone",
+   "unlockRequires": [
+    "energy_pulse"
+   ]
+  },
+  {
+   "number": 28,
+   "id": "invisibility",
+   "name": "Invisibility",
+   "category": "special",
+   "cost": 3,
+   "energyCost": 0,
+   "cooldownTicks": 0,
+   "damage": 0,
+   "range": 0,
+   "strength": 1,
+   "destructive": false,
+   "mode": "toggle",
+   "heroes": [
+    "black_widow"
+   ],
+   "description": "Toggle true invisibility",
+   "unlockRequires": []
+  },
+  {
+   "number": 29,
+   "id": "immortality",
+   "name": "Immortality",
+   "category": "special",
+   "cost": 25,
+   "energyCost": 0,
+   "cooldownTicks": 0,
+   "damage": 0,
+   "range": 0,
+   "strength": 1,
+   "destructive": false,
+   "mode": "passive",
+   "heroes": [
+    "god_emperor_doom",
+    "thor"
+   ],
+   "description": "Fatal damage is cancelled and you are restored once per 60 s",
+   "unlockRequires": []
+  },
+  {
+   "number": 30,
+   "id": "power_fusion",
+   "name": "Power Fusion",
+   "category": "special",
+   "cost": 25,
+   "energyCost": 30,
+   "cooldownTicks": 100,
+   "damage": 0,
+   "range": 0,
+   "strength": 1,
+   "destructive": false,
+   "mode": "fusion",
+   "heroes": [
+    "god_emperor_doom"
+   ],
+   "description": "Fire two compatible active powers together at 1.5x strength",
+   "unlockRequires": []
+  }
+ ]
+}

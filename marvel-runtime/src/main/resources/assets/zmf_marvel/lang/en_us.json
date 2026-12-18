@@ -1,0 +1,10 @@
+{
+	"entity.zmf_marvel.ai_player": "AI Player",
+	"key.category.zmf_marvel.marvel_ai": "Minecraft: Marvel AI",
+	"key.zmf_marvel.power_wheel": "Power Wheel",
+	"key.zmf_marvel.activate_power": "Activate Selected Power",
+	"key.zmf_marvel.command_center": "Power Command Center",
+	"key.zmf_marvel.ai_controller": "AI Controller",
+	"key.zmf_marvel.manual_takeover": "AI Control Toggle / Emergency Manual Takeover",
+	"key.zmf_marvel.toggle_hud": "Toggle Marvel HUD"
+}

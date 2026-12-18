@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "zmf_marvel",
+	"version": "${version}",
+	"name": "ZMF Marvel Runtime",
+	"description": "Minecraft: Marvel AI — V0.1.1 Avengers Evolved: Definitive Edition. Autonomous AI SMP inhabitants, Power Cores, 30 superpowers, God Emperor Mode, RealitySKIN, Universe History. Fan-made; not affiliated with Marvel, Disney, Mojang or Microsoft.",
+	"authors": ["ZMF Technologies"],
+	"contact": { "sources": "https://github.com/richzmf-ctrl/Jarvis-AI-Player" },
+	"license": "MIT",
+	"icon": "assets/zmf_marvel/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["com.zmftechnologies.marvelai.MarvelRuntime"],
+		"client": ["com.zmftechnologies.marvelai.client.MarvelClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.4",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

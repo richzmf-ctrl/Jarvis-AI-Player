@@ -1,0 +1,729 @@
+{
+ "schema": 1,
+ "heroes": [
+  {
+   "number": 1,
+   "id": "black_widow",
+   "name": "Black Widow",
+   "group": "Original Avengers",
+   "primaryColor": "#1A1A1A",
+   "energyColor": "#3FA9F5",
+   "recommendedPowers": [
+    "invisibility",
+    "super_speed"
+   ],
+   "signaturePowers": [
+    "invisibility"
+   ],
+   "combatStyle": "stealth",
+   "headquarters": "black_widow_facility",
+   "personality": {
+    "courage": 0.8,
+    "cautiousness": 0.8,
+    "independence": 0.7,
+    "humor": 0.5
+   },
+   "theme": "Tactical stealth, electric batons",
+   "armorProgression": [
+    {
+     "tier": 1,
+     "material": "leather",
+     "suit": "Black Widow Origin Suit"
+    },
+    {
+     "tier": 2,
+     "material": "copper",
+     "suit": "Black Widow Experimental Suit"
+    },
+    {
+     "tier": 3,
+     "material": "chainmail",
+     "suit": "Black Widow Reinforced Suit"
+    },
+    {
+     "tier": 4,
+     "material": "iron",
+     "suit": "Black Widow Standard Suit"
+    },
+    {
+     "tier": 5,
+     "material": "gold",
+     "suit": "Black Widow Alternate Suit"
+    },
+    {
+     "tier": 6,
+     "material": "diamond",
+     "suit": "Black Widow Advanced Suit"
+    },
+    {
+     "tier": 7,
+     "material": "netherite",
+     "suit": "Black Widow Ultimate Suit"
+    }
+   ],
+   "equipment": [
+    "minecraft:iron_sword"
+   ]
+  },
+  {
+   "number": 2,
+   "id": "iron_man",
+   "name": "Iron Man",
+   "group": "Original Avengers",
+   "primaryColor": "#B01E23",
+   "energyColor": "#F2C14E",
+   "recommendedPowers": [
+    "superhuman_flight",
+    "repulsor_blast",
+    "unibeam",
+    "energy_shield"
+   ],
+   "signaturePowers": [
+    "repulsor_blast",
+    "unibeam"
+   ],
+   "combatStyle": "ranged",
+   "headquarters": "stark_tower",
+   "personality": {
+    "creativity": 0.95,
+    "humor": 0.9,
+    "ambition": 0.9,
+    "patience": 0.3
+   },
+   "theme": "Arc reactor, repulsors, flight",
+   "armorProgression": [
+    {
+     "tier": 1,
+     "material": "leather",
+     "suit": "Mark I Workshop Armor"
+    },
+    {
+     "tier": 2,
+     "material": "copper",
+     "suit": "Experimental Prototype"
+    },
+    {
+     "tier": 3,
+     "material": "chainmail",
+     "suit": "Reinforced Early Armor"
+    },
+    {
+     "tier": 4,
+     "material": "iron",
+     "suit": "Classic Red and Gold"
+    },
+    {
+     "tier": 5,
+     "material": "gold",
+     "suit": "Specialized Golden Armor"
+    },
+    {
+     "tier": 6,
+     "material": "diamond",
+     "suit": "Nanotech Armor"
+    },
+    {
+     "tier": 7,
+     "material": "netherite",
+     "suit": "Ultimate Iron Man"
+    }
+   ],
+   "equipment": [
+    "minecraft:bow",
+    "minecraft:crossbow"
+   ]
+  },
+  {
+   "number": 3,
+   "id": "captain_america",
+   "name": "Captain America",
+   "group": "Original Avengers",
+   "primaryColor": "#1F3C88",
+   "energyColor": "#E8E8E8",
+   "recommendedPowers": [
+    "super_strength",
+    "super_speed",
+    "superhuman_durability",
+    "energy_shield"
+   ],
+   "signaturePowers": [
+    "energy_shield"
+   ],
+   "combatStyle": "melee",
+   "headquarters": "avengers_hq",
+   "personality": {
+    "loyalty": 1.0,
+    "courage": 1.0,
+    "cooperation": 0.9,
+    "friendliness": 0.8
+   },
+   "theme": "Shield, peak human combat",
+   "armorProgression": [
+    {
+     "tier": 1,
+     "material": "leather",
+     "suit": "Captain America Origin Suit"
+    },
+    {
+     "tier": 2,
+     "material": "copper",
+     "suit": "Captain America Experimental Suit"
+    },
+    {
+     "tier": 3,
+     "material": "chainmail",
+     "suit": "Captain America Reinforced Suit"
+    },
+    {
+     "tier": 4,
+     "material": "iron",
+     "suit": "Captain America Standard Suit"
+    },
+    {
+     "tier": 5,
+     "material": "gold",
+     "suit": "Captain America Alternate Suit"
+    },
+    {
+     "tier": 6,
+     "material": "diamond",
+     "suit": "Captain America Advanced Suit"
+    },
+    {
+     "tier": 7,
+     "material": "netherite",
+     "suit": "Captain America Ultimate Suit"
+    }
+   ],
+   "equipment": [
+    "minecraft:netherite_sword",
+    "minecraft:diamond_sword",
+    "minecraft:iron_sword"
+   ]
+  },
+  {
+   "number": 4,
+   "id": "thor",
+   "name": "Thor",
+   "group": "Original Avengers",
+   "primaryColor": "#4A5A6A",
+   "energyColor": "#9AD7FF",
+   "recommendedPowers": [
+    "lightning_manipulation",
+    "superhuman_flight",
+    "super_strength",
+    "immortality"
+   ],
+   "signaturePowers": [
+    "lightning_manipulation"
+   ],
+   "combatStyle": "melee",
+   "headquarters": "asgardian_palace",
+   "personality": {
+    "courage": 1.0,
+    "competitiveness": 0.8,
+    "humor": 0.6
+   },
+   "theme": "Lightning, divine flight",
+   "armorProgression": [
+    {
+     "tier": 1,
+     "material": "leather",
+     "suit": "Thor Origin Suit"
+    },
+    {
+     "tier": 2,
+     "material": "copper",
+     "suit": "Thor Experimental Suit"
+    },
+    {
+     "tier": 3,
+     "material": "chainmail",
+     "suit": "Thor Reinforced Suit"
+    },
+    {
+     "tier": 4,
+     "material": "iron",
+     "suit": "Thor Standard Suit"
+    },
+    {
+     "tier": 5,
+     "material": "gold",
+     "suit": "Thor Alternate Suit"
+    },
+    {
+     "tier": 6,
+     "material": "diamond",
+     "suit": "Thor Advanced Suit"
+    },
+    {
+     "tier": 7,
+     "material": "netherite",
+     "suit": "Thor Ultimate Suit"
+    }
+   ],
+   "equipment": [
+    "minecraft:netherite_sword",
+    "minecraft:diamond_sword",
+    "minecraft:iron_sword"
+   ]
+  },
+  {
+   "number": 5,
+   "id": "hulk",
+   "name": "Hulk",
+   "group": "Original Avengers",
+   "primaryColor": "#3E7D2C",
+   "energyColor": "#7CFF4F",
+   "recommendedPowers": [
+    "gamma_transformation",
+    "super_strength",
+    "super_jump",
+    "regeneration"
+   ],
+   "signaturePowers": [
+    "gamma_transformation"
+   ],
+   "combatStyle": "melee",
+   "headquarters": "gamma_lab",
+   "personality": {
+    "courage": 0.9,
+    "patience": 0.1,
+    "curiosity": 0.8
+   },
+   "theme": "Gamma transformation, smash",
+   "armorProgression": [
+    {
+     "tier": 1,
+     "material": "leather",
+     "suit": "Hulk Origin Suit"
+    },
+    {
+     "tier": 2,
+     "material": "copper",
+     "suit": "Hulk Experimental Suit"
+    },
+    {
+     "tier": 3,
+     "material": "chainmail",
+     "suit": "Hulk Reinforced Suit"
+    },
+    {
+     "tier": 4,
+     "material": "iron",
+     "suit": "Hulk Standard Suit"
+    },
+    {
+     "tier": 5,
+     "material": "gold",
+     "suit": "Hulk Alternate Suit"
+    },
+    {
+     "tier": 6,
+     "material": "diamond",
+     "suit": "Hulk Advanced Suit"
+    },
+    {
+     "tier": 7,
+     "material": "netherite",
+     "suit": "Hulk Ultimate Suit"
+    }
+   ],
+   "equipment": [
+    "minecraft:netherite_sword",
+    "minecraft:diamond_sword",
+    "minecraft:iron_sword"
+   ]
+  },
+  {
+   "number": 6,
+   "id": "hawkeye",
+   "name": "Hawkeye",
+   "group": "Original Avengers",
+   "primaryColor": "#4B2E5A",
+   "energyColor": "#C77DFF",
+   "recommendedPowers": [
+    "super_speed"
+   ],
+   "signaturePowers": [],
+   "combatStyle": "ranged",
+   "headquarters": "hawkeye_farmhouse",
+   "personality": {
+    "patience": 0.9,
+    "cautiousness": 0.6,
+    "loyalty": 0.9
+   },
+   "theme": "Trick arrows, precision",
+   "armorProgression": [
+    {
+     "tier": 1,
+     "material": "leather",
+     "suit": "Hawkeye Origin Suit"
+    },
+    {
+     "tier": 2,
+     "material": "copper",
+     "suit": "Hawkeye Experimental Suit"
+    },
+    {
+     "tier": 3,
+     "material": "chainmail",
+     "suit": "Hawkeye Reinforced Suit"
+    },
+    {
+     "tier": 4,
+     "material": "iron",
+     "suit": "Hawkeye Standard Suit"
+    },
+    {
+     "tier": 5,
+     "material": "gold",
+     "suit": "Hawkeye Alternate Suit"
+    },
+    {
+     "tier": 6,
+     "material": "diamond",
+     "suit": "Hawkeye Advanced Suit"
+    },
+    {
+     "tier": 7,
+     "material": "netherite",
+     "suit": "Hawkeye Ultimate Suit"
+    }
+   ],
+   "equipment": [
+    "minecraft:bow",
+    "minecraft:crossbow"
+   ]
+  },
+  {
+   "number": 7,
+   "id": "falcon",
+   "name": "Falcon",
+   "group": "Avengers Evolved",
+   "primaryColor": "#8A1C1C",
+   "energyColor": "#BFBFBF",
+   "recommendedPowers": [
+    "superhuman_flight",
+    "wind_manipulation"
+   ],
+   "signaturePowers": [
+    "wind_manipulation"
+   ],
+   "combatStyle": "ranged",
+   "headquarters": "avengers_hq",
+   "personality": {
+    "loyalty": 0.95,
+    "friendliness": 0.9,
+    "cooperation": 0.9
+   },
+   "theme": "Wing flight, aerial combat",
+   "armorProgression": [
+    {
+     "tier": 1,
+     "material": "leather",
+     "suit": "Falcon Origin Suit"
+    },
+    {
+     "tier": 2,
+     "material": "copper",
+     "suit": "Falcon Experimental Suit"
+    },
+    {
+     "tier": 3,
+     "material": "chainmail",
+     "suit": "Falcon Reinforced Suit"
+    },
+    {
+     "tier": 4,
+     "material": "iron",
+     "suit": "Falcon Standard Suit"
+    },
+    {
+     "tier": 5,
+     "material": "gold",
+     "suit": "Falcon Alternate Suit"
+    },
+    {
+     "tier": 6,
+     "material": "diamond",
+     "suit": "Falcon Advanced Suit"
+    },
+    {
+     "tier": 7,
+     "material": "netherite",
+     "suit": "Falcon Ultimate Suit"
+    }
+   ],
+   "equipment": [
+    "minecraft:bow",
+    "minecraft:crossbow"
+   ]
+  },
+  {
+   "number": 8,
+   "id": "war_machine",
+   "name": "War Machine",
+   "group": "Avengers Evolved",
+   "primaryColor": "#3A3A3A",
+   "energyColor": "#A0A0A0",
+   "recommendedPowers": [
+    "superhuman_flight",
+    "repulsor_blast",
+    "energy_shield"
+   ],
+   "signaturePowers": [
+    "repulsor_blast"
+   ],
+   "combatStyle": "ranged",
+   "headquarters": "stark_tower",
+   "personality": {
+    "loyalty": 0.9,
+    "cautiousness": 0.6,
+    "courage": 0.85
+   },
+   "theme": "Heavy armor, ordnance",
+   "armorProgression": [
+    {
+     "tier": 1,
+     "material": "leather",
+     "suit": "War Machine Origin Suit"
+    },
+    {
+     "tier": 2,
+     "material": "copper",
+     "suit": "War Machine Experimental Suit"
+    },
+    {
+     "tier": 3,
+     "material": "chainmail",
+     "suit": "War Machine Reinforced Suit"
+    },
+    {
+     "tier": 4,
+     "material": "iron",
+     "suit": "War Machine Standard Suit"
+    },
+    {
+     "tier": 5,
+     "material": "gold",
+     "suit": "War Machine Alternate Suit"
+    },
+    {
+     "tier": 6,
+     "material": "diamond",
+     "suit": "War Machine Advanced Suit"
+    },
+    {
+     "tier": 7,
+     "material": "netherite",
+     "suit": "War Machine Ultimate Suit"
+    }
+   ],
+   "equipment": [
+    "minecraft:bow",
+    "minecraft:crossbow"
+   ]
+  },
+  {
+   "number": 9,
+   "id": "winter_soldier",
+   "name": "Winter Soldier",
+   "group": "Avengers Evolved",
+   "primaryColor": "#2B2B33",
+   "energyColor": "#C0C8D0",
+   "recommendedPowers": [
+    "super_strength",
+    "regeneration",
+    "super_speed"
+   ],
+   "signaturePowers": [
+    "super_strength"
+   ],
+   "combatStyle": "melee",
+   "headquarters": "black_widow_facility",
+   "personality": {
+    "independence": 0.9,
+    "cautiousness": 0.8,
+    "humor": 0.2
+   },
+   "theme": "Metal arm, stealth",
+   "armorProgression": [
+    {
+     "tier": 1,
+     "material": "leather",
+     "suit": "Winter Soldier Origin Suit"
+    },
+    {
+     "tier": 2,
+     "material": "copper",
+     "suit": "Winter Soldier Experimental Suit"
+    },
+    {
+     "tier": 3,
+     "material": "chainmail",
+     "suit": "Winter Soldier Reinforced Suit"
+    },
+    {
+     "tier": 4,
+     "material": "iron",
+     "suit": "Winter Soldier Standard Suit"
+    },
+    {
+     "tier": 5,
+     "material": "gold",
+     "suit": "Winter Soldier Alternate Suit"
+    },
+    {
+     "tier": 6,
+     "material": "diamond",
+     "suit": "Winter Soldier Advanced Suit"
+    },
+    {
+     "tier": 7,
+     "material": "netherite",
+     "suit": "Winter Soldier Ultimate Suit"
+    }
+   ],
+   "equipment": [
+    "minecraft:netherite_sword",
+    "minecraft:diamond_sword",
+    "minecraft:iron_sword"
+   ]
+  },
+  {
+   "number": 10,
+   "id": "nick_fury",
+   "name": "Nick Fury",
+   "group": "Avengers Evolved",
+   "primaryColor": "#111111",
+   "energyColor": "#5A5A5A",
+   "recommendedPowers": [
+    "energy_shield"
+   ],
+   "signaturePowers": [],
+   "combatStyle": "tactical",
+   "headquarters": "avengers_hq",
+   "personality": {
+    "ambition": 0.8,
+    "cautiousness": 0.95,
+    "independence": 0.8
+   },
+   "theme": "Command, intelligence network",
+   "armorProgression": [
+    {
+     "tier": 1,
+     "material": "leather",
+     "suit": "Nick Fury Origin Suit"
+    },
+    {
+     "tier": 2,
+     "material": "copper",
+     "suit": "Nick Fury Experimental Suit"
+    },
+    {
+     "tier": 3,
+     "material": "chainmail",
+     "suit": "Nick Fury Reinforced Suit"
+    },
+    {
+     "tier": 4,
+     "material": "iron",
+     "suit": "Nick Fury Standard Suit"
+    },
+    {
+     "tier": 5,
+     "material": "gold",
+     "suit": "Nick Fury Alternate Suit"
+    },
+    {
+     "tier": 6,
+     "material": "diamond",
+     "suit": "Nick Fury Advanced Suit"
+    },
+    {
+     "tier": 7,
+     "material": "netherite",
+     "suit": "Nick Fury Ultimate Suit"
+    }
+   ],
+   "equipment": [
+    "minecraft:crossbow",
+    "minecraft:iron_sword"
+   ]
+  },
+  {
+   "number": 11,
+   "id": "god_emperor_doom",
+   "name": "God Emperor Doom",
+   "group": "Special Sandbox",
+   "primaryColor": "#E6E6E6",
+   "energyColor": "#39FF6A",
+   "recommendedPowers": [
+    "chaos_magic",
+    "cosmic_flight",
+    "reality_pulse",
+    "immortality",
+    "teleportation",
+    "life_force_absorption",
+    "mystic_shield",
+    "telekinesis",
+    "power_fusion"
+   ],
+   "signaturePowers": [
+    "chaos_magic",
+    "reality_pulse"
+   ],
+   "combatStyle": "mystic",
+   "headquarters": "castle_doom",
+   "personality": {
+    "ambition": 1.0,
+    "independence": 1.0,
+    "patience": 0.8,
+    "friendliness": 0.2
+   },
+   "theme": "White and silver armor, emerald eyes, cosmic magic",
+   "armorProgression": [
+    {
+     "tier": 1,
+     "material": "leather",
+     "suit": "Human Sorcerer"
+    },
+    {
+     "tier": 2,
+     "material": "copper",
+     "suit": "Experimental Doom Tech"
+    },
+    {
+     "tier": 3,
+     "material": "chainmail",
+     "suit": "Reinforced Doom Prototype"
+    },
+    {
+     "tier": 4,
+     "material": "iron",
+     "suit": "Classic Doctor Doom"
+    },
+    {
+     "tier": 5,
+     "material": "gold",
+     "suit": "Arcane Emperor"
+    },
+    {
+     "tier": 6,
+     "material": "diamond",
+     "suit": "Cosmic Doom"
+    },
+    {
+     "tier": 7,
+     "material": "netherite",
+     "suit": "God Emperor Doom"
+    }
+   ],
+   "equipment": [
+    "minecraft:trident",
+    "minecraft:netherite_sword"
+   ]
+  }
+ ]
+}

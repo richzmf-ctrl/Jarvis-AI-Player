@@ -1,0 +1,55 @@
+plugins { id 'java' }
+
+repositories {
+	maven { url = 'https://maven.fabricmc.net/' }
+	mavenCentral()
+}
+
+configurations {
+	// Fabric API (Apache-2.0) is bundled so a first install works even when maven.fabricmc.net is unreachable.
+	bundledMods { transitive = false }
+}
+
+dependencies {
+	implementation project(':engines')
+	bundledMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	testImplementation platform('org.junit:junit-bom:5.11.4')
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+tasks.withType(JavaCompile).configureEach { options.release = 25; options.encoding = 'UTF-8' }
+test { useJUnitPlatform() }
+
+processResources {
+	def props = [version: project.version, minecraft: project.minecraft_version, loader: project.loader_version, fabricApi: project.fabric_api_version]
+	inputs.properties props
+	filesMatching('launcher/build.properties') { expand props }
+	from(rootProject.file('branding')) { into 'launcher/branding'; include '*.png' }
+}
+
+def launcherJar = tasks.register('launcherJar', Jar) {
+	archiveFileName = 'marvel-ai-launcher.jar'
+	destinationDirectory = layout.buildDirectory.dir('libs')
+	manifest { attributes 'Main-Class': 'com.zmftechnologies.marvelai.launcher.LauncherApp', 'Implementation-Version': project.version }
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+	from sourceSets.main.output
+	dependsOn configurations.runtimeClasspath
+	from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } } {
+		exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'META-INF/MANIFEST.MF', 'module-info.class'
+	}
+}
+
+/** The application folder the installer and the portable zip ship (minus the bundled Java runtime, added in CI). */
+tasks.register('stageApp', Sync) {
+	def runtimeJar = project(':marvel-runtime').tasks.named('jar')
+	dependsOn launcherJar, runtimeJar
+	into layout.buildDirectory.dir('app-image')
+	from(launcherJar) { into 'app' }
+	from(runtimeJar) { into 'mods' }
+	from(configurations.bundledMods) { into 'mods' }
+	from(rootProject.file('branding')) { into 'branding' }
+	from(rootProject.file('docs')) { into 'docs' }
+	from(rootProject.files('README.md', 'CHANGELOG.md', 'LICENSE'))
+}

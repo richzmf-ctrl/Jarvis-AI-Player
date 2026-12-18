@@ -1,0 +1,24 @@
+{
+ "schema": 1,
+ "xpPointsPerUnit": 100,
+ "coresPerUnit": 5,
+ "items": {
+  "minecraft:dirt": 0.00390625,
+  "minecraft:oak_log": 0.015625,
+  "minecraft:spruce_log": 0.015625,
+  "minecraft:birch_log": 0.015625,
+  "minecraft:jungle_log": 0.015625,
+  "minecraft:acacia_log": 0.015625,
+  "minecraft:dark_oak_log": 0.015625,
+  "minecraft:mangrove_log": 0.015625,
+  "minecraft:cherry_log": 0.015625,
+  "minecraft:pale_oak_log": 0.015625,
+  "minecraft:iron_ingot": 0.125,
+  "minecraft:gold_ingot": 0.25,
+  "minecraft:diamond": 5,
+  "minecraft:emerald": 2,
+  "minecraft:netherite_ingot": 25,
+  "minecraft:nether_star": 100,
+  "minecraft:dragon_egg": 250
+ }
+}

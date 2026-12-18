@@ -1,0 +1,58 @@
+{
+ "schema": 1,
+ "effects": [
+  {
+   "id": "strength",
+   "maxLevel": 3
+  },
+  {
+   "id": "speed",
+   "maxLevel": 3
+  },
+  {
+   "id": "resistance",
+   "maxLevel": 3
+  },
+  {
+   "id": "regeneration",
+   "maxLevel": 2
+  },
+  {
+   "id": "fire_resistance",
+   "maxLevel": 1
+  },
+  {
+   "id": "water_breathing",
+   "maxLevel": 1
+  },
+  {
+   "id": "night_vision",
+   "maxLevel": 1
+  },
+  {
+   "id": "invisibility",
+   "maxLevel": 1
+  },
+  {
+   "id": "jump_boost",
+   "maxLevel": 3
+  },
+  {
+   "id": "slow_falling",
+   "maxLevel": 1
+  },
+  {
+   "id": "haste",
+   "maxLevel": 3
+  },
+  {
+   "id": "absorption",
+   "maxLevel": 4
+  },
+  {
+   "id": "luck",
+   "maxLevel": 3
+  }
+ ],
+ "unlockCostCores": 2
+}

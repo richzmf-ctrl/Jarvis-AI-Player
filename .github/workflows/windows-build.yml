@@ -1,0 +1,68 @@
+name: Windows build
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    name: Unit tests + in-game GameTests (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Unit tests (engines, launcher)
+        run: ./gradlew :engines:test :launcher-windows:test --stacktrace
+      - name: GameTests on a real Minecraft 26.4 server
+        run: ./gradlew :marvel-runtime:runGametest --stacktrace
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-reports
+          path: |
+            engines/build/test-results/
+            launcher-windows/build/test-results/
+            marvel-runtime/build/gametest-report.xml
+
+  windows:
+    name: Build Windows installer and portable package
+    runs-on: windows-latest
+    needs: test
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build runtime jar and launcher
+        run: ./gradlew build :launcher-windows:stageApp -x test --stacktrace
+      - name: Install NSIS
+        run: |
+          if ! command -v makensis >/dev/null && [ ! -f "/c/Program Files (x86)/NSIS/makensis.exe" ]; then choco install nsis -y --no-progress; fi
+      - name: Package (bundled Java runtime, Setup.exe, portable zip, checksums)
+        env:
+          BUNDLE_JRE: '1'
+        run: |
+          export MAKENSIS="$(command -v makensis || echo '/c/Program Files (x86)/NSIS/makensis.exe')"
+          ./scripts/package-windows.sh
+      - name: Smoke-test the packaged launcher
+        run: launcher-windows/build/app-image/runtime/bin/java.exe -jar launcher-windows/build/app-image/app/marvel-ai-launcher.jar --self-test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Minecraft-Marvel-AI-Windows-x64
+          path: dist/
+          if-no-files-found: error
+      - name: Publish GitHub release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          body_path: CHANGELOG.md

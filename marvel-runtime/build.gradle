@@ -1,0 +1,42 @@
+plugins { id 'net.fabricmc.fabric-loom' version "${loom_version}" }
+base { archivesName = 'ZMF-Marvel-Runtime' }
+loom {
+	splitEnvironmentSourceSets()
+	mods { "zmf_marvel" { sourceSet sourceSets.main; sourceSet sourceSets.client } }
+}
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	implementation project(':engines')
+	include project(':engines')
+}
+processResources {
+	def v = project.version
+	inputs.property "version", v
+	filesMatching("fabric.mod.json") { expand "version": v }
+}
+tasks.withType(JavaCompile).configureEach { it.options.release = 25; it.options.encoding = 'UTF-8' }
+java { sourceCompatibility = JavaVersion.VERSION_25; targetCompatibility = JavaVersion.VERSION_25 }
+jar { from(rootProject.file('LICENSE')) }
+
+// ---- In-game GameTests: ./gradlew :marvel-runtime:runGametest (boots a real dedicated server, runs, exits)
+sourceSets {
+	gametest {
+		compileClasspath += main.compileClasspath + main.output
+		runtimeClasspath += main.runtimeClasspath + main.output
+	}
+}
+loom {
+	mods { "zmf_marvel_gametest" { sourceSet sourceSets.gametest } }
+	runs {
+		gametest {
+			server()
+			name "Game Test"
+			source sourceSets.gametest
+			vmArg "-Dfabric-api.gametest"
+			vmArg "-Dfabric-api.gametest.report-file=${project.layout.buildDirectory.file('gametest-report.xml').get().asFile}"
+			runDir "build/gametest"
+		}
+	}
+}

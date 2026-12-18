@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "zmf_marvel_gametest",
+  "version": "0.1.1",
+  "name": "ZMF Marvel Runtime GameTests",
+  "environment": "*",
+  "entrypoints": { "fabric-gametest": ["com.zmftechnologies.marvelai.gametest.MarvelGameTests"] },
+  "depends": { "zmf_marvel": "*", "fabric-gametest-api-v1": "*" }
+}

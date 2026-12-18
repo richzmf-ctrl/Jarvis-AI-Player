@@ -1,0 +1,17 @@
+plugins { id 'java-library' }
+repositories { mavenCentral() }
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+tasks.withType(JavaCompile).configureEach { options.release = 21; options.encoding = 'UTF-8' }
+dependencies {
+	api 'com.google.code.gson:gson:2.11.0'
+	testImplementation platform('org.junit:junit-bom:5.11.4')
+	testImplementation 'org.junit.jupiter:junit-jupiter'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+test { useJUnitPlatform() }
+tasks.register('stagePresets', Copy) {
+	from rootProject.file('presets')
+	into layout.buildDirectory.dir('generated-presets/data/zmf_marvel/presets')
+}
+sourceSets.main.resources.srcDir(layout.buildDirectory.dir('generated-presets'))
+processResources.dependsOn stagePresets

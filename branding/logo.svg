@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" width="1600" height="560">
+  <!-- Minecraft: Marvel AI wordmark — original artwork in a brushed-metal boxed style. -->
+  <defs>
+    <linearGradient id="brushed" x1="0" y1="0" x2="1" y2="0.3">
+      <stop offset="0" stop-color="#7d868a"/>
+      <stop offset="0.18" stop-color="#e9edee"/>
+      <stop offset="0.35" stop-color="#a6aeb2"/>
+      <stop offset="0.55" stop-color="#f6f8f9"/>
+      <stop offset="0.75" stop-color="#9aa3a7"/>
+      <stop offset="1" stop-color="#d7dcde"/>
+    </linearGradient>
+    <linearGradient id="steelText" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.48" stop-color="#b8c0c4"/>
+      <stop offset="0.52" stop-color="#e2e6e8"/>
+      <stop offset="1" stop-color="#7a8489"/>
+    </linearGradient>
+    <filter id="g" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <rect width="1600" height="560" fill="#000"/>
+  <image href="emblem.svg" x="40" y="40" width="480" height="480"/>
+  <!-- MARVEL: dark letters on a brushed-steel box -->
+  <rect x="560" y="150" width="620" height="230" fill="url(#brushed)" stroke="#2a2f31" stroke-width="4"/>
+  <text x="870" y="345" text-anchor="middle" font-family="Oswald, 'Bebas Neue', 'League Gothic', Impact, 'Arial Narrow', sans-serif" font-weight="700"
+        font-size="240" fill="#0b0b0b" textLength="580" lengthAdjust="spacingAndGlyphs">MARVEL</text>
+  <!-- AI: steel letters between rules, emerald glow -->
+  <rect x="1210" y="150" width="340" height="14" fill="url(#steelText)"/>
+  <rect x="1210" y="366" width="340" height="14" fill="url(#steelText)"/>
+  <text x="1380" y="345" text-anchor="middle" font-family="Oswald, 'Bebas Neue', 'League Gothic', Impact, 'Arial Narrow', sans-serif" font-weight="700"
+        font-size="240" fill="#39ff6a" opacity="0.55" filter="url(#g)" textLength="300" lengthAdjust="spacingAndGlyphs">AI</text>
+  <text x="1380" y="345" text-anchor="middle" font-family="Oswald, 'Bebas Neue', 'League Gothic', Impact, 'Arial Narrow', sans-serif" font-weight="700"
+        font-size="240" fill="url(#steelText)" stroke="#1d2224" stroke-width="3" textLength="300" lengthAdjust="spacingAndGlyphs">AI</text>
+  <text x="1055" y="450" text-anchor="middle" font-family="'Arial Narrow', Arial, sans-serif" font-size="34" letter-spacing="14" fill="#8f9a9e">MINECRAFT · ZMF TECHNOLOGIES</text>
+</svg>

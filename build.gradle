@@ -1,0 +1,4 @@
+allprojects {
+	group = 'com.zmftechnologies.marvelai'
+	version = project.marvel_version
+}
