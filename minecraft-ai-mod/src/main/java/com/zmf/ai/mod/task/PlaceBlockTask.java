@@ -77,6 +77,9 @@ public final class PlaceBlockTask extends Task {
             return Status.RUNNING;
         }
         a.input.clearMovement();
+        // The only supporting face is above eye level (e.g. the top of a wall we stand beside):
+        // jump, and place at the top of the jump when the face comes into view.
+        if (!bestVisible && Vec3.atLowerCornerOf(against).y + 1.0 > eye.y - 0.2 && a.player().onGround()) a.input.jump(true);
         Vec3 aim = Vec3.atCenterOf(against).add(Vec3.atLowerCornerOf(face.getUnitVec3i()).scale(0.5));
         boolean aimed = a.input.lookAt(aim, 40f);
         if (settle > 0) { settle--; return Status.RUNNING; }
@@ -86,7 +89,7 @@ public final class PlaceBlockTask extends Task {
             a.player().swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
             settle = 4;
             if (++attempts > 5) return fail("placement was rejected");
-        } else if (++aimTicks > 40) {
+        } else if (++aimTicks > (bestVisible ? 40 : 80)) {
             if (repositioned) return fail("could not aim at a face to place against");
             // Something is in the way of the crosshair: step closer once and try again.
             repositioned = true; aimTicks = 0;
