@@ -29,6 +29,8 @@ public final class NavigateTask extends Task {
     private int pillarPhase;
     private int digTicks;
     boolean done;
+    private double bestH = Double.MAX_VALUE;
+    private int sinceProgress;
     private int idleTicks;
     private Vec3 idlePos;
     private final int maxReplans;
@@ -41,6 +43,11 @@ public final class NavigateTask extends Task {
     @Override
     protected Status run(Agent a) {
         Pos feet = a.feet();
+        // Progress watchdog: give up if we have not got any closer for 30 s (e.g. bobbing under
+        // an unreachable block), so the caller can choose another target.
+        double h = goal.heuristic(feet);
+        if (h < bestH - 0.5) { bestH = h; sinceProgress = 0; }
+        else if (++sinceProgress > 20 * 30) return fail("no progress towards " + label + " for 30 s");
         if (goal.reached(feet) && a.player().onGround() || goal.reached(feet) && a.player().isInWater()) { a.input.clearMovement(); return Status.SUCCESS; }
         if (path == null || index >= path.size()) {
             if (replans++ > maxReplans) return fail("could not reach " + label + " after " + maxReplans + " attempts");

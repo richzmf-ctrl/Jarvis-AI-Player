@@ -209,28 +209,6 @@ jobs:
           find dl -type f \( -name '*.ipa' -o -name '*.tipa' -o -name '*.jar' -o -name '*.zip' -o -name 'TEST-REPORT.md' \) -exec cp {} rel/ \;
           for f in CHANGELOG.md docs/INSTALLATION.md docs/COMPATIBILITY.md LICENSES.md; do [ -f "$f" ] && cp "$f" rel/ || true; done
           ls -la rel
-      - name: Restore the pre-existing JARVIS v0.1.0 release (one-time fix)
-        # An earlier run of this workflow published into the existing "v0.1.0" release, which
-        # belongs to the separate J.A.R.V.I.S. app. Put its original notes back (verbatim from
-        # the commit that created it) and remove only the files this workflow added to it.
-        env:
-          GH_TOKEN: ${{ github.token }}
-          JARVIS_COMMIT: e2701c4e7d594bb5348b70f3951171873f7f5970
-        run: |
-          TITLE=$(gh release view v0.1.0 --json name --jq .name 2>/dev/null || true)
-          case "$TITLE" in
-            J.A.R.V.I.S.*)
-              git fetch --depth=1 origin "$JARVIS_COMMIT"
-              git show "$JARVIS_COMMIT:docs/RELEASE_NOTES.md" > jarvis-notes.md
-              gh release edit v0.1.0 --notes-file jarvis-notes.md
-              for n in Minecraft-Avengers-AI-V${APP_VERSION}.ipa Minecraft-Avengers-AI-V${APP_VERSION}-TrollStore.tipa \
-                       ZMF-LivingPlayer-AI-V${APP_VERSION}.jar Avengers-Presets-V${APP_VERSION}.zip \
-                       TEST-REPORT.md CHANGELOG.md INSTALLATION.md COMPATIBILITY.md LICENSES.md; do
-                gh release delete-asset v0.1.0 "$n" --yes 2>/dev/null && echo "removed $n from the JARVIS release" || true
-              done ;;
-            *) echo "No JARVIS release to restore." ;;
-          esac
-
       - name: Create or update the Marvel AI release
         env:
           GH_TOKEN: ${{ github.token }}

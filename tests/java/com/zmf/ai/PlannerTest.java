@@ -112,6 +112,16 @@ class PlannerTest {
         assertTrue(end.get("minecraft:iron_pickaxe") >= 1);
     }
 
+    @Test @DisplayName("Replacing a broken pickaxe while carrying cobblestone makes a stone one, not wood")
+    void prefersStoneToolWhenCheap() {
+        Map<String, Integer> inv = Map.of("minecraft:cobblestone", 20, "minecraft:stick", 4, "minecraft:spruce_planks", 4);
+        Plan p = new ObtainPlanner(kb).planObtain(inv, Set.of(ObtainPlanner.CRAFTING_TABLE), "minecraft:cobblestone", 40);
+        System.out.println(p);
+        assertTrue(p.feasible, p.toString());
+        assertTrue(p.steps.stream().anyMatch(s -> s.type == StepType.CRAFT && s.item.equals("minecraft:stone_pickaxe")), p.toString());
+        assertTrue(p.steps.stream().noneMatch(s -> s.type == StepType.CRAFT && s.item.equals("minecraft:wooden_pickaxe")), p.toString());
+    }
+
     @Test @DisplayName("Existing inventory is reused instead of re-gathering")
     void usesInventory() {
         Map<String, Integer> inv = Map.of("minecraft:iron_ingot", 3, "minecraft:stick", 2, "minecraft:crafting_table", 1);

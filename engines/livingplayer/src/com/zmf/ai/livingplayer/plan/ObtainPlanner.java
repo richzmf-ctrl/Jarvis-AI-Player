@@ -206,7 +206,23 @@ public final class ObtainPlanner {
                     && (kind.equals("shears") || ToolTiers.tierOf(e.getKey()) >= tier)) return true;
         }
         String tool = ToolTiers.cheapest(kind, Math.max(1, tier));
-        return obtain(s, tool, 1, stack, depth + 1);
+        if (kind.equals("shears")) return obtain(s, tool, 1, stack, depth + 1);
+        // Price the next tier up as well: if it is barely more work from what we hold (e.g. a
+        // stone pickaxe while carrying cobblestone), the longer-lasting tool is the better plan.
+        State base = s.copy();
+        if (!obtain(base, tool, 1, stack, depth + 1)) return obtain(s, tool, 1, stack, depth + 1);
+        State chosen = base;
+        String better = ToolTiers.cheapest(kind, Math.max(1, tier) + 1);
+        if (!better.equals(tool) && Math.max(1, tier) + 1 <= 2) {
+            State up = s.copy();
+            if (obtain(up, better, 1, stack, depth + 1) && up.cost - s.cost <= (base.cost - s.cost) + 3) chosen = up;
+        }
+        s.inv.clear(); s.inv.putAll(chosen.inv);
+        s.stations.clear(); s.stations.addAll(chosen.stations);
+        s.steps.clear(); s.steps.addAll(chosen.steps);
+        s.missing.clear(); s.missing.addAll(chosen.missing);
+        s.cost = chosen.cost;
+        return true;
     }
 
     private boolean ensureStation(State s, String station, Deque<String> stack, int depth) {
