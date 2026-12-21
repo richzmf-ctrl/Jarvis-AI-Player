@@ -1,0 +1,42 @@
+name: ZMFDirector
+options:
+  bundleIdPrefix: com.zmftechnologies
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  ZMFDirector:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    scheme: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zmftechnologies.director
+        PRODUCT_NAME: ZMFDirector
+        MARKETING_VERSION: "0.4.0"
+        CURRENT_PROJECT_VERSION: "2"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_VERSION: "5.0"
+        ENABLE_PREVIEWS: NO
+    info:
+      path: Sources/Info.plist
+      properties:
+        CFBundleDisplayName: ZMF Director
+        CFBundleShortVersionString: "0.4.0"
+        CFBundleVersion: "2"
+        UILaunchScreen:
+          UIColorName: ""
+        UIRequiresFullScreen: false
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        CFBundleURLTypes:
+          - CFBundleURLName: com.zmftechnologies.director.pair
+            CFBundleURLSchemes: [zmfdirector]
+        LSApplicationQueriesSchemes: [capcut]
+        NSPhotoLibraryAddUsageDescription: ZMF Director saves your PC recordings and camera feeds to Photos so you can edit them in CapCut.
+        NSLocalNetworkUsageDescription: ZMF Director connects to Minecraft and ZMF Companion on your own PC.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true

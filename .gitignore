@@ -1,0 +1,10 @@
+dist/
+ios/build/
+ios/Payload/
+ios/*.ipa
+ios/*.xcodeproj
+ios/Sources/Info.plist
+companion/companion.json
+companion/ZMF-Companion.exe
+companion/ffmpeg.exe
+.DS_Store
