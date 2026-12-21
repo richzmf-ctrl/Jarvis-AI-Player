@@ -3,37 +3,32 @@ package main
 import (
 	"crypto/subtle"
 	"encoding/json"
-	"fmt"
 	"html/template"
+	"log"
 	"net"
 	"net/http"
 	"net/url"
 	"os"
 	"strconv"
 	"strings"
+	"time"
 
 	qrcode "github.com/skip2/go-qrcode"
 )
 
 type Server struct {
-	cfg *Config
-	rec *Recorder
+	cfg  *Config
+	live *Live
 }
 
 func (s *Server) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/ping", s.ping)
-	mux.HandleFunc("GET /api/rec/status", s.auth(s.status))
-	mux.HandleFunc("POST /api/rec/start", s.auth(s.start))
-	mux.HandleFunc("POST /api/rec/stop", s.auth(s.stop))
-	mux.HandleFunc("GET /api/rec/list", s.auth(s.list))
-	mux.HandleFunc("GET /api/rec/file", s.auth(s.file))
-	mux.HandleFunc("GET /api/rec/thumb", s.auth(s.thumb))
-	mux.HandleFunc("POST /api/rec/delete", s.auth(s.delete))
-	mux.HandleFunc("POST /api/rec/rename", s.auth(s.rename))
-	mux.HandleFunc("GET /api/rec/snapshot", s.auth(s.snapshot))
-	mux.HandleFunc("GET /api/rec/devices", s.auth(s.devices))
-	mux.HandleFunc("POST /api/rec/settings", s.auth(s.settings))
+	mux.HandleFunc("GET /api/live/status", s.auth(s.status))
+	mux.HandleFunc("GET /api/live/stream", s.auth(s.stream))
+	mux.HandleFunc("GET /api/live/snapshot", s.auth(s.snapshot))
+	mux.HandleFunc("GET /api/live/devices", s.auth(s.devices))
+	mux.HandleFunc("POST /api/live/settings", s.auth(s.settings))
 	mux.HandleFunc("GET /pair", s.localOnly(s.pairPage))
 	mux.HandleFunc("GET /pair.png", s.localOnly(s.pairPNG))
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, "/pair", http.StatusFound) })
@@ -85,86 +80,33 @@ func (s *Server) ping(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) status(w http.ResponseWriter, r *http.Request) {
-	st := s.rec.Status()
+	st := s.live.Status()
 	name, _ := os.Hostname()
 	st["name"] = name
 	st["version"] = version
-	_, dev := s.rec.AudioSetting()
-	st["audioDevice"] = dev
 	writeJSON(w, st)
 }
 
-func (s *Server) start(w http.ResponseWriter, r *http.Request) {
-	var o StartOptions
-	_ = json.NewDecoder(r.Body).Decode(&o)
-	if _, err := s.rec.Start(o); err != nil {
-		writeErr(w, http.StatusInternalServerError, err)
-		return
+func (s *Server) stream(w http.ResponseWriter, r *http.Request) {
+	fl, _ := w.(http.Flusher)
+	flush := func() {
+		if fl != nil {
+			fl.Flush()
+		}
 	}
-	s.status(w, r)
-}
-
-func (s *Server) stop(w http.ResponseWriter, r *http.Request) {
-	if _, err := s.rec.Stop(); err != nil {
-		writeErr(w, http.StatusInternalServerError, err)
-		return
+	// a live stream has no end, so lift the write deadline for this request
+	_ = http.NewResponseController(w).SetWriteDeadline(time.Time{})
+	w.Header().Set("Content-Type", "application/x-zmf-live")
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("X-Accel-Buffering", "no")
+	o := StreamOptions{Preset: r.URL.Query().Get("preset"), Audio: r.URL.Query().Get("audio") == "1"}
+	if err := s.live.Stream(r.Context(), w, flush, o); err != nil {
+		log.Printf("Live stream: %v", err)
 	}
-	s.status(w, r)
-}
-
-func (s *Server) list(w http.ResponseWriter, r *http.Request) { writeJSON(w, s.rec.List()) }
-
-func (s *Server) file(w http.ResponseWriter, r *http.Request) {
-	id := r.URL.Query().Get("id")
-	p, ok := s.rec.Path(id, ".mp4")
-	if !ok {
-		http.NotFound(w, r)
-		return
-	}
-	f, err := os.Open(p)
-	if err != nil {
-		http.NotFound(w, r)
-		return
-	}
-	defer f.Close()
-	fi, _ := f.Stat()
-	w.Header().Set("Content-Type", "video/mp4")
-	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="ZMF %s.mp4"`, id))
-	http.ServeContent(w, r, id+".mp4", fi.ModTime(), f) // supports Range, so downloads can resume and video can stream
-}
-
-func (s *Server) thumb(w http.ResponseWriter, r *http.Request) {
-	p, ok := s.rec.Path(r.URL.Query().Get("id"), ".jpg")
-	if !ok {
-		http.NotFound(w, r)
-		return
-	}
-	w.Header().Set("Cache-Control", "max-age=86400")
-	http.ServeFile(w, r, p)
-}
-
-func (s *Server) delete(w http.ResponseWriter, r *http.Request) {
-	var b struct{ ID string }
-	_ = json.NewDecoder(r.Body).Decode(&b)
-	if err := s.rec.Delete(b.ID); err != nil {
-		writeErr(w, http.StatusBadRequest, err)
-		return
-	}
-	writeJSON(w, s.rec.List())
-}
-
-func (s *Server) rename(w http.ResponseWriter, r *http.Request) {
-	var b struct{ ID, Name string }
-	_ = json.NewDecoder(r.Body).Decode(&b)
-	if err := s.rec.Rename(b.ID, b.Name); err != nil {
-		writeErr(w, http.StatusBadRequest, err)
-		return
-	}
-	writeJSON(w, s.rec.List())
 }
 
 func (s *Server) snapshot(w http.ResponseWriter, r *http.Request) {
-	img, err := s.rec.Snapshot()
+	img, err := s.live.Snapshot()
 	if err != nil {
 		writeErr(w, http.StatusInternalServerError, err)
 		return
@@ -175,8 +117,8 @@ func (s *Server) snapshot(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) devices(w http.ResponseWriter, r *http.Request) {
-	on, dev := s.rec.AudioSetting()
-	writeJSON(w, map[string]any{"devices": s.rec.AudioDevices(), "selected": dev, "audio": on})
+	st := s.live.Status()
+	writeJSON(w, map[string]any{"devices": s.live.AudioDevices(), "selected": st["audioDevice"]})
 }
 
 func (s *Server) settings(w http.ResponseWriter, r *http.Request) {
@@ -185,7 +127,7 @@ func (s *Server) settings(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, err)
 		return
 	}
-	if err := s.rec.UpdateSettings(b); err != nil {
+	if err := s.live.UpdateSettings(b); err != nil {
 		writeErr(w, http.StatusBadRequest, err)
 		return
 	}
@@ -248,7 +190,7 @@ Install Tailscale from tailscale.com, sign in, then reload this page.</div>{{end
 <div class="box"><ol>
 <li>Install <b>Tailscale</b> on this PC and your iPhone, and sign in to the same account on both.</li>
 <li>Keep Tailscale on in the iPhone's Tailscale app (it stays on in the background).</li>
-<li>Leave this window open. Recordings go to <code style="font-size:14px">{{.Dir}}</code></li>
+<li>Leave this window open. Your iPhone records the video and saves it to Photos. Nothing is stored on this PC.</li>
 </ol></div>
 </main></body></html>`))
 
@@ -262,6 +204,6 @@ func (s *Server) pairPage(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	_ = pairTmpl.Execute(w, map[string]any{
-		"Host": host, "Port": s.cfg.Port, "Key": s.cfg.Key, "TSName": ts.DNSName, "TSRunning": ts.Running, "Dir": s.cfg.RecordingsDir,
+		"Host": host, "Port": s.cfg.Port, "Key": s.cfg.Key, "TSName": ts.DNSName, "TSRunning": ts.Running,
 	})
 }

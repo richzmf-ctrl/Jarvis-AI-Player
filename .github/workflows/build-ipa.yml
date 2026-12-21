@@ -26,20 +26,20 @@ jobs:
         run: |
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/ZMFDirector.app Payload/
-          zip -qry ZMF-Director-0.4.0.ipa Payload
+          zip -qry ZMF-Director-0.4.1.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
           name: ZMF-Director-IPA
-          path: ios/ZMF-Director-0.4.0.ipa
+          path: ios/ZMF-Director-0.4.1.ipa
       - name: Publish IPA as a GitHub Release (direct download link)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG=director-v0.4.0
+          TAG=director-v0.4.1
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" ios/ZMF-Director-0.4.0.ipa --clobber
+            gh release upload "$TAG" ios/ZMF-Director-0.4.1.ipa --clobber
           else
-            gh release create "$TAG" ios/ZMF-Director-0.4.0.ipa --target "$GITHUB_SHA" \
-              --title "ZMF Director 0.4.0 (iPhone IPA)" \
-              --notes "Sideload ZMF-Director-0.4.0.ipa with Signulous. Includes the PC Recorder (record your PC over Tailscale, save to Photos, open CapCut)."
+            gh release create "$TAG" ios/ZMF-Director-0.4.1.ipa --target "$GITHUB_SHA" \
+              --title "ZMF Director 0.4.1 (iPhone IPA)" \
+              --notes "Sideload ZMF-Director-0.4.1.ipa with Signulous. The iPhone records: live PC screen and sound over Tailscale (via ZMF Companion) or Minecraft cameras, encoded on the phone, saved to Photos, then open CapCut. Includes Autopilot."
           fi

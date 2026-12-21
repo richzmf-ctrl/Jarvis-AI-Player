@@ -3,6 +3,8 @@ on:
   push:
     paths: ["companion/**", ".github/workflows/build-companion.yml"]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -30,3 +32,16 @@ jobs:
         with:
           name: ZMF-Companion-Windows
           path: dist/ZMF-Companion
+      - name: Publish as a GitHub Release (direct download link)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist && zip -qr ../ZMF-Companion-Windows.zip ZMF-Companion && cd ..
+          TAG=companion-v0.4.1
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" ZMF-Companion-Windows.zip --clobber
+          else
+            gh release create "$TAG" ZMF-Companion-Windows.zip --target "$GITHUB_SHA" \
+              --title "ZMF Companion 0.4.1 (Windows)" \
+              --notes "Unzip and run ZMF-Companion.exe. It streams your PC screen and sound to ZMF Director, and your iPhone does the recording."
+          fi

@@ -13,6 +13,7 @@ struct GlobeView: View {
     @State private var diving: DSubject?
     @State private var showList = true
     @State private var spin = true
+    @State private var showAutopilot = false
 
     private var subjects: [DSubject] { client.state?.subjects ?? [] }
 
@@ -37,6 +38,7 @@ struct GlobeView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
+        .sheet(isPresented: $showAutopilot) { AutopilotView().environmentObject(client) }
         .task { await poll() }
         .task { await idleSpin() }
     }
@@ -56,6 +58,8 @@ struct GlobeView: View {
             .disabled(subjects.isEmpty)
             Button(action: onRecorder) { Image(systemName: "record.circle").font(.title3) }
                 .padding(.leading, 12)
+            Button { showAutopilot = true } label: { Image(systemName: "steeringwheel").font(.title3) }
+                .padding(.leading, 12)
             Button(action: onSettings) { Image(systemName: "gearshape.fill").font(.title3) }
                 .padding(.leading, 12)
         }
@@ -73,7 +77,7 @@ struct GlobeView: View {
                                 Circle().fill(s.player ? Color.white : s.tint).frame(width: 8, height: 8)
                                 Text(s.name).font(.subheadline.bold()).lineLimit(1)
                             }
-                            Text(s.player ? "You" : (s.stasis ? "In stasis" : "\(s.feeling.isEmpty ? "Calm" : s.feeling) · \(s.behavior)"))
+                            Text(s.player ? (s.behavior == "autopilot" ? "You · Autopilot" : "You") : (s.stasis ? "In stasis" : "\(s.feeling.isEmpty ? "Calm" : s.feeling) · \((s.activity ?? "").isEmpty ? s.behavior : s.activity!)"))
                                 .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                         }
                         .padding(.horizontal, 12).padding(.vertical, 9)
@@ -99,7 +103,8 @@ struct GlobeView: View {
 
     private var placeholder: DSubject {
         DSubject(id: "", uuid: "", name: "", player: true, x: 0, y: 0, z: 0, dim: "", lat: 0, lon: 0,
-                 feeling: "", feelingColor: "", behavior: "", stasis: false, color: "white")
+                 feeling: "", feelingColor: "", behavior: "", stasis: false, color: "white",
+                 activity: nil, realBody: nil, hotbar: nil)
     }
 
     private func dive(to s: DSubject) {

@@ -13,8 +13,8 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.zmftechnologies.director
         PRODUCT_NAME: ZMFDirector
-        MARKETING_VERSION: "0.4.0"
-        CURRENT_PROJECT_VERSION: "2"
+        MARKETING_VERSION: "0.4.1"
+        CURRENT_PROJECT_VERSION: "3"
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_VERSION: "5.0"
         ENABLE_PREVIEWS: NO
@@ -22,8 +22,8 @@ targets:
       path: Sources/Info.plist
       properties:
         CFBundleDisplayName: ZMF Director
-        CFBundleShortVersionString: "0.4.0"
-        CFBundleVersion: "2"
+        CFBundleShortVersionString: "0.4.1"
+        CFBundleVersion: "3"
         UILaunchScreen:
           UIColorName: ""
         UIRequiresFullScreen: false
@@ -36,6 +36,9 @@ targets:
           - CFBundleURLName: com.zmftechnologies.director.pair
             CFBundleURLSchemes: [zmfdirector]
         LSApplicationQueriesSchemes: [capcut]
+        NSMicrophoneUsageDescription: ZMF Director can record your voice over the video for commentary.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
         NSPhotoLibraryAddUsageDescription: ZMF Director saves your PC recordings and camera feeds to Photos so you can edit them in CapCut.
         NSLocalNetworkUsageDescription: ZMF Director connects to Minecraft and ZMF Companion on your own PC.
         NSAppTransportSecurity:

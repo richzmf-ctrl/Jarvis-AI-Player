@@ -71,7 +71,7 @@ struct ConnectView: View {
                         Task { await openRecorder() }
                     } label: {
                         HStack {
-                            Label(testingRecorder ? "Checking…" : "Open PC Recorder", systemImage: "record.circle")
+                            Label(testingRecorder ? "Checking…" : "Record my PC", systemImage: "record.circle")
                             Spacer()
                             if testingRecorder { ProgressView() }
                         }
@@ -81,9 +81,9 @@ struct ConnectView: View {
                         Text(recMessage).font(.footnote).foregroundStyle(.orange)
                     }
                 } header: {
-                    Text("PC Recorder (ZMF Companion)")
+                    Text("Record your PC (ZMF Companion)")
                 } footer: {
-                    Text("Records your PC's screen in full quality when you tap Record here, then saves the video to Photos for CapCut. Works with any game, not just Minecraft.")
+                    Text("ZMF Companion streams your PC's screen and sound live. This iPhone does the recording and saves the video to Photos for CapCut. Works with any game, not just Minecraft.")
                 }
 
                 Section("Use it from anywhere") {

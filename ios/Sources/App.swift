@@ -21,6 +21,7 @@ enum Route: Hashable {
     case camera(String)
     case builds(String)
     case studio
+    case liveCamera(String, String)
 }
 
 struct RootView: View {
@@ -63,6 +64,7 @@ struct RootView: View {
                             case .camera(let id): CameraView(cameraId: id, path: $path)
                             case .builds(let subject): BuildsView(subjectId: subject)
                             case .studio: StudioView()
+                            case .liveCamera(let id, let label): StudioView(source: .camera(id: id, label: label))
                             }
                         }
                 }

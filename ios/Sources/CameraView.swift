@@ -26,9 +26,19 @@ struct CameraView: View {
             if let s = subject, !s.player {
                 HStack {
                     Circle().fill(Color.minecraft(s.feelingColor)).frame(width: 10, height: 10)
-                    Text(s.stasis ? "In stasis" : "\(s.feeling.isEmpty ? "Calm" : s.feeling) · \(s.behavior)")
+                    Text(s.stasis ? "In stasis" : "\(s.feeling.isEmpty ? "Calm" : s.feeling) · \((s.activity ?? "").isEmpty ? s.behavior : s.activity!)")
                         .font(.subheadline)
                     Spacer()
+                    if s.realBody == true {
+                        Menu {
+                            ForEach(["Get diamonds", "Get iron", "Mine stone", "Gather wood", "Explore", "Stay here"], id: \.self) { g in
+                                Button(g) { Task { await client.assign(subject: s.id, goal: g) } }
+                            }
+                            if let me = client.state?.subjects.first(where: { $0.player }) {
+                                Button("Follow \(me.name)") { Task { await client.assign(subject: s.id, goal: "follow \(me.name)") } }
+                            }
+                        } label: { Label("Give a goal", systemImage: "flag.checkered") }
+                    }
                 }
             }
 
@@ -40,7 +50,14 @@ struct CameraView: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                Button { showRecord = true } label: {
+                Menu {
+                    Button { path.append(.liveCamera(cameraId, cam?.label ?? "Camera")) } label: {
+                        Label("Record live on iPhone", systemImage: "iphone")
+                    }
+                    Button { showRecord = true } label: {
+                        Label("Clip from earlier", systemImage: "clock.arrow.circlepath")
+                    }
+                } label: {
                     Label("Record", systemImage: "record.circle").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)

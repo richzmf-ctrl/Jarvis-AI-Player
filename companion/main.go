@@ -1,5 +1,5 @@
-// ZMF Companion: a small PC program that records your screen when you tap Record in the
-// ZMF Director iPhone app, then hands the MP4 to the phone so it lands in Photos (and CapCut).
+// ZMF Companion: a small PC program that streams your screen and sound live to the
+// ZMF Director iPhone app. The iPhone does the recording and saves it to Photos (for CapCut).
 package main
 
 import (
@@ -15,7 +15,7 @@ import (
 	qrcode "github.com/skip2/go-qrcode"
 )
 
-const version = "0.4.0"
+const version = "0.4.1"
 
 func main() {
 	log.SetFlags(log.Ltime)
@@ -25,20 +25,18 @@ func main() {
 	}
 	firstRun := keySource != "companion.json"
 
-	rec := NewRecorder(&cfg)
-	srv := &Server{cfg: &cfg, rec: rec}
+	live := NewLive(&cfg)
+	srv := &Server{cfg: &cfg, live: live}
 	httpSrv := &http.Server{Addr: fmt.Sprintf(":%d", cfg.Port), Handler: srv.routes(), ReadHeaderTimeout: 10 * time.Second}
 
 	fmt.Println()
 	fmt.Println("  ZMF COMPANION " + version)
-	fmt.Println("  Records this PC when you tap Record in ZMF Director on your iPhone.")
+	fmt.Println("  Streams this PC to ZMF Director on your iPhone. The iPhone does the recording.")
 	fmt.Println()
-	if !rec.Ready() {
+	if !live.Ready() {
 		fmt.Println("  ! ffmpeg wasn't found. Put ffmpeg.exe in the same folder as this program")
 		fmt.Println("    (the download from GitHub Actions already includes it), then restart.")
 		fmt.Println()
-	} else {
-		fmt.Printf("  Video encoder : %s\n", rec.encoder)
 	}
 	ts := tailscaleInfo()
 	if ts.Running {
@@ -52,7 +50,6 @@ func main() {
 	}
 	fmt.Printf("  Port          : %d\n", cfg.Port)
 	fmt.Printf("  Access key    : %s   (from %s)\n", cfg.Key, keySource)
-	fmt.Printf("  Recordings    : %s\n", cfg.RecordingsDir)
 	fmt.Println()
 	fmt.Println("  Scan this with your iPhone's Camera to set up the app:")
 	if q, err := qrcode.New(srv.pairURL(), qrcode.Low); err == nil {
@@ -75,12 +72,6 @@ func main() {
 	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
 	<-stop
 	log.Println("Closing…")
-	if id, _ := rec.Stop(); id != "" {
-		// give the MP4 conversion a moment to finish
-		for i := 0; i < 600 && len(rec.Status()["processing"].([]string)) > 0; i++ {
-			time.Sleep(100 * time.Millisecond)
-		}
-	}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 	_ = httpSrv.Shutdown(ctx)

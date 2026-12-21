@@ -1,8 +1,9 @@
-ZMF COMPANION 0.4.0
-Records your PC when you tap Record in ZMF Director on your iPhone. Works from anywhere through Tailscale.
+ZMF COMPANION 0.4.1
+Streams this PC's screen and sound live to ZMF Director on your iPhone. The iPhone does the recording
+and saves the video to Photos. This PC stores nothing. Works from anywhere through Tailscale.
 
 FIRST TIME
-1. Install Tailscale (tailscale.com/download) on this PC and on your iPhone. Sign in to the same account on both.
+1. Install Tailscale (tailscale.com/download) on this PC and your iPhone. Sign in to the same account on both.
 2. Double-click ZMF-Companion.exe.
    - If Windows SmartScreen appears: More info > Run anyway.
    - If Windows Firewall asks, allow it on Private networks (Tailscale counts as private).
@@ -11,21 +12,23 @@ FIRST TIME
 
 EVERY TIME
 - Keep ZMF-Companion.exe open (you can minimise it). Keep Tailscale on, on both devices.
-- In the app, open PC Recorder (the record button on the globe, or "Open PC Recorder" on Connect).
-- Tap the red button to record and tap again to stop. If "Save to Photos when I stop" is on,
-  the video lands in your iPhone's Photos by itself. Then tap Open CapCut. The clip is at the top of Recents.
+- In the app, tap the record button on the globe (or "Record my PC" on Connect). The PC appears live.
+- Tap the red button to record and tap again to stop. With "Save to Photos when I stop" on, the video
+  goes straight into Photos. Then tap Open CapCut. The clip is at the top of Recents.
+- Keep the app open while recording. If you leave the app, the recording stops and is saved.
+
+PICTURE
+Data saver 540p 15 fps (~4 Mbit/s, good on mobile data) · Standard 720p 24 fps (~10) · Sharp 1080p 30 fps (~25, Wi-Fi).
 
 GAME SOUND
-Windows doesn't let apps record speaker sound by default. Pick one:
+Windows doesn't let apps capture speaker sound by default. Pick one:
 - Turn on "Stereo Mix": Settings > System > Sound > More sound settings > Recording tab >
   right-click > Show Disabled Devices > Stereo Mix > Enable. ZMF Companion picks it up automatically.
-- Or install VB-CABLE (free) and choose it under "Sound from" in the app's Recording settings.
+- Or install VB-CABLE (free) and choose it under "PC sound settings" in the app.
+- Or choose "My mic" in the app to record your own voice instead.
 
 NOTES
-- Recordings are saved to Videos\ZMF Recordings on this PC and deleted after 14 days (keepDays in companion.json).
-- An NVIDIA, Intel or AMD video encoder is used automatically if your PC has one. Otherwise the CPU encodes the video.
-  On a slow PC choose "Light" quality in the app.
-- The PC won't go to sleep while recording. Don't lock the screen: Windows only records a black picture while it's locked.
-- If a game records as a black screen, switch it from exclusive Fullscreen to Windowed or Borderless.
-- Record one window instead of the whole screen: set "capture" in companion.json to "title=<exact window title>".
+- The PC won't sleep while the iPhone is watching. Don't lock the screen: Windows only sends a black picture while it's locked.
+- If a game shows as a black screen, switch it from exclusive Fullscreen to Windowed or Borderless.
+- Stream one window instead of the whole screen: set "capture" in companion.json to "title=<exact window title>".
 - companion.json sits next to the program. Delete it to get a new access key.

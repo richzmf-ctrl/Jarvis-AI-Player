@@ -3,58 +3,21 @@ import SwiftUI
 import UIKit
 import Photos
 
-// MARK: - Models (match ZMF Companion's /api/rec/*)
+// MARK: - Models (match ZMF Companion's /api/live/*)
 
-struct RStatus: Decodable {
-    let recording: Bool
+struct LStatus: Decodable {
     let ffmpeg: Bool
-    let encoder: String
-    let fps: Int
-    let quality: String
-    let audio: Bool
+    let os: String?
+    let preset: String
     let audioDevice: String?
-    let lastError: String
-    let lastId: String?
-    let id: String?
-    let processing: [String]
-    let elapsed: Double?
-    let startedAt: Double?
-    let bytes: Int64?
-    let recAudio: String?
+    let viewers: Int?
     let name: String?
     let version: String?
-    let os: String?
 }
 
-struct RRecording: Decodable, Identifiable, Hashable {
-    let id: String
-    let name: String?
-    let size: Int64
-    let duration: Double
-    let encoder: String?
-    let audio: String?
-    let ready: Bool
-    let error: String?
-
-    var date: Date? { RRecording.idFormat.date(from: id) }
-    var title: String {
-        if let name, !name.isEmpty { return name }
-        guard let date else { return id }
-        return date.formatted(date: .abbreviated, time: .shortened)
-    }
-
-    static let idFormat: DateFormatter = {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "yyyy-MM-dd_HH-mm-ss"
-        return f
-    }()
-}
-
-struct RDevices: Decodable {
+struct LDevices: Decodable {
     let devices: [String]
-    let selected: String
-    let audio: Bool
+    let selected: String?
 }
 
 enum RecorderError: LocalizedError {
@@ -62,7 +25,7 @@ enum RecorderError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .notConfigured: return "Add your PC's address and access key first."
-        case .badKey: return "The recorder's access key doesn't match. Scan the QR code shown by ZMF Companion on your PC."
+        case .badKey: return "The access key doesn't match. Scan the QR code shown by ZMF Companion on your PC."
         case .http(let c, let m): return m ?? "The PC answered with error \(c)."
         case .offline(let m): return "Can't reach ZMF Companion (\(m)). Is it open on your PC, and is Tailscale on for both devices?"
         case .noCompanion: return "Something answered on that port, but it isn't ZMF Companion."
@@ -72,7 +35,7 @@ enum RecorderError: LocalizedError {
 
 // MARK: - Client
 
-/// Talks to ZMF Companion on the PC: start/stop recording and fetch the finished MP4s.
+/// Talks to ZMF Companion on the PC, which streams the PC's screen and sound to this iPhone.
 @MainActor
 final class RecorderClient: ObservableObject {
     @AppStorage("host") var host: String = ""
@@ -80,9 +43,7 @@ final class RecorderClient: ObservableObject {
     @AppStorage("recPort") var port: Int = 8766
     @AppStorage("recKey") var recKey: String = ""
 
-    @Published var status: RStatus?
-    @Published var statusAt = Date()
-    @Published var recordings: [RRecording] = []
+    @Published var status: LStatus?
     @Published var lastError: String?
 
     private let session: URLSession = {
@@ -100,25 +61,28 @@ final class RecorderClient: ObservableObject {
 
     var configured: Bool { !host.trimmingCharacters(in: .whitespaces).isEmpty && effectiveKey.count >= 8 }
 
-    func url(_ path: String, _ query: [URLQueryItem] = [], withKey: Bool = false) -> URL? {
+    func url(_ path: String, _ query: [URLQueryItem] = []) -> URL? {
         var c = URLComponents()
         c.scheme = "http"
         c.host = host.trimmingCharacters(in: .whitespacesAndNewlines)
         c.port = port
         c.path = path
-        var q = query
-        if withKey { q.append(URLQueryItem(name: "key", value: effectiveKey)) }
-        if !q.isEmpty { c.queryItems = q }
+        if !query.isEmpty { c.queryItems = query }
         return c.url
     }
 
-    private func request(_ path: String, _ query: [URLQueryItem] = [], method: String = "GET",
-                         json: [String: Any]? = nil, timeout: TimeInterval? = nil) async throws -> Data {
-        guard configured, let u = url(path, query) else { throw RecorderError.notConfigured }
+    func authorized(_ path: String, _ query: [URLQueryItem] = []) -> URLRequest? {
+        guard configured, let u = url(path, query) else { return nil }
         var r = URLRequest(url: u)
+        r.setValue(effectiveKey, forHTTPHeaderField: "X-ZMF-Key")
+        return r
+    }
+
+    private func request(_ path: String, method: String = "GET", json: [String: Any]? = nil,
+                         timeout: TimeInterval? = nil) async throws -> Data {
+        guard var r = authorized(path) else { throw RecorderError.notConfigured }
         r.httpMethod = method
         if let timeout { r.timeoutInterval = timeout }
-        r.setValue(effectiveKey, forHTTPHeaderField: "X-ZMF-Key")
         if let json {
             r.httpBody = try? JSONSerialization.data(withJSONObject: json)
             r.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -140,23 +104,15 @@ final class RecorderClient: ObservableObject {
     }
 
     @discardableResult
-    func refresh() async -> RStatus? {
+    func refresh() async -> LStatus? {
         do {
-            let s = try JSONDecoder().decode(RStatus.self, from: try await request("/api/rec/status"))
+            let s = try JSONDecoder().decode(LStatus.self, from: try await request("/api/live/status"))
             status = s
-            statusAt = Date()
             lastError = nil
             return s
         } catch {
             lastError = error.localizedDescription
             return nil
-        }
-    }
-
-    func refreshList() async {
-        if let d = try? await request("/api/rec/list"),
-           let list = try? JSONDecoder().decode([RRecording].self, from: d) {
-            recordings = list
         }
     }
 
@@ -167,7 +123,7 @@ final class RecorderClient: ObservableObject {
             let (d, _) = try await session.data(from: u)
             let ping = try? JSONSerialization.jsonObject(with: d) as? [String: Any]
             guard ping?["app"] as? String == "zmf-companion" else { throw RecorderError.noCompanion }
-            _ = try await request("/api/rec/status")
+            _ = try await request("/api/live/status")
             return nil
         } catch let e as RecorderError {
             return e.localizedDescription
@@ -176,69 +132,15 @@ final class RecorderClient: ObservableObject {
         }
     }
 
-    private func applyStatus(_ d: Data) {
-        if let s = try? JSONDecoder().decode(RStatus.self, from: d) {
-            status = s
-            statusAt = Date()
-        }
-    }
-
-    func start(title: String) async {
-        do {
-            applyStatus(try await request("/api/rec/start", method: "POST", json: ["title": title], timeout: 20))
-            lastError = nil
-        } catch { lastError = error.localizedDescription }
-    }
-
-    func stop() async {
-        do {
-            applyStatus(try await request("/api/rec/stop", method: "POST", timeout: 30))
-            lastError = nil
-        } catch { lastError = error.localizedDescription }
-        await refreshList()
-    }
-
-    func delete(_ id: String) async {
-        do {
-            let d = try await request("/api/rec/delete", method: "POST", json: ["id": id])
-            if let list = try? JSONDecoder().decode([RRecording].self, from: d) { recordings = list }
-        } catch { lastError = error.localizedDescription }
-    }
-
-    func rename(_ id: String, to name: String) async {
-        if let d = try? await request("/api/rec/rename", method: "POST", json: ["id": id, "name": name]),
-           let list = try? JSONDecoder().decode([RRecording].self, from: d) { recordings = list }
-    }
-
     func updateSettings(_ s: [String: Any]) async {
         do {
-            applyStatus(try await request("/api/rec/settings", method: "POST", json: s))
+            status = try JSONDecoder().decode(LStatus.self, from: try await request("/api/live/settings", method: "POST", json: s))
         } catch { lastError = error.localizedDescription }
     }
 
-    func devices() async -> RDevices? {
-        guard let d = try? await request("/api/rec/devices", timeout: 15) else { return nil }
-        return try? JSONDecoder().decode(RDevices.self, from: d)
-    }
-
-    func snapshot() async -> UIImage? {
-        guard let d = try? await request("/api/rec/snapshot", timeout: 15) else { return nil }
-        return UIImage(data: d)
-    }
-
-    func thumbURL(_ id: String) -> URL? { url("/api/rec/thumb", [URLQueryItem(name: "id", value: id)], withKey: true) }
-    func fileURL(_ id: String) -> URL? { url("/api/rec/file", [URLQueryItem(name: "id", value: id)], withKey: true) }
-
-    /// Downloads a recording to a temporary file with progress.
-    func download(_ rec: RRecording, progress: @escaping @Sendable (Double) -> Void) async throws -> URL {
-        guard configured, let u = url("/api/rec/file", [URLQueryItem(name: "id", value: rec.id)]) else {
-            throw RecorderError.notConfigured
-        }
-        var r = URLRequest(url: u)
-        r.setValue(effectiveKey, forHTTPHeaderField: "X-ZMF-Key")
-        let safe = rec.title.replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: ".")
-        let dest = FileManager.default.temporaryDirectory.appendingPathComponent("ZMF \(safe).mp4")
-        return try await FileDownload.run(r, to: dest, progress: progress)
+    func devices() async -> LDevices? {
+        guard let d = try? await request("/api/live/devices", timeout: 15) else { return nil }
+        return try? JSONDecoder().decode(LDevices.self, from: d)
     }
 
     /// Handles zmfdirector://pair?host=…&rport=…&key=… from the QR code ZMF Companion shows.
@@ -259,72 +161,6 @@ final class RecorderClient: ObservableObject {
             }
         }
         return true
-    }
-}
-
-// MARK: - Downloading
-
-/// A download with progress, that keeps going for a while if you switch apps.
-final class FileDownload: NSObject, URLSessionDownloadDelegate, @unchecked Sendable {
-    private let dest: URL
-    private let progress: @Sendable (Double) -> Void
-    private var continuation: CheckedContinuation<URL, Error>?
-    private var finished = false
-
-    private init(dest: URL, progress: @escaping @Sendable (Double) -> Void) {
-        self.dest = dest
-        self.progress = progress
-    }
-
-    static func run(_ request: URLRequest, to dest: URL, progress: @escaping @Sendable (Double) -> Void) async throws -> URL {
-        let d = FileDownload(dest: dest, progress: progress)
-        let config = URLSessionConfiguration.default
-        config.timeoutIntervalForRequest = 60
-        config.timeoutIntervalForResource = 60 * 60 * 3
-        let session = URLSession(configuration: config, delegate: d, delegateQueue: nil)
-        let bg = await UIApplication.shared.beginBackgroundTask(withName: "ZMF download")
-        defer {
-            session.finishTasksAndInvalidate()
-            Task { @MainActor in UIApplication.shared.endBackgroundTask(bg) }
-        }
-        return try await withTaskCancellationHandler {
-            try await withCheckedThrowingContinuation { c in
-                d.continuation = c
-                session.downloadTask(with: request).resume()
-            }
-        } onCancel: {
-            session.invalidateAndCancel()
-        }
-    }
-
-    private func complete(_ r: Result<URL, Error>) {
-        guard !finished else { return }
-        finished = true
-        continuation?.resume(with: r)
-        continuation = nil
-    }
-
-    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64,
-                    totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
-        guard totalBytesExpectedToWrite > 0 else { return }
-        progress(Double(totalBytesWritten) / Double(totalBytesExpectedToWrite))
-    }
-
-    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
-        let code = (downloadTask.response as? HTTPURLResponse)?.statusCode ?? 0
-        if code == 401 { complete(.failure(RecorderError.badKey)); return }
-        guard code == 200 else { complete(.failure(RecorderError.http(code, nil))); return }
-        do {
-            try? FileManager.default.removeItem(at: dest)
-            try FileManager.default.moveItem(at: location, to: dest)
-            complete(.success(dest))
-        } catch {
-            complete(.failure(error))
-        }
-    }
-
-    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        if let error { complete(.failure(RecorderError.offline(error.localizedDescription))) }
     }
 }
 

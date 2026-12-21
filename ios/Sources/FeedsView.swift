@@ -7,6 +7,7 @@ struct FeedsView: View {
     @Binding var path: [Route]
     @State private var frames: [String: UIImage] = [:]
     @State private var showRecord = false
+    @State private var showAutopilot = false
 
     private var cameras: [DCamera] {
         let all = client.state?.cameras ?? []
@@ -38,12 +39,22 @@ struct FeedsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button { showRecord = true } label: { Label("Record", systemImage: "record.circle") }
+                Menu {
+                    Button { path.append(.liveCamera("grid", "All cameras")) } label: {
+                        Label("Record live on iPhone", systemImage: "iphone")
+                    }
+                    Button { path.append(.studio) } label: { Label("Record my PC screen", systemImage: "display") }
+                    Button { showRecord = true } label: { Label("Clip from earlier", systemImage: "clock.arrow.circlepath") }
+                } label: { Label("Record", systemImage: "record.circle") }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { showAutopilot = true } label: { Label("Autopilot", systemImage: "steeringwheel") }
             }
         }
         .sheet(isPresented: $showRecord) {
             RecordSheet(cameraId: "grid", title: "All cameras").environmentObject(client)
         }
+        .sheet(isPresented: $showAutopilot) { AutopilotView().environmentObject(client) }
         .task { await poll() }
     }
 

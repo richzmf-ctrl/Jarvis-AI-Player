@@ -21,6 +21,9 @@ struct DSubject: Decodable, Identifiable, Hashable {
     let behavior: String
     let stasis: Bool
     let color: String
+    let activity: String?
+    let realBody: Bool?
+    let hotbar: [String]?
 
     var coordinate: CLLocationCoordinate2D { .init(latitude: lat, longitude: lon) }
     var tint: Color { Color.minecraft(color) }
@@ -89,6 +92,10 @@ final class DirectorClient: ObservableObject {
         return c.url
     }
 
+    func requestData(_ path: String, _ query: [URLQueryItem] = [], method: String = "GET", body: Data? = nil) async throws -> Data {
+        try await request(path, query, method: method, body: body)
+    }
+
     private func request(_ path: String, _ query: [URLQueryItem] = [], method: String = "GET", body: Data? = nil) async throws -> Data {
         guard configured, let u = url(path, query) else { throw DirectorError.notConfigured }
         var r = URLRequest(url: u)
@@ -147,6 +154,47 @@ final class DirectorClient: ObservableObject {
     func builds(subject: String, radius: Int = 24) async throws -> BuildsPayload {
         let q = [URLQueryItem(name: "subject", value: subject), URLQueryItem(name: "r", value: String(radius))]
         return try JSONDecoder().decode(BuildsPayload.self, from: try await request("/api/builds", q))
+    }
+}
+
+struct ChecklistItem: Decodable, Hashable {
+    let text: String
+    let done: Bool
+    let current: Bool
+    let later: Bool
+}
+
+struct AutopilotState: Decodable {
+    let on: Bool
+    let goal: String
+    let goalText: String
+    let rules: [String]
+    let understood: [String]
+    let doing: String
+    let checklist: [ChecklistItem]
+    let log: [String]
+}
+
+extension DirectorClient {
+    func autopilot() async -> AutopilotState? {
+        guard let d = try? await requestData("/api/autopilot") else { return nil }
+        return try? JSONDecoder().decode(AutopilotState.self, from: d)
+    }
+
+    func setAutopilot(on: Bool? = nil, goal: String? = nil, rules: [String]? = nil) async -> AutopilotState? {
+        var body: [String: Any] = [:]
+        if let on { body["on"] = on }
+        if let goal { body["goal"] = goal }
+        if let rules { body["rules"] = rules }
+        guard let data = try? JSONSerialization.data(withJSONObject: body),
+              let d = try? await requestData("/api/autopilot", method: "POST", body: data) else { return nil }
+        return try? JSONDecoder().decode(AutopilotState.self, from: d)
+    }
+
+    @discardableResult
+    func assign(subject: String, goal: String) async -> Bool {
+        guard let data = try? JSONSerialization.data(withJSONObject: ["subject": subject, "goal": goal]) else { return false }
+        return (try? await requestData("/api/assign", method: "POST", body: data)) != nil
     }
 }
 

@@ -10,36 +10,18 @@ import (
 
 // Config lives in companion.json next to the program. Every field has a sensible default.
 type Config struct {
-	Port          int      `json:"port"`
-	Key           string   `json:"key"`
-	FPS           int      `json:"fps"`
-	MaxHeight     int      `json:"maxHeight"`
-	Quality       string   `json:"quality"`     // high | balanced | light
-	Encoder       string   `json:"encoder"`     // auto | libx264 | h264_nvenc | h264_qsv | h264_amf
-	Capture       string   `json:"capture"`     // "desktop" or "title=<exact window title>"
-	AudioDevice   string   `json:"audioDevice"` // a DirectShow audio device, e.g. "Stereo Mix (Realtek(R) Audio)". Empty = no audio
-	RecordAudio   bool     `json:"recordAudio"`
-	MaxMinutes    int      `json:"maxMinutes"`
-	KeepDays      int      `json:"keepDays"`
-	RecordingsDir string   `json:"recordingsDir"`
-	FFmpeg        string   `json:"ffmpeg"`    // path to ffmpeg; empty = next to the program, then PATH
-	InputArgs     []string `json:"inputArgs"` // advanced: replaces the screen-capture input entirely
+	Port           int      `json:"port"`
+	Key            string   `json:"key"`
+	Preset         string   `json:"preset"`         // datasaver | standard | sharp (the iPhone can override per stream)
+	Capture        string   `json:"capture"`        // "desktop" or "title=<exact window title>"
+	AudioDevice    string   `json:"audioDevice"`    // DirectShow audio device, e.g. "Stereo Mix (Realtek(R) Audio)". Empty = automatic
+	FFmpeg         string   `json:"ffmpeg"`         // path to ffmpeg; empty = next to the program, then PATH
+	InputArgs      []string `json:"inputArgs"`      // advanced: replaces the screen-capture input
+	AudioInputArgs []string `json:"audioInputArgs"` // advanced: replaces the sound-capture input
 }
 
 func defaultConfig() Config {
-	home, _ := os.UserHomeDir()
-	return Config{
-		Port:          8766,
-		FPS:           30,
-		MaxHeight:     1080,
-		Quality:       "high",
-		Encoder:       "auto",
-		Capture:       "desktop",
-		RecordAudio:   true,
-		MaxMinutes:    180,
-		KeepDays:      14,
-		RecordingsDir: filepath.Join(home, "Videos", "ZMF Recordings"),
-	}
+	return Config{Port: 8766, Preset: "standard", Capture: "desktop"}
 }
 
 func exeDir() string {
@@ -73,26 +55,11 @@ func loadConfig() (cfg Config, keySource string, err error) {
 	if cfg.Port == 0 {
 		cfg.Port = d.Port
 	}
-	if cfg.FPS <= 0 || cfg.FPS > 60 {
-		cfg.FPS = d.FPS
-	}
-	if cfg.MaxHeight <= 0 {
-		cfg.MaxHeight = d.MaxHeight
-	}
-	if cfg.Quality == "" {
-		cfg.Quality = d.Quality
-	}
-	if cfg.Encoder == "" {
-		cfg.Encoder = d.Encoder
+	if _, ok := presets[cfg.Preset]; !ok {
+		cfg.Preset = d.Preset
 	}
 	if cfg.Capture == "" {
 		cfg.Capture = d.Capture
-	}
-	if cfg.MaxMinutes <= 0 {
-		cfg.MaxMinutes = d.MaxMinutes
-	}
-	if cfg.RecordingsDir == "" {
-		cfg.RecordingsDir = d.RecordingsDir
 	}
 	cfg.Key = strings.ToUpper(strings.TrimSpace(cfg.Key))
 	if len(cfg.Key) < 8 {

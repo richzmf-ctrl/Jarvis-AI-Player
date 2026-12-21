@@ -55,7 +55,7 @@ struct RecordSheet: View {
                     }
                 }
             }
-            .navigationTitle("Record")
+            .navigationTitle("Clip from earlier")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } } }
         }
