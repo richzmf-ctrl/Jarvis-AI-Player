@@ -3,6 +3,8 @@ on:
   push:
     paths: ["ios/**", ".github/workflows/build-ipa.yml"]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: macos-15
@@ -29,3 +31,15 @@ jobs:
         with:
           name: ZMF-Director-IPA
           path: ios/ZMF-Director-0.4.0.ipa
+      - name: Publish IPA as a GitHub Release (direct download link)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=director-v0.4.0
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" ios/ZMF-Director-0.4.0.ipa --clobber
+          else
+            gh release create "$TAG" ios/ZMF-Director-0.4.0.ipa --target "$GITHUB_SHA" \
+              --title "ZMF Director 0.4.0 (iPhone IPA)" \
+              --notes "Sideload ZMF-Director-0.4.0.ipa with Signulous. Includes the PC Recorder (record your PC over Tailscale, save to Photos, open CapCut)."
+          fi
